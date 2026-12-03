@@ -27,7 +27,7 @@ on real infrastructure, not demos.
 Right now I'm heads-down on the fun stuff: blockchain, zero-knowledge
 cryptography, compliance-driven Terraform, and the agentic tooling that keeps it
 all moving, some of which I've open-sourced (see
-[Cairn](https://github.com/eventually-consistent-code/claude-plugins)). This blog is where I
+[EGAD!](/projects/egad/) (Engineering Governance for Agentic Development, formerly Cairn; [source](https://github.com/eventually-consistent-code-org/cairn2))). This blog is where I
 write up what I build, why I built it that way, and what broke along the road.
 
 - GitHub: [@eventually-consistent-code](https://github.com/eventually-consistent-code)

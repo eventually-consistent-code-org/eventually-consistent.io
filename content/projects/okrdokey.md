@@ -4,7 +4,7 @@ date = 2026-08-03T00:00:00Z
 draft = false
 tags = [ "typescript", "self-hosted", "okr-tracking", "ai", "docker" ]
 summary = "A simple, self-hostable OKR tracker for small teams — spreadsheet-simple, one container, your data, with optional AI that coaches your key results instead of writing them for you."
-repo = "https://github.com/eventually-consistent-code/okrdokey"
+repo = "https://github.com/eventually-consistent-code-org/okrdokey"
 images = ["img/okrdokey-icon.jpg"]   # square mark — social-share / og:image
 +++
 
@@ -28,4 +28,4 @@ Who's it for? Small teams — startups, side ventures, an engineering group insi
 
 And the name? That's the whole idea — when the board finally goes all green, it's OKRDoKey.
 
-The code is public: [github.com/eventually-consistent-code/okrdokey](https://github.com/eventually-consistent-code/okrdokey).
+The code is public: [github.com/eventually-consistent-code-org/okrdokey](https://github.com/eventually-consistent-code-org/okrdokey).
