@@ -6,6 +6,8 @@ tags = ["ai", "claude-code", "agentic-tooling", "cairn", "tooling", "workflow", 
 summary = "Four real products — a multi-cloud tag and storage tool, a resume tailor, an OKR tracker, and the planning system underneath all of it — built and shipped in about three weeks. What made it fast, what I got wrong, and what AI still can't do for you."
 +++
 
+> **Update — December 3, 2026:** Cairn is evolving into [EGAD!](/projects/egad/), Engineering Governance for Agentic Development. This article retains its original terminology, commands and figures as a record of that stage of the project. [Read the relaunch and platform direction](/posts/introducing-egad/).
+
 Here's a question I couldn't have answered honestly a year ago: how long does it
 take one person to build a usable product?
 
@@ -120,8 +122,8 @@ CLI, Zed, OpenCode, and Grok.
 Everything in this post — every number, every decision I quote — came out of
 cairn's artifacts. That's not a coincidence. It's the argument.
 
-→ [project page](/projects/cairn/) ·
-[GitHub](https://github.com/eventually-consistent-code/cairn2)
+→ [project page](/projects/egad/) ·
+[GitHub](https://github.com/eventually-consistent-code-org/cairn2)
 
 ## The decisions that actually made it fast
 

@@ -6,11 +6,13 @@ tags = ["cairn", "claude-code", "agentic-tooling", "community", "open-source", "
 summary = "One evening on dev.to turned into four new phases on cairn's roadmap, three new global rules on my machine, and four issues shipped the same week. The mechanism was reading other people's write-ups as bug reports against my own code. Here's the loop, the receipts, and the people to thank."
 +++
 
+> **Update — December 3, 2026:** Cairn is evolving into [EGAD!](/projects/egad/), Engineering Governance for Agentic Development. This article retains its original terminology, commands and figures as a record of that stage of the project. [Read the relaunch and platform direction](/posts/introducing-egad/).
+
 Ever sit down to "catch up on reading" and look up three hours later with
 your roadmap rearranged?
 
 That was October 13th for me. I'd spent two months heads-down on
-[cairn](/projects/cairn/), the work harness I build for AI coding agents,
+[cairn](/projects/egad/), the work harness I build for AI coding agents,
 shipping release after release with my test suite as the only thing
 reviewing my design. A test suite is a fine reviewer for "does it work"
 and a hopeless one for "should it be shaped like this at all." So I opened
@@ -205,6 +207,6 @@ Go read them. They're better than my summaries.
 - Dietrich Gebert, [ponytail](https://github.com/dietrichgebert/ponytail) (GitHub, MIT)
 
 Cairn is MIT and the roadmap with phases 27 through 30 is public at
-[github.com/eventually-consistent-code/cairn2](https://github.com/eventually-consistent-code/cairn2).
+[github.com/eventually-consistent-code-org/cairn2](https://github.com/eventually-consistent-code-org/cairn2).
 If one of your posts ends up in a phase's `## Source` section, I'll tell
 you.

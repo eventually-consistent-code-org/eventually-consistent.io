@@ -6,6 +6,8 @@ tags = ["claude", "tooling", "beads", "gsd", "cairn", "context-mode", "workflow"
 summary = "How working with Claude reshaped my workflow, the two plugins I can't work without, and the plugin I built — now called Cairn — to make them, every issue tracker I touch, and my context-mode memory agree on one source of truth."
 +++
 
+> **Update — December 3, 2026:** Cairn is evolving into [EGAD!](/projects/egad/), Engineering Governance for Agentic Development. This article retains its original terminology, commands and figures as a record of that stage of the project. [Read the relaunch and platform direction](/posts/introducing-egad/).
+
 > **Update — June 2026:** Since I first wrote this, the plugin got a real name —
 > **[Cairn](https://github.com/eventually-consistent-code/claude-plugins)** — and a third
 > integration: it now makes [context-mode](https://github.com/mksglu/context-mode)'s

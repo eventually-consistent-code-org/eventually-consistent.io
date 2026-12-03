@@ -6,6 +6,8 @@ tags = ["cairn", "claude-code", "agentic-tooling", "gsd", "workflow", "ai", "met
 summary = "Six weeks of shipping turned cairn from a wrapper around other people's tools into a full work harness — a four-vendor AI review council, a portfolio board, a platform-native rebuild, and the honest answer to the question that review surfaced: who is cairn actually competing with?"
 +++
 
+> **Update — December 3, 2026:** Cairn is evolving into [EGAD!](/projects/egad/), Engineering Governance for Agentic Development. This article retains its original terminology, commands and figures as a record of that stage of the project. [Read the relaunch and platform direction](/posts/introducing-egad/).
+
 Here's a question worth asking before you install *any* AI coding tool:
 what kind of harness is it?
 
@@ -73,7 +75,7 @@ council caught a real security gap in its own process mid-run, and one
 recommendation shipped *over cairn's own written objection* — the tool
 argued no-action, the reviewers disagreed, I sided with the reviewers,
 and the record says so. The whole thing is public now as a
-[case study](https://github.com/eventually-consistent-code/cairn2/blob/main/docs/case-study-council.md),
+[case study](https://github.com/eventually-consistent-code-org/cairn2/blob/main/docs/case-study-council.md),
 kills and outages and all, because a review process that only publishes
 its wins is theater.
 
@@ -100,7 +102,7 @@ keep the receipt.
 **Fifth, proof over pitch.** Every tool in this space now claims "drift
 detection" and "adversarial review," so those words are worthless. The
 repo now carries a
-[mechanism-by-mechanism comparison page](https://github.com/eventually-consistent-code/cairn2/blob/main/docs/comparison.md)
+[mechanism-by-mechanism comparison page](https://github.com/eventually-consistent-code-org/cairn2/blob/main/docs/comparison.md)
 where every competitor claim has a *last-verified date*, plus the case
 study above. Artifacts beat announcements.
 
@@ -190,9 +192,9 @@ what the far end of the spectrum is for…
 or `npm i @eventually-consistent/cairn-server` for any bare-MCP harness
 (fresh installs are smoke-tested from the public registry — the pipe is
 part of the product). Start with
-[the quickstart](https://github.com/eventually-consistent-code/cairn2/blob/main/docs/00-quickstart.md),
+[the quickstart](https://github.com/eventually-consistent-code-org/cairn2/blob/main/docs/00-quickstart.md),
 and if you only read one artifact, read the
-[council case study](https://github.com/eventually-consistent-code/cairn2/blob/main/docs/case-study-council.md) —
+[council case study](https://github.com/eventually-consistent-code-org/cairn2/blob/main/docs/case-study-council.md) —
 it's the most honest thing I've ever published about my own software.
 
 -John Reed

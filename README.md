@@ -30,7 +30,7 @@ site and deploys it to Pages. No manual build step.
 
 ```bash
 brew install hugo        # extended version (PaperMod needs it)
-git clone --recurse-submodules git@github.com:eventually-consistent-code/eventually-consistent.io.git
+git clone --recurse-submodules git@github.com:eventually-consistent-code-org/eventually-consistent.io.git
 # already cloned without submodules?
 git submodule update --init --recursive
 ```
@@ -41,22 +41,26 @@ git submodule update --init --recursive
 |---|---|
 | `hugo.toml` | site config (title, menu, params, theme settings) |
 | `content/posts/` | blog posts (one Markdown file each) |
+| `content/projects/` | project pages and tutorials; use aliases to preserve renamed URLs |
+| `drafts/social/` | social drafts, not site pages |
 | `content/about.md` · `archives.md` · `search.md` | static pages |
 | `archetypes/default.md` | frontmatter template for `hugo new` |
 | `themes/PaperMod/` | theme (git submodule — don't edit; override in `layouts/`) |
 | `.github/workflows/hugo.yml` | build + deploy to Pages |
 
-## Custom domain (optional)
+## Production domain and deployment
 
-The site currently publishes at
-`https://eventually-consistent-code.github.io/eventually-consistent.io/`. To use
-`eventually-consistent.io`:
+The canonical site is `https://eventually-consistent.io/`. `static/CNAME`
+contains the apex domain; `hugo.toml` sets the local base URL, and CI builds
+with the URL supplied by GitHub Pages. The Pages workflow uses self-hosted
+`little-ci` runners and pins Hugo Extended to 0.163.3.
 
-1. Add `static/CNAME` containing `eventually-consistent.io`.
-2. Point DNS at GitHub Pages (A/AAAA records or a `CNAME` to
-   `eventually-consistent-code.github.io`).
-3. Set the custom domain in repo **Settings → Pages**.
-4. Update `baseURL` in `hugo.toml` to `https://eventually-consistent.io/`.
+Review changes on a branch before merging: a push to `main` deploys to
+production. Preserve old public URLs when renaming a product by using Hugo
+`aliases` in the replacement page. EGAD! is the new identity for Cairn;
+`/projects/cairn/` and `/projects/cairn-quickstart/` redirect to their EGAD!
+replacements. Keep historical posts and released commands intact; use a dated
+notice for the transition. See the [EGAD! overview](content/projects/egad.md).
 
 See `docs/writing-posts.md` for the full authoring guide (frontmatter, code,
 images, tags).
