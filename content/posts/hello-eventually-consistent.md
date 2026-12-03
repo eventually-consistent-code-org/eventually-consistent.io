@@ -6,6 +6,8 @@ tags = ["meta"]
 summary = "Why this blog exists and what I'll write about here."
 +++
 
+> **Update — December 3, 2026:** Cairn is evolving into [EGAD!](/projects/egad/), Engineering Governance for Agentic Development. This article retains its original terminology, commands and figures as a record of that stage of the project. [Read the relaunch and platform direction](/posts/introducing-egad/).
+
 Welcome — glad you're here.
 
 I'm John Reed, and I've spent 28 years building and running infrastructure —
