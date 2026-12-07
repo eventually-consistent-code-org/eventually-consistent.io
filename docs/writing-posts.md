@@ -100,4 +100,4 @@ about a minute. Watch it under the repo's **Actions** tab.
 - For EGAD! (formerly Cairn), distinguish features supported by the released Cairn engine from target-state capabilities. Verify installation commands against the product repository; don't rename commands, packages, config paths or release identifiers ahead of an actual release.
 - For historical posts, retain the original title, date, terminology, measurements and code examples. Add a brief dated update pointing to the current project page when relevant.
 - For technical metrics, link to a versioned source or dated repository snapshot; don't imply that tests were independently rerun if they weren't.
-- Keep approved production branding assets under `static/img/`; don't repurpose the old Cairn mark as the EGAD! shield.
+- Keep approved production branding assets under `static/img/`; don't repurpose the old Cairn mark as the EGAD! shield. The web-optimized logo is `static/img/egad-logo.webp`; preserve its blue-to-purple exclamation and full expansion.

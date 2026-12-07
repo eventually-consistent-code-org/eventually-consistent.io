@@ -1,7 +1,7 @@
 +++
 title = "EGAD!"
 date = 2026-07-24T00:00:00Z
-lastmod = 2026-12-03T00:00:00Z
+lastmod = 2026-12-07T00:00:00Z
 draft = false
 flashUpdated = true
 aliases = ["/projects/cairn/"]
@@ -10,12 +10,16 @@ summary = "Engineering Governance for Agentic Development — an agentic enginee
 description = "EGAD! is the agentic engineering control plane formerly known as Cairn: tracker truth, provenance-aware memory, governed execution, independent review, and evidence-backed delivery."
 repo = "https://github.com/eventually-consistent-code-org/cairn2"
 programmingLanguage = "TypeScript"
+
+[cover]
+image = "img/egad-logo.webp"
+alt = "EGAD! — Engineering Governance for Agentic Development; glossy blue glass shield and blue-to-purple exclamation mark"
+hiddenInList = true
+
 +++
 
 <div style="text-align:center;margin:1.4rem 0 2rem;">
-  <div style="font-size:clamp(2.8rem,9vw,5rem);font-weight:800;line-height:1.05;letter-spacing:-0.05em;">EGAD<span style="color:#356acb;">!</span></div>
-  <div style="font-size:0.95rem;font-weight:600;letter-spacing:0.04em;margin-top:0.7rem;">Engineering Governance for Agentic Development</div>
-  <p style="margin-top:0.8rem;"><strong>AI writes the code. EGAD! proves the work.</strong></p>
+  <p><strong>AI writes the code. EGAD! proves the work.</strong></p>
   <small>By Eventually Consistent Code</small>
 </div>
 
@@ -25,7 +29,7 @@ Writing code isn't the bottleneck it used to be. Knowing what to build, keeping 
 
 EGAD! is an **agentic engineering control plane**, formerly known as Cairn. It sits alongside the coding tools you already use, keeps the plan and the tracker in agreement, records decisions with provenance, bounds execution, and makes verification a real gate instead of an instruction an agent can forget.
 
-> **Transition status — December 3, 2026:** EGAD! is the new product identity and platform direction. The current distributed software is still Cairn 2.9.3; its package names, commands, configuration and installation instructions remain Cairn until a compatible release changes them. The six capability areas below describe how the platform is being organized and extended, not six independently released products.
+> **Transition status — December 7, 2026:** EGAD! is the new product identity and platform direction. The current distributed software is still Cairn 2.9.3; its package names, commands, configuration and installation instructions remain Cairn until a compatible release changes them. Core and the six capability areas below describe how the platform is being organized and extended, not seven independently released products.
 
 [Read the relaunch story](/posts/introducing-egad/) · [Quick-start](/projects/egad-quickstart/) · [Source and documentation](https://github.com/eventually-consistent-code-org/cairn2)
 
@@ -45,9 +49,13 @@ The thing that makes it a platform isn't the number of commands. It's the shared
 
 That split is why the platform can outlive a context window, a particular model, or the tool that happens to be writing code.
 
-## Six capability areas
+## One platform, seven capability labels
 
-The new design brings the existing engine and the next generation of features together under six names. They share one lifecycle and one evidence trail.
+The new design brings the existing engine and six specialized capability areas together under one platform. They share one lifecycle and one evidence trail.
+
+### EGAD! Core — govern the lifecycle
+
+Core is the shared deterministic engine behind all six capability areas. It coordinates work contracts, ownership, knowledge, policy, assurance and intelligence through a portable MCP interface and thin harness adapters. The existing Cairn server supplies the foundation; the target design makes the boundaries explicit: versioned work contracts with acceptance criteria, ownership and authorization recorded separately from model judgment, and evidence tied to the work and revision it actually covers. A tracker remains the source of work-item truth, git remains the source of versioned artifacts, and no cache becomes an authority by accident.
 
 ### EGAD! Assurance — prove it
 
@@ -75,7 +83,7 @@ The current engine records measured work durations, usage and verification data,
 
 ## What's already there
 
-The `main` README at the time of the relaunch documents:
+The [product README at the reviewed commit](https://github.com/eventually-consistent-code-org/cairn2/blob/bfc5bc39e922486ec00f21dc323ca780ca73df64/README.md) documents:
 
 - 39 live verbs and 87 typed MCP tools.
 - Eight tracker backends: GitHub, GitLab, Jira, Asana, Azure Boards, ClickUp, Linear and a local file backend.
@@ -96,7 +104,24 @@ The existing lifecycle is deliberately small:
 /cairn:ship      # close the lifecycle under the applicable gates
 ```
 
-The EGAD! transition will rationalize the command vocabulary around familiar engineering actions instead of trail metaphors. The new namespace and verb aliases are design work; use the commands the installed version actually exposes until the migration is released.
+## The new vocabulary (planned)
+
+The EGAD! transition rationalizes the commands around familiar engineering actions instead of trail metaphors. The planned namespace is `egad`, and the core lifecycle becomes `init → plan → work → verify → ship`. Of the 39 existing verbs, 20 retain their names and 19 change. The following is the approved migration design, not a released command reference.
+
+| Cairn | EGAD! | Cairn | EGAD! |
+|---|---|---|---|
+| `backtrack` | `revert` | `basecamp` | `hub` |
+| `distill` | `digest` | `draft` | `design` |
+| `fast` | `fix` | `map` | `graph` |
+| `mark` | `note` | `medic` | `doctor` |
+| `new` | `init` | `outlook` | `projects` |
+| `probe` | `spike` | `resync` | `sync` |
+| `route` | `roadmap` | `scout` | `research` |
+| `summit` | `finish` | `survey` | `assess` |
+| `trace` | `debug` | `tune` | `config` |
+| `waypoint` | `checkpoint` | | |
+
+Existing projects should not have to lose their history to gain a new identity. Compatibility and migration are part of the release work. Until then, use the commands the installed version actually exposes.
 
 ## Where it runs
 

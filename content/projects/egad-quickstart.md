@@ -1,6 +1,6 @@
 +++
 title = "EGAD! Quick-Start (Current Cairn Release)"
-lastmod = 2026-12-03T00:00:00Z
+lastmod = 2026-12-07T00:00:00Z
 flashUpdated = true
 aliases = ["/projects/cairn-quickstart/"]
 date = 2026-07-24T00:00:00Z
@@ -11,9 +11,15 @@ tags = ["egad", "cairn", "claude-code", "agentic-tooling", "tutorial", "develope
 summary = "Get started with the current Cairn engine behind EGAD! — install, connect your tracker, and run a verified first phase."
 repo = "https://github.com/eventually-consistent-code-org/cairn2"
 
+
+[cover]
+image = "img/egad-logo.webp"
+alt = "EGAD! — Engineering Governance for Agentic Development; glossy blue glass shield and blue-to-purple exclamation mark"
+hiddenInList = true
+
 +++
 
-> **December 3, 2026 — EGAD! transition:** The platform formerly known as Cairn is now EGAD! (Engineering Governance for Agentic Development). The installed release is still Cairn 2.9.3. Use the existing `cairn` namespace, package and config paths below until the renamed release is available. See the [platform overview](/projects/egad/) and [relaunch post](/posts/introducing-egad/).
+> **December 7, 2026 — EGAD! transition:** The platform formerly known as Cairn is now EGAD! (Engineering Governance for Agentic Development). The installed release is still Cairn 2.9.3. Use the existing `cairn` namespace, package and config paths below until the renamed release is available. The planned EGAD! lifecycle starts with `init` rather than `new`; the migration table is on the project page. See the [platform overview](/projects/egad/) and [relaunch post](/posts/introducing-egad/).
 
 What does it actually take to get an AI agent planning your project in the
 tracker your team already uses? Less than you'd think — but there are a few

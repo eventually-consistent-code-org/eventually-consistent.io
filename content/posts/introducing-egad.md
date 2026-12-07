@@ -1,10 +1,16 @@
 +++
 title = "EGAD! I Built a Platform and Forgot to Look Up"
-date = 2026-12-03T00:00:00Z
+date = 2026-12-07T00:00:00Z
 draft = false
 flashNew = true
 tags = ["egad", "cairn", "agentic-tooling", "ai", "architecture", "engineering-governance", "meta"]
 summary = "Cairn grew from a little workflow plugin into an agentic engineering control plane, and I was so buried in the minutiae that I almost missed it. A fresh review of the product changed how I saw it, what I want to build next, and what I'm calling it: EGAD!"
+
+[cover]
+image = "img/egad-logo.webp"
+alt = "EGAD! — Engineering Governance for Agentic Development; glossy blue glass shield and blue-to-purple exclamation mark"
+hiddenInList = true
+
 +++
 
 Ever get so far into building something that you forget to look at what you've actually built?
@@ -43,15 +49,17 @@ And yes, I like the name. EGAD! seemed an appropriate expression for the moment 
 
 ## The receipts, not the pitch deck
 
-Before I get into what's next, here's what was already sitting under my nose. As of this review, the Cairn repository's generated README reports 39 verbs, 87 typed MCP tools, eight issue-tracker backends, eight coding harnesses, and 4,130 passing tests (the live-backend tests need credentials). Five external review seats represent four model labs. It can publish docs to Confluence and Docusaurus. The whole thing is backed by a TypeScript server, with git holding the plans, the tracker holding work truth, and the local cache being just that — a cache.
+Before I get into what's next, here's what was already sitting under my nose. As of this review, the [Cairn repository's generated README](https://github.com/eventually-consistent-code-org/cairn2/blob/bfc5bc39e922486ec00f21dc323ca780ca73df64/README.md) reports 39 verbs, 87 typed MCP tools, eight issue-tracker backends, eight coding harnesses, and 4,130 passing tests (the live-backend tests need credentials). Five external review seats represent four model labs. It can publish docs to Confluence and Docusaurus. The whole thing is backed by a TypeScript server, with git holding the plans, the tracker holding work truth, and the local cache being just that — a cache.
 
-Those aren't six disconnected products or a list of integrations I threw on a slide. They are mechanisms that share a lifecycle. The tracker says an issue closed; the verification artifact says whether the promised outcome was demonstrated; memory records why a decision was made and can flag it when the underlying code changes. One system can disagree with another, and the discrepancy becomes something you can investigate rather than something the agent quietly papers over.
+Those aren't disconnected products or a list of integrations I threw on a slide. They are mechanisms that share a lifecycle. The tracker says an issue closed; the verification artifact says whether the promised outcome was demonstrated; memory records why a decision was made and can flag it when the underlying code changes. One system can disagree with another, and the discrepancy becomes something you can investigate rather than something the agent quietly papers over.
 
 The current version on the product repo is still Cairn 2.9.3. EGAD! is the relaunch of the identity and the direction of the platform; the implementation and migration are the next body of work. I'm not going to put a new name on a feature that doesn't exist yet and tell you it shipped. That would rather defeat the point of a product about evidence…
 
 ## The new shape of the platform
 
 What came out of the review was a way to organize the thing around the engineering problems it solves, rather than a list of commands you have to learn.
+
+**EGAD! Core** is the engine all of this runs on. The work contract is the thing I want to make explicit: the intent, acceptance criteria, who's allowed to change what, and the evidence that says the work is done. The agent still makes decisions, but the server owns the state transitions and the checks. Git holds the decisions, the tracker holds work truth, and ownership and policy don't get rewritten just because the model got creative. That's the foundation the rest of the platform builds on.
 
 **EGAD! Assurance** is the proof side of the house. Did the work meet the requirement, did the tests actually run against the thing we're about to ship, and can someone else inspect the evidence? The goal-backward verification, review and drift checks that Cairn already has are the foundation; I want to make the proof of a release easier to understand, easier to challenge, and harder to confuse with a status update.
 
@@ -65,7 +73,9 @@ What came out of the review was a way to organize the thing around the engineeri
 
 **EGAD! Bench** is about measurement. If we're going to throw different tools, models and workflows at engineering problems, let's measure what actually happened: what passed, what didn't, what it cost, how much rework it took, and what the evidence says. Cairn already records usage and measured durations and has behavioral evaluations. I want Bench to build on that so we can compare outcomes rather than argue about which model feels smarter.
 
-Those are six capability areas of one platform, not six new applications you need to install. The current mechanisms are real; the unified experiences and new features are the roadmap. And as part of the rebrand I'm going to clean up the command vocabulary, too. The trail metaphor made sense for Cairn, but I shouldn't have to teach an engineer an entirely new language to ask for a design, a graph or a revert. Short, familiar verbs, with compatibility for existing workflows as the migration lands.
+That's Core and six capability areas of one platform, not seven new applications you need to install. The current mechanisms are real; the unified experiences and new features are the roadmap. And as part of the rebrand I'm going to clean up the command vocabulary, too. The trail metaphor made sense for Cairn, but I shouldn't have to teach an engineer an entirely new language to ask for a design, a graph or a revert. Short, familiar verbs, with compatibility for existing workflows as the migration lands. The new core loop is `init`, `plan`, `work`, `verify`, `ship`; of the 39 current verbs, 20 stay as they are and 19 get more intuitive names — `new` becomes `init`, `draft` becomes `design`, `map` becomes `graph`, and `outlook` becomes `projects`. The [full migration matrix](/projects/egad/#the-new-vocabulary-planned) is on the project page.
+
+Here's a concrete example of why I'm excited about the combination. Say I'm building an authentication service with two agents working on separate pieces. Architect holds the decisions and requirements, Core records the work contracts and ownership, Command coordinates the execution, and Assurance checks that the result actually satisfies the goal. Intelligence can flag a remembered security assumption whose source changed, Replay can help me understand how we arrived at the result, and Bench gives me a way to measure whether the workflow paid off. That's the target design — not a demo I'm claiming is already shipped — and it's a much more interesting proposition than making another agent run a checklist.
 
 ## The thing I almost missed
 
