@@ -1,18 +1,25 @@
 +++
-title = "Cairn Quick-Start"
+title = "EGAD! Quick-Start (Current Cairn Release)"
+lastmod = 2026-12-07T00:00:00Z
+flashUpdated = true
+aliases = ["/projects/cairn-quickstart/"]
 date = 2026-07-24T00:00:00Z
 draft = false
 # Structured data: a tutorial, not the source itself — TechArticle instead of SoftwareSourceCode.
 schemaType = "TechArticle"
-tags = ["claude-code", "agentic-tooling", "tutorial", "developer-tooling"]
-summary = "Zero to a tracker-mirrored project in about fifteen minutes — install cairn, wire up your issue tracker (including every step that happens outside Claude), and run your first phase."
-repo = "https://github.com/eventually-consistent-code/cairn2"
+tags = ["egad", "cairn", "claude-code", "agentic-tooling", "tutorial", "developer-tooling"]
+summary = "Get started with the current Cairn engine behind EGAD! — install, connect your tracker, and run a verified first phase."
+repo = "https://github.com/eventually-consistent-code-org/cairn2"
+
 
 [cover]
-image = "img/cairn-logo-h.jpg"
-alt = "Cairn logo — a stack of colorful glass pebbles"
+image = "img/egad-logo.webp"
+alt = "EGAD! — Engineering Governance for Agentic Development; glossy blue glass shield and blue-to-purple exclamation mark"
 hiddenInList = true
+
 +++
+
+> **December 7, 2026 — EGAD! transition:** The platform formerly known as Cairn is now EGAD! (Engineering Governance for Agentic Development). The installed release is still Cairn 2.9.3. Use the existing `cairn` namespace, package and config paths below until the renamed release is available. The planned EGAD! lifecycle starts with `init` rather than `new`; the migration table is on the project page. See the [platform overview](/projects/egad/) and [relaunch post](/posts/introducing-egad/).
 
 What does it actually take to get an AI agent planning your project in the
 tracker your team already uses? Less than you'd think — but there are a few
@@ -20,17 +27,16 @@ steps that happen *outside* Claude Code, and most guides skip them. This one
 doesn't. Fifteen minutes, start to finish, and the finish line is a real
 project: plan in git, issues in your tracker, agent ready to work.
 
-If you haven't read [the cairn overview](/projects/cairn/) yet, start there
+If you haven't read [the EGAD! platform overview](/projects/egad/) yet, start there
 for the why. This page is the how — and the code lives at
-[github.com/eventually-consistent-code/cairn2](https://github.com/eventually-consistent-code/cairn2)…
+[github.com/eventually-consistent-code-org/cairn2](https://github.com/eventually-consistent-code-org/cairn2)…
 
 ## Step 1 — install the plugin
 
-From any Claude Code session:
+From Claude Code 2.1.275 or later (per the current product README):
 
 ```
-/plugin marketplace add eventually-consistent-code/cairn2
-/plugin install cairn@cairn-dev
+/plugin install cairn --marketplace eventually-consistent-code-org/cairn2
 ```
 
 Then restart Claude Code so the MCP server connects. There's no build

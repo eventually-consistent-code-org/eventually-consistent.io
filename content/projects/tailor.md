@@ -6,7 +6,7 @@ draft = false
 flashUpdated = true
 tags = ["python", "flask", "aws", "ai", "careers"]
 summary = "Paste a job description, get a resume and cover letter tailored to it — grounded in your real experience, written in your voice, nothing invented."
-repo = "https://github.com/eventually-consistent-code/tailor"
+repo = "https://github.com/eventually-consistent-code-org/tailor"
 images = ["img/tailor-icon.jpg"]   # square mark — social-share / og:image
 +++
 
@@ -66,4 +66,4 @@ career-changers, anyone applying to more than one place and unwilling to send
 the same generic PDF to all of them. You get a document that's honest to your
 history and sounds like you wrote it, in the time it takes to read the posting.
 
-The code is public: [github.com/eventually-consistent-code/tailor](https://github.com/eventually-consistent-code/tailor).
+The code is public: [github.com/eventually-consistent-code-org/tailor](https://github.com/eventually-consistent-code-org/tailor).

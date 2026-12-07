@@ -91,3 +91,13 @@ about a minute. Watch it under the repo's **Actions** tab.
 - Always set `summary` and at least one `tag`.
 - Keep drafts as `draft = true` until ready; they won't leak to production.
 - Prefer reusing existing tags over inventing near-duplicates.
+
+
+## Product transitions and technical claims
+
+- Project pages live under `content/projects/`; keep a stable machine-friendly slug and add Hugo `aliases` for replaced public paths.
+- Use EGAD! in display prose and `egad` as the slug. The expansion is Engineering Governance for Agentic Development; the category is agentic engineering control plane.
+- For EGAD! (formerly Cairn), distinguish features supported by the released Cairn engine from target-state capabilities. Verify installation commands against the product repository; don't rename commands, packages, config paths or release identifiers ahead of an actual release.
+- For historical posts, retain the original title, date, terminology, measurements and code examples. Add a brief dated update pointing to the current project page when relevant.
+- For technical metrics, link to a versioned source or dated repository snapshot; don't imply that tests were independently rerun if they weren't.
+- Keep approved production branding assets under `static/img/`; don't repurpose the old Cairn mark as the EGAD! shield. The web-optimized logo is `static/img/egad-logo.webp`; preserve its blue-to-purple exclamation and full expansion.

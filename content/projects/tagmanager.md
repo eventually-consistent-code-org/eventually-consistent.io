@@ -4,7 +4,7 @@ date = 2026-08-03T00:00:00Z
 draft = false
 tags = ["python", "multi-cloud", "aws", "finops", "cloud-governance"]
 summary = "Multi-cloud tag compliance and storage cost analysis in one container — scan AWS, Azure, and GCP, catch the tags that are missing or wrong, and see what stale data is costing you."
-repo = "https://github.com/eventually-consistent-code/TagManager"
+repo = "https://github.com/eventually-consistent-code-org/TagManager"
 images = ["img/tagmanager-icon.jpg"]   # square mark — social-share / og:image
 +++
 
@@ -77,7 +77,7 @@ governance that's visible instead of folklore, and would also like to stop
 paying to store data that hasn't been touched since 2022. Run `docker compose
 up`, point your team at the dashboard, and make the drift visible.
 
-The code is public: [github.com/eventually-consistent-code/TagManager](https://github.com/eventually-consistent-code/TagManager).
+The code is public: [github.com/eventually-consistent-code-org/TagManager](https://github.com/eventually-consistent-code-org/TagManager).
 
 I first wrote this script with a colleague, Nick Bitzer, who showed me the ropes
 on Python and has been a trusted friend and advisor ever since. Check him out on

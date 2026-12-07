@@ -6,6 +6,8 @@ tags = ["cairn", "claude-code", "agentic-tooling", "headless", "automation", "ai
 summary = "Four weeks after the work-harness post: cairn learned to keep its own documentation honest, run entire phases unattended inside a token budget, and — twice now — catch its own bugs in the act and ship the fixes. Here's what a self-running work harness actually looks like, receipts included."
 +++
 
+> **Update — December 3, 2026:** Cairn is evolving into [EGAD!](/projects/egad/), Engineering Governance for Agentic Development. This article retains its original terminology, commands and figures as a record of that stage of the project. [Read the relaunch and platform direction](/posts/introducing-egad/).
+
 Last time I wrote about cairn, I asked what kind of harness you're
 strapping around your AI — skeletal loop, discipline layer, or a full
 work harness that holds the plan, the memory, and the verification. That
@@ -164,11 +166,11 @@ you set, with receipts…
 
 or `npm i @eventually-consistent/cairn-server` for any bare-MCP harness.
 Start with
-[the quickstart](https://github.com/eventually-consistent-code/cairn2/blob/main/docs/00-quickstart.md),
+[the quickstart](https://github.com/eventually-consistent-code-org/cairn2/blob/main/docs/00-quickstart.md),
 then read the two case studies back to back —
-[the council review](https://github.com/eventually-consistent-code/cairn2/blob/main/docs/case-study-council.md)
+[the council review](https://github.com/eventually-consistent-code-org/cairn2/blob/main/docs/case-study-council.md)
 and
-[the batch run](https://github.com/eventually-consistent-code/cairn2/blob/main/docs/case-study-batch-run.md).
+[the batch run](https://github.com/eventually-consistent-code-org/cairn2/blob/main/docs/case-study-batch-run.md).
 One is four rivals judging my software; the other is my software judging
 itself. It's harder on itself than they were!
 
