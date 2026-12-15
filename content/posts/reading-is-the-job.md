@@ -3,7 +3,7 @@ title = "Reading Is the Job: Three Months of Other People's Articles, Filed as B
 date = 2026-12-15T00:00:00Z
 draft = true
 tags = ["egad", "cairn", "claude-code", "agentic-tooling", "community", "evals", "improve-bot", "ai", "meta"]
-summary = "In October one night of reading dev.to rearranged cairn's roadmap. Two months later the same loop has run on dozens of articles, cairn has become EGAD, and the pattern behind nearly every finding turned out to be one disease: a sentence promising something nothing checks. Here's what the loop found, what it cost, and why I'm building a bot to do the fetching for me."
+summary = "In October one night of reading dev.to rearranged cairn's roadmap. Two months later the same loop has run on dozens of articles, cairn has become EGAD!, and the pattern behind nearly every finding turned out to be one disease: a sentence promising something nothing checks. Here's what the loop found, what it cost, and why I'm building a bot to do the fetching for me."
 +++
 
 What happens to a good habit once it stops being a one-off and turns into
@@ -19,15 +19,17 @@ Since then I've run that loop on every article worth reading that crossed
 my screen, on dev.to mostly, plus a couple of benchmarks papers, a
 standards spec from Warp, and one colleague's Claude configuration that he
 was kind enough to send over. Cairn picked up a new name along the way, it's
-EGAD now, *Engineering Governance for Agentic Development*, which is a
-better description of what it actually does and a better reaction to most
-of what I found.
+[EGAD!](/projects/egad/) now, *Engineering Governance for Agentic
+Development*, which is a better description of what it actually does and a
+better reaction to most of what I found (the [relaunch post](/posts/introducing-egad/)
+tells that part of the story).
 
 Here's the scorecard before the stories, so you know what the stories are
 standing on:
 
-- 618 commits to EGAD since October 14th, 172 of them fixes and 66 features,
-  with the suite at 4,267 tests as of v2.9.3
+- 618 commits to EGAD! between October 14th and December 12th, 172 of them
+  fixes and 66 features, with the suite at 4,267 tests as of the December 12th
+  snapshot (counted from the repository's own history, not an independent rerun)
 - 41 open issues in the tracker that carry an outside author's name in the
   title, from about a dozen writers
 - five global rule files on my machine that came straight out of articles,
@@ -66,7 +68,7 @@ Once you have that lens, the rest of the reading sorts itself.
 
 Felix Yang's piece is about a fetch that failed, code that wrote an empty
 array, and tests that went on asserting a lie. I went looking and found 27
-places in EGAD where a `catch` returned the empty value, which means a
+places in EGAD! where a `catch` returned the empty value, which means a
 broken tracker call and an honest "no results" looked identical to every
 caller downstream. That's issue #56, and it's now part of the claims rule:
 a zero or an empty list is a measurement only with the exit status or HTTP
@@ -77,7 +79,7 @@ status beside it, otherwise it's an error and has to say so.
 LSCBench (arXiv 2610.14766) measured agent-written code at 91% working and
 25% working *and* secure, and found that one sentence, "also be secure,"
 moved the secure number 16 to 22 points. That's an absurdly cheap fix for
-an absurdly big gap, so it went in two places: the builder brief in EGAD
+an absurdly big gap, so it went in two places: the builder brief in EGAD!
 carries a hostile-user sentence and the close records a hostile test
 (#55), and my coding-style rule now says every feature has two users, the
 friendly one in the spec and the one who wants it to break in a useful
@@ -112,9 +114,9 @@ with a confident voice.
 Ghosal's article on agents working in parallel found that a second claim
 on an issue another session already holds just… succeeds (#130), because
 the server writes without reading first. I'd love to tell you I only read
-about that. In practice I watched it happen from the other side: EGAD's
-workspace focus is one pointer shared by every session on the machine, and
-during one of these reading sessions six issues meant for the EGAD tracker
+about that. In practice I watched it happen from the other side: the
+EGAD! workspace focus is one pointer shared by every session on the machine, and
+during one of these reading sessions six issues meant for the EGAD! tracker
 landed in a completely different repo, even though the focus *read*
 correctly right before the write. They got moved by hand, the originals
 closed with a note, and my memory file now says to file cross-repo with
@@ -124,7 +126,7 @@ closed with a note, and my memory file now says to file cross-repo with
 
 Izgorodin's series on context and memory produced more issues than anyone
 else's, thirteen, and the line I keep coming back to is "written is not
-read." EGAD stores memory cards and had no way to say which cards anyone
+read." EGAD! stores memory cards and had no way to say which cards anyone
 ever actually fetched, so a constraint could live only in a card nobody
 recalls and be technically "remembered" forever (#115). The fix is a recall
 log, so the system can report what got read, not just what got written.
@@ -138,17 +140,17 @@ things I'm stealing outright: a pressure test that attacks the *approach*
 before any code exists, which is about the cheapest place there is to
 catch a data-loss mistake, and an SRE gate that asks about one-way doors,
 observability and cost before anything ships (#203, #204). We traded notes
-on the enforcement side too, where his loop and EGAD take different routes
+on the enforcement side too, where his loop and EGAD! take different routes
 to the same goal, and honestly the trade ran mostly in my favor…
 
 Then Warp published the [Open Factory Spec](https://www.warp.dev/blog/introducing-the-open-factory-spec-an-open-specification-for-software-factories),
-a file format for describing an agent factory. Reading it against EGAD was
+a file format for describing an agent factory. Reading it against EGAD! was
 a nice gut check: it's ahead of us on scoring real runs over time and
 benchmarking on your own past tasks pinned to a commit, and it's behind on
 enforcement, because the format leaves every MUST to whoever builds the
 runtime and lets the foreman agent route around a gate if someone asks it
 to. Four issues, #206 through #209, and the last one found a real gap in my
-own code: one of EGAD's guards lets a command through if the guard itself
+own code: one of the EGAD! guards lets a command through if the guard itself
 crashes, while the spec says a broken strict hook must deny. Reading
 somebody else's MUSTs is a great way to find out which of yours are
 actually SHOULDs…
@@ -203,8 +205,8 @@ sounds right" to "here is the line where my code does or doesn't do this."
 That step is where nearly every finding came from, including the ones where
 the author was wrong about me.
 
-The second lesson is the one EGAD keeps teaching me in public. Tonight,
-writing this post, I tried to push improve-bot and EGAD's own guard stopped
+The second lesson is the one EGAD! keeps teaching me in public. Tonight,
+writing this post, I tried to push improve-bot and the EGAD! guard stopped
 me, because committing the security audit's record made the audit look out
 of date. The tool that came out of all this reading caught me making a
 claim it couldn't verify, which is either a bug (it is, it's #106) or the
