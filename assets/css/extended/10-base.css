@@ -1,0 +1,183 @@
+/* ============================================================
+   Base — the calm part. Canvas, type, links, focus, and the
+   bridge from our tokens to the variables PaperMod reads.
+
+   This replaces aqua.css. What left on purpose: the fake window
+   and its traffic lights, the pinstripes, the custom scrollbar,
+   engraved headings, and gel on every <button>. What stayed: the
+   blue, the depth on things you can press, the sphere.
+   ============================================================ */
+
+/* ---- PaperMod reads these; point them at the tokens ---- */
+:root {
+  --theme: var(--ec-canvas);
+  --entry: var(--ec-surface);
+  --primary: var(--ec-ink);
+  --secondary: var(--ec-ink-2);
+  --tertiary: var(--ec-border-quiet);
+  --content: var(--ec-ink);
+  --border: var(--ec-border);
+  --code-bg: #EEF3F9;
+  --code-block-bg: #F3F6FB;
+  --radius: var(--ec-radius-sm);
+  --main-width: var(--ec-width-read);
+}
+
+/* ---- Canvas and type ---- */
+html { background: var(--ec-canvas); }
+
+body,
+.list {
+  background: var(--ec-canvas);
+  color: var(--ec-ink);
+  font-family: var(--ec-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  color: var(--ec-ink);
+  line-height: var(--ec-leading-snug);
+}
+
+code, pre, kbd, samp { font-family: var(--ec-font-mono); }
+
+/* ---- Links ---- */
+a { color: var(--ec-accent); }
+a:hover { color: var(--ec-accent-lo); }
+
+/* ---- Focus: one ring, everywhere, visible in forced colors too ---- */
+:focus-visible {
+  outline: var(--ec-focus-width) solid var(--ec-focus);
+  outline-offset: var(--ec-focus-offset);
+}
+
+/* ---- Skip link: first stop for a keyboard, invisible until then ---- */
+.ec-skip {
+  position: absolute;
+  left: var(--ec-space-4);
+  top: -100px;
+  z-index: 100;
+  padding: var(--ec-space-3) var(--ec-space-4);
+  background: var(--ec-surface);
+  color: var(--ec-ink);
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-sm);
+  font-weight: 600;
+}
+.ec-skip:focus { top: var(--ec-space-2); }
+
+/* The skip link lands here. It takes focus, it never shows. */
+.ec-skip-target { display: block; height: 0; outline: none; }
+
+/* ---- Two layouts, one <main> ----
+   Reading pages keep PaperMod's narrow column (--main-width).
+   A marketing template opts into the wide canvas by wrapping its
+   content in .ec-wide. A browser without :has() shows the narrow
+   column instead: plainer, still readable. */
+.main:has(> .ec-wide) {
+  max-width: calc(var(--ec-width-wide) + var(--gap) * 2);
+}
+
+.ec-wide > * + * { margin-top: var(--ec-space-8); }
+
+/* ---- Section headings on marketing pages ---- */
+.ec-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ec-space-2) var(--ec-space-5);
+  margin-bottom: var(--ec-space-5);
+}
+.ec-section__title {
+  font-size: var(--ec-text-h2);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.ec-section__more {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ec-target);
+  font-size: var(--ec-text-small);
+  font-weight: 600;
+}
+
+/* ---- Card grid: 3 across, 2 on a tablet, 1 on a phone ---- */
+.ec-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ec-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 1024px) {
+  .ec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .ec-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---- An empty list says so, quietly ---- */
+.ec-empty {
+  padding: var(--ec-space-6);
+  color: var(--ec-ink-2);
+  background: var(--ec-surface);
+  border: 1px dashed var(--ec-border);
+  border-radius: var(--ec-radius-md);
+  text-align: center;
+}
+
+/* ---- Motion is a courtesy; turn it off when asked ---- */
+@media (prefers-reduced-motion: reduce) {
+  :root { --ec-ease: 0s; }
+}
+
+/* ============================================================
+   Home hero — the floating sphere. Legacy: the home page keeps
+   it until the product-first home template replaces it.
+   ============================================================ */
+.home-info .entry-header h1 { text-align: center; }
+.home-info .entry-content { color: var(--ec-ink-2); }
+
+.ec-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.4rem 0 1.6rem;
+}
+.ec-hero::before {
+  content: "";
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%,
+    rgba(74, 160, 200, 0.45) 0%,
+    rgba(53, 201, 166, 0.18) 45%,
+    transparent 70%);
+  filter: blur(14px);
+  z-index: 0;
+  animation: ec-glow 6s ease-in-out infinite;
+}
+.ec-hero-sphere {
+  position: relative;
+  z-index: 1;
+  width: 160px;
+  height: 160px;
+  filter: drop-shadow(0 14px 22px rgba(30, 80, 130, 0.40));
+  animation: ec-bob 6s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes ec-bob {
+  0%, 100% { transform: translateY(0)     rotate(-1.2deg); }
+  50%      { transform: translateY(-12px) rotate(1.2deg); }
+}
+@keyframes ec-glow {
+  0%, 100% { opacity: 0.70; transform: scale(0.96); }
+  50%      { opacity: 1.00; transform: scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ec-hero-sphere, .ec-hero::before { animation: none; }
+}
