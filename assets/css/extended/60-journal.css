@@ -75,10 +75,37 @@ code.noClass,
   color: var(--ec-accent-lo);
 }
 
-/* ---- Code blocks: a light inset panel ---- */
+/* ---- Code blocks: a dark panel, light text ---- */
 .post-content pre,
 .post-content code { border-radius: var(--ec-radius-sm); }
-.post-content pre {
-  border: 1px solid var(--ec-border);
-  box-shadow: var(--ec-shadow-inset);
+.post-content pre code { color: var(--ec-code-block-ink); }
+
+/* The <pre> scrolls, not the <code> inside it. Hugo makes <pre> a tab
+   stop, so a keyboard can reach a long line and arrow across it. */
+.post-content pre { overflow-x: auto; }
+.post-content pre code {
+  overflow-x: visible;
+  width: max-content;
+  min-width: 100%;
+}
+
+/* Comments in code are still meant to be read */
+.post-content .chroma .c,
+.post-content .chroma .ch,
+.post-content .chroma .cm,
+.post-content .chroma .c1,
+.post-content .chroma .cs,
+.post-content .chroma .cp,
+.post-content .chroma .cpf { color: var(--ec-code-comment); }
+
+/* ---- Tables: the wrapper scrolls and takes focus, the table just sits
+        in it (see layouts/_markup/render-table.html) ---- */
+.ec-table {
+  overflow-x: auto;
+  margin-bottom: var(--content-gap);
+}
+.post-content .ec-table table {
+  display: table;
+  overflow-x: visible;
+  margin-bottom: 0;
 }

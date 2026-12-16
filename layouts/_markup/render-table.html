@@ -1,0 +1,49 @@
+{{- /*
+  Markdown tables — same table Hugo would have written, inside a wrapper
+  that does the sideways scrolling.
+
+  The theme makes the <table> itself the scroller, which a keyboard cannot
+  reach: on a phone, a wide table's right-hand columns were mouse and touch
+  only. A focusable region around the table fixes that without a script.
+  The label carries the table's position on the page so two tables are not
+  both just "Table".
+*/ -}}
+<div class="ec-table" role="region" aria-label="Table {{ add .Ordinal 1 }}" tabindex="0">
+<table
+  {{- range $k, $v := .Attributes }}
+    {{- if $v }}
+      {{- printf " %s=%q" $k $v | safeHTMLAttr }}
+    {{- end }}
+  {{- end }}>
+  <thead>
+    {{- range .THead }}
+    <tr>
+      {{- range . }}
+      <th
+        {{- with .Alignment }}
+          {{- printf " style=%q" (printf "text-align: %s" .) | safeHTMLAttr }}
+        {{- end -}}
+      >
+        {{- .Text -}}
+      </th>
+      {{- end }}
+    </tr>
+    {{- end }}
+  </thead>
+  <tbody>
+    {{- range .TBody }}
+    <tr>
+      {{- range . }}
+      <td
+        {{- with .Alignment }}
+          {{- printf " style=%q" (printf "text-align: %s" .) | safeHTMLAttr }}
+        {{- end -}}
+      >
+        {{- .Text -}}
+      </td>
+      {{- end }}
+    </tr>
+    {{- end }}
+  </tbody>
+</table>
+</div>

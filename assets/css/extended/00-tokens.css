@@ -78,14 +78,17 @@
   --ec-leading-read: 1.65;         /* articles */
 
   /* ---- Color: code ---- */
-  --ec-code-bg: #EEF3F9;           /* inline code */
-  --ec-code-block-bg: #F3F6FB;     /* code blocks */
+  --ec-code-bg: #EEF3F9;           /* inline code, a light lozenge in prose */
+  /* Code blocks are a dark panel: the syntax palette the theme ships is
+     drawn for one. A light panel under it made plain text 1.35:1. */
+  --ec-code-block-bg: #1C1D21;
+  --ec-code-block-ink: #D5D5D6;
+  --ec-code-comment: #A5ADCB;      /* the theme's comment gray was 3.5:1 */
 
   /* ---- Elevation. Modest, and only where something is lifted ---- */
   --ec-shadow-card: 0 2px 8px rgba(22, 50, 79, 0.04);
   --ec-shadow-raised: 0 4px 16px rgba(22, 50, 79, 0.06);
   --ec-shadow-hover: 0 6px 18px rgba(22, 50, 79, 0.10);
-  --ec-shadow-inset: inset 0 1px 3px rgba(22, 50, 79, 0.08);
 
   /* ---- The gel: a lit top edge and a soft lift, pressed flat on :active ---- */
   --ec-shadow-gel: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 6px rgba(22, 50, 79, 0.16);

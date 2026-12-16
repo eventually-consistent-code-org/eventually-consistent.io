@@ -17,6 +17,7 @@ the repo on the `redesign/ecc-v2` branch, not what is planned.
 | Journal reading surfaces | `assets/css/extended/60-journal.css` |
 | The current home hero, carried over until the new home lands | `assets/css/extended/90-legacy-home.css` |
 | Status vocabulary | `data/vocab.toml` |
+| Markdown tables (a focusable wrapper that scrolls) | `layouts/_markup/render-table.html` |
 | Partials | `layouts/_partials/{header,footer,status-label,product-card,flagship-panel,journal-card}.html` |
 | Review page | `content/fixture.md` + `layouts/fixture.html` (draft, local only) |
 
@@ -107,10 +108,25 @@ and About (49 page loads):
 | Reduced motion is honored | Sphere animation off, button transitions 0s |
 | Forced colors keeps the focus ring | 3px solid outline |
 | One `h1`, one header, one `main`, one footer; no image without `alt` | Holds on the 6 routes checked |
+| 200% zoom does not scroll sideways | 0 of 7 routes at a 640px layout viewport (a 1280px window at 200%) |
+| No serious or critical finding from an automated scan | axe-core 4.14.1, WCAG 2.0/2.1/2.2 A and AA plus best-practice rules, 12 routes at 390 and 1440px: 24 scans, 0 violations |
 
-Not measured yet: a screen reader pass, a Lighthouse run, an automated
-accessibility scan, and any browser other than Chromium. Those belong to the
-validation work in #23 and the staging verification in #27.
+The first scan was not clean, and none of what it found was new. All three
+are on the live site today:
+
+- Plain text in code blocks was 1.35:1. The old stylesheet put a light panel
+  under the theme's dark-panel text color. Code blocks are a dark panel again
+  (11.48:1), and the color pairing is in the contrast check.
+- Comments in highlighted code were 3.5:1 in the theme's palette. Now 7.57:1.
+- Wide tables and long code lines scrolled inside an element a keyboard could
+  not reach. The `<pre>` (a tab stop already) scrolls now, and tables sit in a
+  focusable region.
+
+The browser passes above were run by hand through Playwright; nothing in the
+repo re-runs them yet. An automated scan finds a minority of accessibility
+problems, so a clean one is a floor, not a result. Not measured yet: a screen
+reader pass, a Lighthouse run, and any browser other than Chromium. Those
+belong to the validation work in #23 and the staging verification in #27.
 
 ## TODO:
 
