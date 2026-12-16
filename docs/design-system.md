@@ -117,7 +117,8 @@ are on the live site today:
 - Plain text in code blocks was 1.35:1. The old stylesheet put a light panel
   under the theme's dark-panel text color. Code blocks are a dark panel again
   (11.48:1), and the color pairing is in the contrast check.
-- Comments in highlighted code were 3.5:1 in the theme's palette. Now 7.57:1.
+- Comments in highlighted code were 4.31:1 on the live site's light panel,
+  and the theme's own gray is 3.61:1 on a dark one. Now 7.57:1.
 - Wide tables and long code lines scrolled inside an element a keyboard could
   not reach. The `<pre>` (a tab stop already) scrolls now, and tables sit in a
   focusable region.
