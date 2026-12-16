@@ -44,6 +44,8 @@ PAIRS = (
     ("--ec-on-accent", "--ec-accent-hi", AA_TEXT, "gel button, lightest stop"),
     ("--ec-on-accent", "--ec-accent", AA_TEXT, "gel button, hover top stop"),
     ("--ec-on-accent", "--ec-accent-lo", AA_TEXT, "gel button, darkest stop"),
+    ("--ec-ink", "--ec-code-bg", AA_TEXT, "inline code"),
+    ("--ec-ink", "--ec-code-block-bg", AA_TEXT, "code block text"),
     ("--ec-ok-ink", "--ec-ok-bg", AA_TEXT, "status: ok"),
     ("--ec-info-ink", "--ec-info-bg", AA_TEXT, "status: info"),
     ("--ec-warn-ink", "--ec-warn-bg", AA_TEXT, "status: warn"),

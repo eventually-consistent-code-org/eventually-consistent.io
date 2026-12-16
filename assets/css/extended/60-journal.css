@@ -80,5 +80,5 @@ code.noClass,
 .post-content code { border-radius: var(--ec-radius-sm); }
 .post-content pre {
   border: 1px solid var(--ec-border);
-  box-shadow: inset 0 1px 3px rgba(22, 50, 79, 0.08);
+  box-shadow: var(--ec-shadow-inset);
 }

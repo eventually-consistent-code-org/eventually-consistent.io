@@ -15,6 +15,7 @@ the repo on the `redesign/ecc-v2` branch, not what is planned.
 | Base (canvas, links, focus ring, skip link, wide vs reading layout, grid) | `assets/css/extended/10-base.css` |
 | Components (header, footer, buttons, status, cards, flagship) | `assets/css/extended/20-components.css` |
 | Journal reading surfaces | `assets/css/extended/60-journal.css` |
+| The current home hero, carried over until the new home lands | `assets/css/extended/90-legacy-home.css` |
 | Status vocabulary | `data/vocab.toml` |
 | Partials | `layouts/_partials/{header,footer,status-label,product-card,flagship-panel,journal-card}.html` |
 | Review page | `content/fixture.md` + `layouts/fixture.html` (draft, local only) |
@@ -25,7 +26,8 @@ first, base second, components after. The theme submodule is not edited.
 
 ## Rules of the house
 
-- Read a token, never a hex value. New selectors start with `ec-`.
+- Read a token, never a hex value (`scripts/check-raw-colors.sh` fails on
+  one). New selectors start with `ec-`.
 - Links navigate, buttons change state. Nothing is one dressed as the other.
 - The gel treatment is for genuine actions: the primary button, pagination,
   back to top. Cards, panels and navigation stay flat.
@@ -80,10 +82,11 @@ draft, so a production build never contains it.
 | Check | What it guards | How it was proven able to fail |
 | --- | --- | --- |
 | `scripts/check-contrast.py` | Every text/background pairing the components use meets WCAG 2.2 AA (4.5:1 text, 3:1 focus ring) | Put the old gel highlight `#8CC2F5` back: white on it is 1.88:1, exit 1 |
+| `scripts/check-raw-colors.sh` | No stylesheet but the tokens file carries a raw color (`90-legacy-*` is skipped by name and says so) | Appended `color: #ff0000` to a copy of the components file: reported, exit 1 |
 | `scripts/check-fixture-absent.sh <build>` | The fixture is still a draft and is in no page, feed or index of a production build | Ran it against a `-D` build: route and marker reported, exit 1 |
 | `status-label.html` | A product cannot carry a status that is not in `data/vocab.toml` | Changed one status to `shipping-soon`: the build stopped with an error |
 
-The first two are scripts to run by hand today. Wiring them into the pull
+The first three are scripts to run by hand today. Wiring them into the pull
 request workflow is tracked with the rest of the validation suite (#23).
 
 ## Responsive and accessibility contract

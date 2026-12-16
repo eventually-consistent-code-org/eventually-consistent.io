@@ -77,10 +77,22 @@
   --ec-leading-body: 1.5;
   --ec-leading-read: 1.65;         /* articles */
 
+  /* ---- Color: code ---- */
+  --ec-code-bg: #EEF3F9;           /* inline code */
+  --ec-code-block-bg: #F3F6FB;     /* code blocks */
+
   /* ---- Elevation. Modest, and only where something is lifted ---- */
   --ec-shadow-card: 0 2px 8px rgba(22, 50, 79, 0.04);
   --ec-shadow-raised: 0 4px 16px rgba(22, 50, 79, 0.06);
   --ec-shadow-hover: 0 6px 18px rgba(22, 50, 79, 0.10);
+  --ec-shadow-inset: inset 0 1px 3px rgba(22, 50, 79, 0.08);
+
+  /* ---- The gel: a lit top edge and a soft lift, pressed flat on :active ---- */
+  --ec-shadow-gel: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 6px rgba(22, 50, 79, 0.16);
+  --ec-shadow-gel-hover: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 10px rgba(22, 50, 79, 0.24);
+  --ec-shadow-gel-pressed: inset 0 2px 4px rgba(0, 0, 0, 0.25);
+  --ec-shadow-quiet-pressed: inset 0 2px 4px rgba(22, 50, 79, 0.12);
+  --ec-shadow-mark: drop-shadow(0 1px 1px rgba(22, 50, 79, 0.25));
 
   /* ---- Focus: 3px ring, 2px clear of the element ---- */
   --ec-focus-width: 3px;

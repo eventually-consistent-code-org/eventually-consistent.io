@@ -17,8 +17,8 @@
   --tertiary: var(--ec-border-quiet);
   --content: var(--ec-ink);
   --border: var(--ec-border);
-  --code-bg: #EEF3F9;
-  --code-block-bg: #F3F6FB;
+  --code-bg: var(--ec-code-bg);
+  --code-block-bg: var(--ec-code-block-bg);
   --radius: var(--ec-radius-sm);
   --main-width: var(--ec-width-read);
 }
@@ -131,53 +131,4 @@ a:hover { color: var(--ec-accent-lo); }
 /* ---- Motion is a courtesy; turn it off when asked ---- */
 @media (prefers-reduced-motion: reduce) {
   :root { --ec-ease: 0s; }
-}
-
-/* ============================================================
-   Home hero — the floating sphere. Legacy: the home page keeps
-   it until the product-first home template replaces it.
-   ============================================================ */
-.home-info .entry-header h1 { text-align: center; }
-.home-info .entry-content { color: var(--ec-ink-2); }
-
-.ec-hero {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0.4rem 0 1.6rem;
-}
-.ec-hero::before {
-  content: "";
-  position: absolute;
-  width: 230px;
-  height: 230px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 45%,
-    rgba(74, 160, 200, 0.45) 0%,
-    rgba(53, 201, 166, 0.18) 45%,
-    transparent 70%);
-  filter: blur(14px);
-  z-index: 0;
-  animation: ec-glow 6s ease-in-out infinite;
-}
-.ec-hero-sphere {
-  position: relative;
-  z-index: 1;
-  width: 160px;
-  height: 160px;
-  filter: drop-shadow(0 14px 22px rgba(30, 80, 130, 0.40));
-  animation: ec-bob 6s ease-in-out infinite;
-  will-change: transform;
-}
-@keyframes ec-bob {
-  0%, 100% { transform: translateY(0)     rotate(-1.2deg); }
-  50%      { transform: translateY(-12px) rotate(1.2deg); }
-}
-@keyframes ec-glow {
-  0%, 100% { opacity: 0.70; transform: scale(0.96); }
-  50%      { opacity: 1.00; transform: scale(1.06); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ec-hero-sphere, .ec-hero::before { animation: none; }
 }
