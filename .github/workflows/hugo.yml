@@ -21,13 +21,15 @@ defaults:
 
 jobs:
   build:
-    runs-on: [self-hosted, little-ci]
+    runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.163.3
     steps:
-      # Little-CI runners are arm64 and the runner user has no sudo, so the
-      # release tarball goes into runner.temp and onto PATH instead of a
-      # dpkg install. The arch switch keeps this working on GitHub-hosted too.
+      # GitHub-hosted on purpose: this repository is public, and a public
+      # repository must never route jobs to the self-hosted Little-CI fleet
+      # (a fork pull request can rewrite runs-on). The release tarball goes
+      # into runner.temp and onto PATH, no sudo needed, and the arch switch
+      # keeps the step working on arm64 as well.
       - name: Install Hugo CLI
         run: |
           set -euo pipefail
@@ -68,7 +70,7 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: [self-hosted, little-ci]
+    runs-on: ubuntu-latest
     needs: build
     steps:
       - name: Deploy to GitHub Pages
