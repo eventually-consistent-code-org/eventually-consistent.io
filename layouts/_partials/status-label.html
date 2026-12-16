@@ -1,0 +1,16 @@
+{{- /*
+  Status label — a product's availability, in words.
+
+  Usage: {{ partial "status-label.html" (dict "status" "available") }}
+
+  The status has to be a key in data/vocab.toml. An unknown one stops the
+  build: a typo must never ship as a silently missing label, and a product
+  must never invent its own availability word.
+*/ -}}
+{{- $status := .status -}}
+{{- $entry := index hugo.Data.vocab.status $status -}}
+{{- if not $entry -}}
+  {{- errorf "status-label: unknown status %q (allowed: see data/vocab.toml)" $status -}}
+{{- else -}}
+<span class="ec-status ec-status--{{ $entry.tone }}"><span class="ec-status__dot" aria-hidden="true"></span>{{ $entry.label }}</span>
+{{- end -}}

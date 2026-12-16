@@ -1,0 +1,110 @@
+{{- /*
+  Component fixture — every shared component and every state on one page,
+  for review and for the browser checks. Local only: its content file is a
+  draft, production builds never pass -D, and
+  scripts/check-fixture-absent.sh fails the build if it ever shows up.
+
+  Real product pages feed the real cards, so the fixture shows true copy.
+  They carry no status or category here: those are owner-approved fields
+  that arrive with the product content model, and a review page is no place
+  to guess them. The two awkward cases (a very long title, artwork that is not on disk) are
+  spelled out by hand and labeled as test cases, not products.
+*/ -}}
+{{- define "main" }}
+<div class="ec-wide ec-fixture" data-ec-fixture>
+
+  <header>
+    <h1>{{ .Title }}</h1>
+    <p>Local review page. Not part of the published site.</p>
+  </header>
+
+  <section aria-labelledby="fx-actions">
+    <div class="ec-section__head"><h2 class="ec-section__title" id="fx-actions">Actions</h2></div>
+    <div class="ec-actions">
+      <a class="ec-btn" href="#fx-actions">Explore products</a>
+      <a class="ec-btn ec-btn--quiet" href="#fx-actions">Read the journal</a>
+      <a class="ec-btn" href="#fx-actions">A primary action with a label long enough to wrap on a narrow phone</a>
+    </div>
+  </section>
+
+  <section aria-labelledby="fx-status">
+    <div class="ec-section__head"><h2 class="ec-section__title" id="fx-status">Status labels</h2></div>
+    <div class="ec-actions">
+      {{- range $key, $_ := hugo.Data.vocab.status }}
+      {{ partial "status-label.html" (dict "status" $key) }}
+      {{- end }}
+    </div>
+  </section>
+
+  <section aria-labelledby="fx-flagship">
+    <div class="ec-section__head"><h2 class="ec-section__title" id="fx-flagship">Flagship panel</h2></div>
+    {{- with site.GetPage "/projects/egad" }}
+    {{ partial "flagship-panel.html" (dict
+        "title" .Title
+        "headline" "AI writes the code. EGAD! proves the work."
+        "sub" "Engineering Governance for Agentic Development"
+        "summary" .Params.summary
+        "href" .RelPermalink
+        "action" "Explore EGAD!"
+        "logo" "img/egad-logo.webp"
+        "logoAlt" "EGAD! shield and wordmark"
+        "logoWidth" 600 "logoHeight" 200) }}
+    {{- end }}
+    <p style="margin-top: var(--ec-space-5)">Test case: artwork missing.</p>
+    {{ partial "flagship-panel.html" (dict
+        "title" "No Artwork"
+        "headline" "A flagship with no logo falls back to its name."
+        "href" "#fx-flagship"
+        "status" "preview"
+        "logo" "img/this-file-does-not-exist.png") }}
+  </section>
+
+  <section aria-labelledby="fx-products">
+    <div class="ec-section__head">
+      <h2 class="ec-section__title" id="fx-products">Product cards</h2>
+      <a class="ec-section__more" href="#fx-products">All products</a>
+    </div>
+    <ul class="ec-grid">
+      {{- range where site.RegularPages "Section" "projects" }}
+      {{- if ne .Params.schemaType "TechArticle" }}
+      <li>{{ partial "product-card.html" (dict
+          "title" .Title
+          "href" .RelPermalink
+          "summary" .Params.summary
+          "logo" (index (.Params.images | default (slice "")) 0)) }}</li>
+      {{- end }}
+      {{- end }}
+      <li>{{ partial "product-card.html" (dict
+          "title" "Test case: a product whose name is unreasonably long and still has to wrap without breaking the card"
+          "href" "#fx-products"
+          "summary" "Long titles wrap. Nothing is clipped, nothing has a fixed height."
+          "category" "Test case"
+          "status" "in-development") }}</li>
+      <li>{{ partial "product-card.html" (dict
+          "title" "Test case: missing artwork"
+          "href" "#fx-products"
+          "summary" "The logo path points at a file that is not on disk, so the card shows an initial instead of a broken image."
+          "status" "archived"
+          "logo" "img/this-file-does-not-exist.png") }}</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="fx-journal">
+    <div class="ec-section__head">
+      <h2 class="ec-section__title" id="fx-journal">Journal cards</h2>
+      <a class="ec-section__more" href="{{ "posts/" | relURL }}">All articles</a>
+    </div>
+    <ul class="ec-grid">
+      {{- range first 3 (where site.RegularPages "Section" "posts").ByDate.Reverse }}
+      <li>{{ partial "journal-card.html" . }}</li>
+      {{- end }}
+    </ul>
+  </section>
+
+  <section aria-labelledby="fx-empty">
+    <div class="ec-section__head"><h2 class="ec-section__title" id="fx-empty">Empty state</h2></div>
+    <p class="ec-empty">Nothing published here yet.</p>
+  </section>
+
+</div>
+{{- end }}
