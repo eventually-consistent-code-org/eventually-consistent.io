@@ -12,8 +12,7 @@
 ##################################################################
 
 # Usage: check-links.sh [file.md ...]
-#   With no args: content/projects/*.md, content/products/*.md (once it
-#   exists) and content/about.md.
+#   With no args: content/products/*.md and content/about.md.
 #
 # Three verdicts per link:
 #   ok          2xx or 3xx after following redirects
@@ -36,7 +35,7 @@ if [ "$#" -gt 0 ]; then
   files=("$@")
 else
   files=()
-  for f in "$root"/content/projects/*.md "$root"/content/products/*.md "$root/content/about.md"; do
+  for f in "$root"/content/products/*.md "$root/content/about.md"; do
     [ -f "$f" ] && files+=("$f")
   done
 fi

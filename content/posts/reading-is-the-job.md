@@ -19,7 +19,7 @@ Since then I've run that loop on every article worth reading that crossed
 my screen, on dev.to mostly, plus a couple of benchmarks papers, a
 standards spec from Warp, and one colleague's Claude configuration that he
 was kind enough to send over. Cairn picked up a new name along the way, it's
-[EGAD!](/projects/egad/) now, *Engineering Governance for Agentic
+[EGAD!](/products/egad/) now, *Engineering Governance for Agentic
 Development*, which is a better description of what it actually does and a
 better reaction to most of what I found (the [relaunch post](/posts/introducing-egad/)
 tells that part of the story).

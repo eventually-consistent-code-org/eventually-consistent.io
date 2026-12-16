@@ -81,7 +81,7 @@ re-pointed straight at the final page in the same change.
 |---|---|---|---|---|
 | `/projects/` | `/projects/` | `/products/` | alias | |
 | `/projects/egad/` | `/projects/egad/` | `/products/egad/` | alias | |
-| `/projects/egad-quickstart/` | `/projects/egad-quickstart/` | `/products/egad-quickstart/` | alias | final home of the tutorial decided in #18 |
+| `/projects/egad-quickstart/` | `/projects/egad-quickstart/` | `/products/egad-quickstart/` | alias | decided 2026-12-16: the tutorial moves with the product pages |
 | `/projects/tagmanager/` | `/projects/tagmanager/` | `/products/tagmanager/` | alias | |
 | `/projects/tailor/` | `/projects/tailor/` | `/products/tailor/` | alias | |
 | `/projects/okrdokey/` | `/projects/okrdokey/` | `/products/okrdokey/` | alias | |
@@ -99,6 +99,7 @@ here so the check exercises a real alias today.
 | `/page/1/` | `/` | - | alias | goes away if home stops paginating |
 | `/posts/page/1/` | `/posts/` | `/posts/` | alias | |
 | `/projects/page/1/` | `/projects/` | - | alias | goes away with the section |
+| `/projects/index.xml` | `/projects/index.xml` | - | file | section feed; goes away with the section, the new one is `/products/index.xml`. A static host cannot redirect a feed |
 
 ## Machine-readable endpoints
 

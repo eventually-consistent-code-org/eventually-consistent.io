@@ -422,7 +422,7 @@ public launch.
 | D4 | Tailor: what the page may offer | "Learn more" only | Phase 3 |
 | D5 | TagManager license statement | say nothing about license | Phase 3 |
 | D6 | Fonts: system stack or the designed faces, self-hosted | system stack. **Decided 2026-12-16: system stack** | Phase 2 |
-| D7 | Move product pages to `/products/`; where the quick-start lives | move; `/products/egad-quickstart/` | Phase 3 |
+| D7 | Move product pages to `/products/`; where the quick-start lives | move; `/products/egad-quickstart/`. **Decided 2026-12-16: move** | Phase 3 |
 | D8 | Footer contact detail, privacy wording, keep the analytics counter | no contact link; describe the counter as it is | Phase 3 |
 | D9 | Publisher in structured data: person or organization | stays a person | Phase 4 |
 | D10 | Designs for journal, article, search, About, 404 | derive from the components | Phase 4 |
@@ -436,6 +436,8 @@ Decided so far:
   button on phones (the three links sit on a second row), and Search, Archive
   and Tags moving from the header to the footer. It does not cover the status
   labels in `data/vocab.toml` (D2) or anything in Phase 3 and later.
+- 2026-12-16, owner: product pages move from `/projects/` to `/products/`
+  (D7). The quick-start moves with them, per the default. Done in #18.
 
 ## 14. Work plan
 

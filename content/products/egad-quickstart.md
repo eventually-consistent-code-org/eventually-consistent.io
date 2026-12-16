@@ -2,7 +2,7 @@
 title = "EGAD! Quick-Start (Current Cairn Release)"
 lastmod = 2026-12-07T00:00:00Z
 flashUpdated = true
-aliases = ["/projects/cairn-quickstart/"]
+aliases = ["/projects/egad-quickstart/", "/projects/cairn-quickstart/"]
 date = 2026-07-24T00:00:00Z
 draft = false
 # Structured data: a tutorial, not the source itself — TechArticle instead of SoftwareSourceCode.
@@ -19,7 +19,7 @@ hiddenInList = true
 
 +++
 
-> **December 7, 2026 — EGAD! transition:** The platform formerly known as Cairn is now EGAD! (Engineering Governance for Agentic Development). The installed release is still Cairn 2.9.3. Use the existing `cairn` namespace, package and config paths below until the renamed release is available. The planned EGAD! lifecycle starts with `init` rather than `new`; the migration table is on the project page. See the [platform overview](/projects/egad/) and [relaunch post](/posts/introducing-egad/).
+> **December 7, 2026 — EGAD! transition:** The platform formerly known as Cairn is now EGAD! (Engineering Governance for Agentic Development). The installed release is still Cairn 2.9.3. Use the existing `cairn` namespace, package and config paths below until the renamed release is available. The planned EGAD! lifecycle starts with `init` rather than `new`; the migration table is on the project page. See the [platform overview](/products/egad/) and [relaunch post](/posts/introducing-egad/).
 
 What does it actually take to get an AI agent planning your project in the
 tracker your team already uses? Less than you'd think — but there are a few
@@ -27,7 +27,7 @@ steps that happen *outside* Claude Code, and most guides skip them. This one
 doesn't. Fifteen minutes, start to finish, and the finish line is a real
 project: plan in git, issues in your tracker, agent ready to work.
 
-If you haven't read [the EGAD! platform overview](/projects/egad/) yet, start there
+If you haven't read [the EGAD! platform overview](/products/egad/) yet, start there
 for the why. This page is the how — and the code lives at
 [github.com/eventually-consistent-code-org/cairn2](https://github.com/eventually-consistent-code-org/cairn2)…
 

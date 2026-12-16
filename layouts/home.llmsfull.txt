@@ -1,6 +1,6 @@
 {{- /*
   /llms-full.txt — the companion to /llms.txt: the full plain text of every
-  real page (posts, projects, about) in one file — the Markdown source, so code
+  real page (posts, products, about) in one file — the Markdown source, so code
   blocks survive — for agents that would rather read once than crawl. Skips the
   search and archive utility pages.
 */ -}}

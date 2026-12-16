@@ -1,5 +1,6 @@
 +++
 title = "OKRDoKey"
+aliases = ["/projects/okrdokey/"]
 date = 2026-08-03T00:00:00Z
 draft = false
 tags = [ "typescript", "self-hosted", "okr-tracking", "ai", "docker" ]

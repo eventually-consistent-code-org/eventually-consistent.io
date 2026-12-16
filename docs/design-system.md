@@ -58,7 +58,7 @@ narrow column instead: plainer, still readable.
     "category" "Infrastructure" "status" "available" "logo" "img/mark.png") }}
 
 {{ partial "flagship-panel.html" (dict
-    "title" "EGAD!" "headline" "…" "href" "/projects/egad/"
+    "title" "EGAD!" "headline" "…" "href" "/products/egad/"
     "logo" "img/egad-logo.webp" "logoAlt" "EGAD! shield and wordmark") }}
 
 {{ partial "journal-card.html" . }}

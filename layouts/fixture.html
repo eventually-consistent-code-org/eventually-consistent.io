@@ -38,7 +38,7 @@
 
   <section aria-labelledby="fx-flagship">
     <div class="ec-section__head"><h2 class="ec-section__title" id="fx-flagship">Flagship panel</h2></div>
-    {{- with site.GetPage "/projects/egad" }}
+    {{- with site.GetPage "/products/egad" }}
     {{ partial "flagship-panel.html" (dict
         "title" .Title
         "headline" "AI writes the code. EGAD! proves the work."
@@ -65,7 +65,7 @@
       <a class="ec-section__more" href="#fx-products">All products</a>
     </div>
     <ul class="ec-grid">
-      {{- range where site.RegularPages "Section" "projects" }}
+      {{- range where site.RegularPages "Section" "products" }}
       {{- if ne .Params.schemaType "TechArticle" }}
       <li>{{ partial "product-card.html" (dict
           "title" .Title

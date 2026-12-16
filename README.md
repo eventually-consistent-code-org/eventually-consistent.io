@@ -41,7 +41,7 @@ git submodule update --init --recursive
 |---|---|
 | `hugo.toml` | site config (title, menu, params, theme settings) |
 | `content/posts/` | blog posts (one Markdown file each) |
-| `content/projects/` | project pages and tutorials; use aliases to preserve renamed URLs |
+| `content/products/` | product pages and tutorials; use aliases to preserve renamed URLs |
 | `drafts/social/` | social drafts, not site pages |
 | `content/about.md` · `archives.md` · `search.md` | static pages |
 | `archetypes/default.md` | frontmatter template for `hugo new` |
@@ -57,10 +57,11 @@ with the URL supplied by GitHub Pages. The Pages workflow uses self-hosted
 
 Review changes on a branch before merging: a push to `main` deploys to
 production. Preserve old public URLs when renaming a product by using Hugo
-`aliases` in the replacement page. EGAD! is the new identity for Cairn;
-`/projects/cairn/` and `/projects/cairn-quickstart/` redirect to their EGAD!
-replacements. Keep historical posts and released commands intact; use a dated
-notice for the transition. See the [EGAD! overview](content/projects/egad.md).
+`aliases` in the replacement page. Product pages live under `/products/`;
+every old `/projects/` address redirects straight to its page there. EGAD! is
+the new identity for Cairn; `/projects/cairn/` and `/projects/cairn-quickstart/`
+redirect to their EGAD! replacements. Keep historical posts and released commands intact; use a dated
+notice for the transition. See the [EGAD! overview](content/products/egad.md).
 
 See `docs/writing-posts.md` for the full authoring guide (frontmatter, code,
 images, tags).
