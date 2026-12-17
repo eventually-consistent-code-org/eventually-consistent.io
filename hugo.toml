@@ -37,7 +37,8 @@ paginate = 10
 
 [params]
   env = "production"
-  # Home feed lists posts only — new sections (e.g. /products/) stay out of it.
+  # What counts as a post for the archive and search. The home page is its own
+  # template (layouts/home.html) and reads products and posts directly.
   mainSections = ["posts"]
   description = "Writing on cryptography, distributed systems, infrastructure, and agentic tooling."
   author = "John Reed"
@@ -74,16 +75,6 @@ paginate = 10
       description = "28 years in tech: SysAdmin to cloud architecture and SRE, ex-AWS TAM, FinOps and compliance-driven Terraform. Now building with blockchain, zero-knowledge cryptography, and agentic tooling."
       image = "/img/me.jpg"
       knowsAbout = ["cryptography", "zero-knowledge proofs", "blockchain", "distributed systems", "site reliability engineering", "infrastructure as code", "Terraform", "AWS", "Azure", "FinOps", "Claude Code", "AI-assisted development", "DevOps"]
-
-  [params.homeInfoParams]
-    Title = "Eventually Consistent"
-    Content = """
-<div class="ec-hero"><img class="ec-hero-sphere" src="/img/logo-sphere.png" alt="Eventually Consistent — a glass sphere converging blue to green" width="160" height="160"></div>
-
-This blog is where I write up the projects, the dead ends, and the tech I find worth explaining — cryptography, distributed systems, infrastructure-as-code, and developer tooling.
-
-The name is a distributed-systems joke and a posture: opinions here converge over time.
-"""
 
   [[params.socialIcons]]
     name = "github"

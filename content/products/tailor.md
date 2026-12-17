@@ -18,13 +18,8 @@ visibility = "public"
 status = "in-development"
 category = "careers"
 sort_order = 40
+logo = "img/products/tailor.png"
 +++
-
-<p style="text-align:center; margin:0 0 2rem;">
-  <img src="/img/tailor-logo.jpg" width="220"
-       style="max-width:60%; height:auto; border-radius:18px;"
-       alt="Tailor logo — a purple gel tile with a serif T formed by a needle and thread, above the wordmark TAILOR">
-</p>
 
 You can spot an AI-written resume in about four words — usually "results-driven
 professional." Same buzzwords every time, same faint smell of a chatbot that
@@ -52,8 +47,7 @@ my resume by hand for every application. Over the last stretch it grew up into a
 real multi-user web app — a Flask backend with Postgres, Clerk for sign-in,
 Stripe for a fair trial-then-pay model, Claude doing the tailoring under prompt
 caching to keep per-run cost sane, python-docx exporting a clean `.docx`, all of
-it running on AWS behind Terraform. It's live at
-[tailor.eventually-consistent.io](https://tailor.eventually-consistent.io).
+it running on AWS behind Terraform.
 
 And it keeps growing. The latest round of updates, roughly in the order
 you'll notice them:
@@ -75,5 +69,3 @@ Who's it for? Anyone tired of the resume treadmill — job switchers,
 career-changers, anyone applying to more than one place and unwilling to send
 the same generic PDF to all of them. You get a document that's honest to your
 history and sounds like you wrote it, in the time it takes to read the posting.
-
-The code is public: [github.com/eventually-consistent-code-org/tailor](https://github.com/eventually-consistent-code-org/tailor).

@@ -1,0 +1,77 @@
+{{- /*
+  Home — the studio's front door. Products first, then the journal.
+
+  Nothing here names a product. The flagship is whichever product says
+  featured = true, the grid is every public product a visitor can have
+  today, and the journal row is the three newest posts. Publishing a
+  product or a post changes this page without anyone editing it.
+
+  The headline and the line under it live in content/_index.md.
+*/ -}}
+{{- define "main" }}
+{{- $products := partial "products/public.html" . }}
+{{- $flagship := index (where $products "Params.featured" true) 0 }}
+{{- $ready := where (where $products "Params.status" "in" (slice "available" "preview")) "Params.featured" "!=" true }}
+{{- $posts := first 3 (where site.RegularPages "Section" "posts").ByDate.Reverse }}
+<div class="ec-wide ec-home">
+
+  <section class="ec-intro" aria-labelledby="ec-intro-title">
+    <h1 class="ec-intro__title" id="ec-intro-title">{{ .Params.headline | default site.Title }}</h1>
+    {{- with .Params.lede }}
+    <p class="ec-intro__lede">{{ . }}</p>
+    {{- end }}
+    <div class="ec-actions">
+      <a class="ec-btn" href="#products">Explore products</a>
+      <a class="ec-btn ec-btn--quiet" href="{{ "posts/" | relURL }}">Read the journal</a>
+    </div>
+  </section>
+
+  {{- with $flagship }}
+  {{- $status := "" }}
+  {{- if ne .Params.status "available" }}{{ $status = .Params.status }}{{ end }}
+  {{ partial "flagship-panel.html" (dict
+      "title" .Title
+      "headline" (.Params.headline | default .Title)
+      "summary" .Params.summary
+      "href" .RelPermalink
+      "action" (printf "Explore %s" .Title)
+      "id" .Params.product_id
+      "status" $status
+      "logo" .Params.logo
+      "logoAlt" (.Params.logo_alt | default (printf "%s logo" .Title))) }}
+  {{- end }}
+
+  <section id="products" aria-labelledby="ec-home-products">
+    <div class="ec-section__head">
+      <h2 class="ec-section__title" id="ec-home-products">Products</h2>
+      <a class="ec-section__more" href="{{ "products/" | relURL }}">All products</a>
+    </div>
+    {{- if $ready }}
+    <ul class="ec-grid">
+      {{- range $ready }}
+      <li>{{ partial "products/card.html" (dict "page" . "status" (ne .Params.status "available")) }}</li>
+      {{- end }}
+    </ul>
+    {{- else }}
+    <p class="ec-empty">Nothing to hand out yet. The <a href="{{ "products/" | relURL }}">catalog</a> shows what is being built.</p>
+    {{- end }}
+  </section>
+
+  <section aria-labelledby="ec-home-journal">
+    <div class="ec-section__head">
+      <h2 class="ec-section__title" id="ec-home-journal">From the journal</h2>
+      <a class="ec-section__more" href="{{ "posts/" | relURL }}">All articles</a>
+    </div>
+    {{- if $posts }}
+    <ul class="ec-grid">
+      {{- range $posts }}
+      <li>{{ partial "journal-card.html" . }}</li>
+      {{- end }}
+    </ul>
+    {{- else }}
+    <p class="ec-empty">Nothing published here yet.</p>
+    {{- end }}
+  </section>
+
+</div>
+{{- end }}

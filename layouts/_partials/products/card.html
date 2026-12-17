@@ -1,0 +1,22 @@
+{{- /*
+  The card for a product page. Everything on it comes from that page's
+  frontmatter, so the home page and the catalog can not disagree.
+
+  Usage: {{ partial "products/card.html" (dict "page" . "status" true) }}
+
+  status: show the availability label. Leave it off where a heading already
+  says it (the catalog groups products by status).
+*/ -}}
+{{- $p := .page -}}
+{{- $category := "" -}}
+{{- with $p.Params.category }}{{ with index hugo.Data.vocab.category . }}{{ $category = .label }}{{ end }}{{ end -}}
+{{- $status := "" -}}
+{{- if .status }}{{ $status = $p.Params.status }}{{ end -}}
+{{- partial "product-card.html" (dict
+    "title" $p.Title
+    "href" $p.RelPermalink
+    "summary" $p.Params.summary
+    "id" $p.Params.product_id
+    "category" $category
+    "status" $status
+    "logo" $p.Params.logo) -}}

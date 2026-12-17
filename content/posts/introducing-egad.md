@@ -4,6 +4,7 @@ date = 2026-12-07T00:00:00Z
 draft = false
 flashNew = true
 tags = ["egad", "cairn", "agentic-tooling", "ai", "architecture", "engineering-governance", "meta"]
+products = ["egad"]   # shows this post on the EGAD! product page
 summary = "Cairn grew from a little workflow plugin into an agentic engineering control plane, and I was so buried in the minutiae that I almost missed it. A fresh review of the product changed how I saw it, what I want to build next, and what I'm calling it: EGAD!"
 
 [cover]

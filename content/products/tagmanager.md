@@ -14,17 +14,13 @@ visibility = "public"
 status = "available"       # TODO(owner): confirm
 category = "infrastructure"
 sort_order = 20
+logo = "img/products/tagmanager.jpg"
+logo_alt = "TagManager logo — a glass amber app tile holding a luggage-style price tag"
 
 [primary_action]
 label = "View source"
 url = "https://github.com/eventually-consistent-code-org/TagManager"
 +++
-
-<p style="text-align:center; margin:0 0 2rem;">
-  <img src="/img/tagmanager-logo.jpg" width="300"
-       style="max-width:80%; height:auto;"
-       alt="TagManager logo — a glass amber app tile holding a luggage-style price tag, beside the wordmark TagManager">
-</p>
 
 It's 2am, something's on fire, and the one EC2 instance at the center of it has
 no owner tag — or worse, a wrong one that sends you chasing the wrong team.

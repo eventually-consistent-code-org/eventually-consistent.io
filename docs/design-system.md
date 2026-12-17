@@ -15,10 +15,13 @@ the repo on the `redesign/ecc-v2` branch, not what is planned.
 | Base (canvas, links, focus ring, skip link, wide vs reading layout, grid) | `assets/css/extended/10-base.css` |
 | Components (header, footer, buttons, status, cards, flagship) | `assets/css/extended/20-components.css` |
 | Journal reading surfaces | `assets/css/extended/60-journal.css` |
-| The current home hero, carried over until the new home lands | `assets/css/extended/90-legacy-home.css` |
-| Status vocabulary | `data/vocab.toml` |
+| Page layouts (the intro on home and catalog, the product page) | `assets/css/extended/30-pages.css` |
+| Status and category vocabulary | `data/vocab.toml` |
 | Markdown tables (a focusable wrapper that scrolls) | `layouts/_markup/render-table.html` |
 | Partials | `layouts/_partials/{header,footer,status-label,product-card,flagship-panel,journal-card}.html` |
+| Product partials (the public list, a product's card, its logo, the rules) | `layouts/_partials/products/` |
+| Home, catalog, product page | `layouts/home.html`, `layouts/products/list.html`, `layouts/products/single.html` |
+| Product logos (resized to WebP at build time) | `assets/img/products/` |
 | Review page | `content/fixture.md` + `layouts/fixture.html` (draft, local only) |
 
 PaperMod concatenates everything under `assets/css/extended/` in name order
@@ -53,16 +56,23 @@ narrow column instead: plainer, still readable.
 ```go-html-template
 {{ partial "status-label.html" (dict "status" "available") }}
 
+{{/* a product page's card: everything comes from its frontmatter */}}
+{{ partial "products/card.html" (dict "page" . "status" true) }}
+
+{{/* the same card by hand, for a test case */}}
 {{ partial "product-card.html" (dict
-    "title" .Title "href" .RelPermalink "summary" .Params.summary
-    "category" "Infrastructure" "status" "available" "logo" "img/mark.png") }}
+    "title" "A name" "href" "/somewhere/" "summary" "One sentence."
+    "category" "Infrastructure" "status" "available" "logo" "img/products/mark.png") }}
 
 {{ partial "flagship-panel.html" (dict
     "title" "EGAD!" "headline" "…" "href" "/products/egad/"
-    "logo" "img/egad-logo.webp" "logoAlt" "EGAD! shield and wordmark") }}
+    "logo" "img/products/egad.webp" "logoAlt" "EGAD! shield and wordmark") }}
 
 {{ partial "journal-card.html" . }}
 ```
+
+Logo paths are under `assets/`, not `static/`: the build resizes them. How a
+product gets onto these pages at all is in [products.md](products.md).
 
 Each partial documents its own parameters at the top of the file. Navigation
 comes from `[menu.main]` and `[menu.footer]` in `hugo.toml`; only add a footer
@@ -83,11 +93,13 @@ draft, so a production build never contains it.
 | Check | What it guards | How it was proven able to fail |
 | --- | --- | --- |
 | `scripts/check-contrast.py` | Every text/background pairing the components use meets WCAG 2.2 AA (4.5:1 text, 3:1 focus ring) | Put the old gel highlight `#8CC2F5` back: white on it is 1.88:1, exit 1 |
-| `scripts/check-raw-colors.sh` | No stylesheet but the tokens file carries a raw color (`90-legacy-*` is skipped by name and says so) | Appended `color: #ff0000` to a copy of the components file: reported, exit 1 |
+| `scripts/check-raw-colors.sh` | No stylesheet but the tokens file carries a raw color (a `90-legacy-*` file would be skipped by name and say so; none is left since the old home hero went) | Appended `color: #ff0000` to a copy of the components file: reported, exit 1 |
 | `scripts/check-fixture-absent.sh <build>` | The fixture is still a draft and is in no page, feed or index of a production build | Ran it against a `-D` build: route and marker reported, exit 1 |
 | `status-label.html` | A product cannot carry a status that is not in `data/vocab.toml` | Changed one status to `shipping-soon`: the build stopped with an error |
+| `scripts/check-products.sh` | The product rules hold against one hostile page per rule (see [products.md](products.md)) | Switched the checks off: 17 of 20 cases fail, exit 1 |
+| `scripts/check-catalog.sh <build>` | Every product page has exactly one card in the catalog; home has one flagship, no product twice and three journal cards; an action that points inside the site lands on a built page | In a copy of the build: dropped one card, doubled one on home, pointed one action at a missing page. Three lines reported, exit 1 |
 
-The first three are scripts to run by hand today. Wiring them into the pull
+The scripts are run by hand today. Wiring them into the pull
 request workflow is tracked with the rest of the validation suite (#23).
 
 ## Responsive and accessibility contract

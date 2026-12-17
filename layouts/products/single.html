@@ -1,0 +1,113 @@
+{{- /*
+  Product page. The top of it is built from the product's frontmatter:
+  logo, name, headline, summary, status and the one action that is true
+  today. Everything under that is the page's own writing, untouched.
+
+  The action is whatever [primary_action] says, and the build refuses a
+  product that is available without one. Source and documentation links
+  show up only when the frontmatter carries them, which for source means
+  only when the repository is public.
+
+  Guides (doc_for = this product) and related journal posts
+  (products = ["<id>"] on the post) are found by product_id.
+*/ -}}
+{{- define "main" }}
+{{- $id := .Params.product_id }}
+{{- $action := .Params.primary_action }}
+{{- $logo := partial "products/logo.html" (dict "path" .Params.logo "height" 400) }}
+{{- $guides := where (where site.RegularPages "Section" "products") "Params.doc_for" $id }}
+{{- $posts := first 3 (where (where site.RegularPages "Section" "posts") "Params.products" "intersect" (slice $id)).ByDate.Reverse }}
+<article class="ec-wide ec-product" data-ec-product="{{ $id }}">
+
+  <nav class="ec-crumbs" aria-label="Breadcrumb">
+    <a href="{{ "products/" | relURL }}">Products</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ .Title }}</span>
+  </nav>
+
+  <header class="ec-flagship ec-product__hero">
+    <div class="ec-flagship__text">
+      <p class="ec-product__meta">
+        {{- partial "status-label.html" (dict "status" .Params.status) }}
+        {{- with .Params.category }}{{ with index hugo.Data.vocab.category . }}
+        <span class="ec-product__category">{{ .label }}</span>
+        {{- end }}{{ end }}
+      </p>
+      <h1 class="ec-flagship__title">{{ .Title }}</h1>
+      {{- with .Params.headline }}
+      <p class="ec-flagship__sub">{{ . }}</p>
+      {{- end }}
+      <p class="ec-flagship__summary">{{ .Params.summary }}</p>
+      {{- if or $action .Params.docs .Params.repo }}
+      <div class="ec-actions">
+        {{- with $action }}
+        <a class="ec-btn" href="{{ .url }}" data-ec-action>{{ .label }}</a>
+        {{- end }}
+        {{- with .Params.docs }}
+        <a class="ec-btn ec-btn--quiet" href="{{ . }}">Documentation</a>
+        {{- end }}
+        {{- with .Params.repo }}
+        {{- if ne . (index ($action | default dict) "url") }}
+        <a class="ec-btn ec-btn--quiet" href="{{ . }}">View source</a>
+        {{- end }}
+        {{- end }}
+      </div>
+      {{- end }}
+    </div>
+    <div class="ec-flagship__art">
+      {{- with $logo }}
+      <img src="{{ .RelPermalink }}" alt="{{ $.Params.logo_alt | default (printf "%s logo" $.Title) }}" width="{{ .Width }}" height="{{ .Height }}" decoding="async">
+      {{- else }}
+      <span class="ec-flagship__wordmark" aria-hidden="true">{{ .Title }}</span>
+      {{- end }}
+    </div>
+  </header>
+
+  {{- if .Content }}
+  <div class="ec-prose post-content md-content">
+    {{- if (.Param "ShowToc") }}
+    {{- partial "toc.html" . }}
+    {{- end }}
+    {{- if not (.Param "disableAnchoredHeadings") }}
+    {{- partial "anchored_headings.html" .Content -}}
+    {{- else }}{{ .Content }}{{ end }}
+  </div>
+  {{- end }}
+
+  {{- with $guides }}
+  <section aria-labelledby="ec-product-guides">
+    <div class="ec-section__head">
+      <h2 class="ec-section__title" id="ec-product-guides">Guides</h2>
+    </div>
+    <ul class="ec-grid">
+      {{- range . }}
+      <li>
+        <article class="ec-card">
+          <h3 class="ec-card__title"><a class="ec-card__link" href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+          {{- with .Params.summary }}
+          <p class="ec-card__summary">{{ . }}</p>
+          {{- end }}
+          <p class="ec-card__more" aria-hidden="true">Read the guide &rarr;</p>
+        </article>
+      </li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+
+  {{- with $posts }}
+  <section aria-labelledby="ec-product-journal">
+    <div class="ec-section__head">
+      <h2 class="ec-section__title" id="ec-product-journal">From the journal</h2>
+      <a class="ec-section__more" href="{{ "posts/" | relURL }}">All articles</a>
+    </div>
+    <ul class="ec-grid">
+      {{- range . }}
+      <li>{{ partial "journal-card.html" . }}</li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+
+</article>
+{{- end }}

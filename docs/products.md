@@ -54,6 +54,26 @@ product's page.
 A post can name the products it is about with `products = ["egad"]`. That
 is how a product page finds its related articles: by id, never by title.
 
+## Where a product shows up
+
+- **Home.** The one product with `featured = true` gets the flagship panel.
+  The grid under it is every other public product whose status is
+  `available` or `preview`: the things a visitor can have today.
+- **Catalog** (`/products/`). Every public product, once, grouped by
+  status in the order `data/vocab.toml` gives.
+- **Its own page.** The top is built from the frontmatter: logo, name,
+  headline, summary, status, the primary action, then "Documentation" and
+  "View source" when `docs` and `repo` are set. Everything under that is
+  the page's own writing. Guides and related posts follow, found by id.
+
+All three read one list (`layouts/_partials/products/public.html`), and
+`scripts/check-catalog.sh <build>` counts the result: 8 product pages, 8
+cards in the catalog, one flagship, on 2026-12-16.
+
+A logo is a file under `assets/img/products/`, a few hundred pixels is
+plenty. The build writes the sizes it needs as WebP. A wide wordmark and a
+square icon both work; only the height is fixed.
+
 ## Why private means draft
 
 Leaving a card out of a list does not make a page private. The page still

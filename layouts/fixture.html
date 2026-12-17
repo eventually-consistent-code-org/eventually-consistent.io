@@ -4,10 +4,8 @@
   draft, production builds never pass -D, and
   scripts/check-fixture-absent.sh fails the build if it ever shows up.
 
-  Real product pages feed the real cards, so the fixture shows true copy.
-  They carry no status or category here: those are owner-approved fields
-  that arrive with the product content model, and a review page is no place
-  to guess them. The two awkward cases (a very long title, artwork that is not on disk) are
+  Real product pages feed the real cards, through the same partial the
+  home page and the catalog use. The two awkward cases (a very long title, artwork that is not on disk) are
   spelled out by hand and labeled as test cases, not products.
 */ -}}
 {{- define "main" }}
@@ -46,9 +44,8 @@
         "summary" .Params.summary
         "href" .RelPermalink
         "action" "Explore EGAD!"
-        "logo" "img/egad-logo.webp"
-        "logoAlt" "EGAD! shield and wordmark"
-        "logoWidth" 600 "logoHeight" 200) }}
+        "logo" .Params.logo
+        "logoAlt" "EGAD! shield and wordmark") }}
     {{- end }}
     <p style="margin-top: var(--ec-space-5)">Test case: artwork missing.</p>
     {{ partial "flagship-panel.html" (dict
@@ -65,14 +62,8 @@
       <a class="ec-section__more" href="#fx-products">All products</a>
     </div>
     <ul class="ec-grid">
-      {{- range where site.RegularPages "Section" "products" }}
-      {{- if ne .Params.schemaType "TechArticle" }}
-      <li>{{ partial "product-card.html" (dict
-          "title" .Title
-          "href" .RelPermalink
-          "summary" .Params.summary
-          "logo" (index (.Params.images | default (slice "")) 0)) }}</li>
-      {{- end }}
+      {{- range partial "products/public.html" . }}
+      <li>{{ partial "products/card.html" (dict "page" . "status" true) }}</li>
       {{- end }}
       <li>{{ partial "product-card.html" (dict
           "title" "Test case: a product whose name is unreasonably long and still has to wrap without breaking the card"

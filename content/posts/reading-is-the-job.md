@@ -3,6 +3,7 @@ title = "Reading Is the Job: Three Months of Other People's Articles, Filed as B
 date = 2026-12-15T00:00:00Z
 draft = false
 tags = ["egad", "cairn", "claude-code", "agentic-tooling", "community", "evals", "improve-bot", "ai", "meta"]
+products = ["egad"]   # shows this post on the EGAD! product page
 summary = "In October one night of reading dev.to rearranged cairn's roadmap. Two months later the same loop has run on dozens of articles, cairn has become EGAD!, and the pattern behind nearly every finding turned out to be one disease: a sentence promising something nothing checks. Here's what the loop found, what it cost, and why I'm building a bot to do the fetching for me."
 +++
 
