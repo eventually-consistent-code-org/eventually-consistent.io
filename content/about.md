@@ -8,7 +8,17 @@ keywords = ["John Reed", "cloud architect", "site reliability engineering", "AWS
 schemaType = "ProfilePage"
 ShowReadingTime = false
 ShowWordCount = false
+ShowToc = false   # two headings do not need a table of contents
+# TODO(owner): the studio paragraph below is a draft built from the 2.0
+# specification's wording. Rewrite it until it sounds like you. Everything
+# under "Who's behind it" is your own text, untouched.
 +++
+
+## The studio
+
+Eventually Consistent Code is the independent software studio I run. It builds software that makes the complicated simpler: tools for engineering, infrastructure, creative work and personal computing. The [products](/products/) page has all of them, the ones you can use today and the ones still being built. The [journal](/posts/) is where I write up how they got made, dead ends included.
+
+## Who's behind it
 
 {{< img src="/img/me.jpg" alt="John Reed" width="180" style="border-radius:10px;float:right;margin:0 0 1rem 1.5rem;" >}}
 

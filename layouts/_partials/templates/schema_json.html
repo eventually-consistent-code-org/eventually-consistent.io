@@ -78,9 +78,10 @@
 {{- $schema = dict "@context" "https://schema.org" "@type" "SoftwareSourceCode" "@id" .Permalink "url" .Permalink "name" .Title "description" $desc "keywords" $keywords "codeRepository" .Params.repo "inLanguage" .Language.Lang "author" $personRef "maintainer" $personRef "isPartOf" (dict "@id" $websiteID) -}}
 {{- with .Params.programmingLanguage }}{{ $schema = merge $schema (dict "programmingLanguage" .) }}{{ end -}}
 
-{{- else if and (eq .Section "products") .Params.product_id (not .Params.schemaType) -}}
-{{- /* A product whose source is not public: a page about it, and no more
-       than that. Nothing here claims code, a price or a download. */ -}}
+{{- else if or (eq .Params.schemaType "WebPage") (and (eq .Section "products") .Params.product_id (not .Params.schemaType)) -}}
+{{- /* A plain page: a product whose source is not public, or a page that
+       asks for it (privacy). A page about something, and no more than that.
+       Nothing here claims code, a price, a download or an article body. */ -}}
 {{- $schema = dict "@context" "https://schema.org" "@type" "WebPage" "@id" .Permalink "url" .Permalink "name" .Title "description" $desc "inLanguage" .Language.Lang "author" $personRef "isPartOf" (dict "@id" $websiteID) -}}
 
 {{- else -}}

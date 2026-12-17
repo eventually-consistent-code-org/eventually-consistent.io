@@ -438,6 +438,20 @@ Decided so far:
   labels in `data/vocab.toml` (D2) or anything in Phase 3 and later.
 - 2026-12-16, owner: product pages move from `/projects/` to `/products/`
   (D7). The quick-start moves with them, per the default. Done in #18.
+- 2026-12-16, owner: "all projects can be publicly talked about but the
+  repository may or may not be". Read as: every product in the portfolio
+  may be named on the site, and a source link is shown only where the
+  repository is public. That settles D12 (there are eight product pages
+  now, four of them new and marked in development) and the naming half of
+  D2. It does not settle each product's status, which stays a proposal
+  marked `TODO(owner)` in that product's frontmatter. Done in #16 and #17.
+- Defaults applied without a decision, each one a line to change:
+  Tailor is marked in development and offers no action, since neither its
+  source nor its hosted address resolved for a visitor on 2026-12-16 (D4);
+  EGAD!'s action is "Read the quick-start", with the public source
+  repository as a second link (D3); no page states a license (D5); the home
+  headline is the proposed wording (D1); the footer has no contact link and
+  the privacy page describes the counter as it is (D8). Done in #17 and #19.
 
 ## 14. Work plan
 

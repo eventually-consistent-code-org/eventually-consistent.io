@@ -97,6 +97,7 @@ draft, so a production build never contains it.
 | `scripts/check-fixture-absent.sh <build>` | The fixture is still a draft and is in no page, feed or index of a production build | Ran it against a `-D` build: route and marker reported, exit 1 |
 | `status-label.html` | A product cannot carry a status that is not in `data/vocab.toml` | Changed one status to `shipping-soon`: the build stopped with an error |
 | `scripts/check-products.sh` | The product rules hold against one hostile page per rule (see [products.md](products.md)) | Switched the checks off: 17 of 20 cases fail, exit 1 |
+| `scripts/check-privacy.sh <production-build>` | Every host a page loads from is named on the privacy page and every host named there is really loaded; the site's own files set no cookie and use no browser storage; the 404 page offers home, products and journal; the footer links the privacy page | In a copy of the build: added a font host and a storage call to one page, named a stale host, put the old 404 back. Six lines reported, exit 1. A development build also fails, by design: it leaves the counter out |
 | `scripts/check-catalog.sh <build>` | Every product page has exactly one card in the catalog; home has one flagship, no product twice and three journal cards; an action that points inside the site lands on a built page | In a copy of the build: dropped one card, doubled one on home, pointed one action at a missing page. Three lines reported, exit 1 |
 
 The scripts are run by hand today. Wiring them into the pull

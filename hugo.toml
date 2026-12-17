@@ -148,6 +148,11 @@ paginate = 10
     url = "https://github.com/eventually-consistent-code"
     weight = 50
   [[menu.footer]]
+    identifier = "privacy"
+    name = "Privacy"
+    url = "/privacy/"
+    weight = 55
+  [[menu.footer]]
     identifier = "security"
     name = "Security"
     url = "/.well-known/security.txt"
