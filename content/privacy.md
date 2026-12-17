@@ -10,6 +10,7 @@ ShowToc = false
 ShowReadingTime = false
 ShowWordCount = false
 ShowPostNavLinks = false
+hiddenInRss = true    # a utility page is not news; keep it out of the feed
 # Every host a page loads from is named below in backticks, and
 # scripts/check-privacy.sh compares that list with a production build in
 # both directions. Add a third-party script and this page has to say so.
