@@ -11,10 +11,23 @@ description = "EGAD! is the agentic engineering control plane formerly known as 
 repo = "https://github.com/eventually-consistent-code-org/cairn2"
 programmingLanguage = "TypeScript"
 
+# Product record. This frontmatter is the only place these facts live.
+product_id = "egad"
+visibility = "public"
+status = "available"       # TODO(owner): confirm. Distributed today as Cairn 2.9.3.
+category = "engineering"
+headline = "AI writes the code. EGAD! proves the work."
+featured = true            # the one flagship on the home page
+sort_order = 10
+
 [cover]
 image = "img/egad-logo.webp"
 alt = "EGAD! — Engineering Governance for Agentic Development; glossy blue glass shield and blue-to-purple exclamation mark"
 hiddenInList = true
+
+[primary_action]
+label = "Read the quick-start"
+url = "/products/egad-quickstart/"
 
 +++
 

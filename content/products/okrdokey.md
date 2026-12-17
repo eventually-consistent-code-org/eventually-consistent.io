@@ -7,6 +7,17 @@ tags = [ "typescript", "self-hosted", "okr-tracking", "ai", "docker" ]
 summary = "A simple, self-hostable OKR tracker for small teams — spreadsheet-simple, one container, your data, with optional AI that coaches your key results instead of writing them for you."
 repo = "https://github.com/eventually-consistent-code-org/okrdokey"
 images = ["img/okrdokey-icon.jpg"]   # square mark — social-share / og:image
+
+# Product record. This frontmatter is the only place these facts live.
+product_id = "okrdokey"
+visibility = "public"
+status = "available"       # TODO(owner): confirm
+category = "planning"
+sort_order = 30
+
+[primary_action]
+label = "View source"
+url = "https://github.com/eventually-consistent-code-org/okrdokey"
 +++
 
 <p style="text-align:center; margin:0 0 2rem;">

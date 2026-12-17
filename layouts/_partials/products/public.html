@@ -1,0 +1,15 @@
+{{- /*
+  Every public product, in catalog order. The one list the home page, the
+  catalog and the LLM export all read, so a product can not show up in one
+  place and be missing from another.
+
+  Usage: {{ $products := partial "products/public.html" . }}
+
+  A product is public when its own frontmatter says visibility = "public".
+  Drafts never reach here in a production build: Hugo does not create them.
+  Guides (doc_for) are not products and are left out.
+*/ -}}
+{{- $pages := where site.RegularPages "Section" "products" -}}
+{{- $pages = where $pages "Params.product_id" "!=" nil -}}
+{{- $pages = where $pages "Params.visibility" "public" -}}
+{{- return (sort $pages "Params.sort_order") -}}

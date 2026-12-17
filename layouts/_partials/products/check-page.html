@@ -1,0 +1,87 @@
+{{- /*
+  The rules for one page in content/products/. Any broken rule stops the
+  build with a line that names the file and the fix.
+
+  Usage: {{ partialCached "products/check-page.html" . .Path }}
+
+  A page here is one of two things:
+    a product  product_id = "egad"   (plus the fields below)
+    a guide    doc_for = "egad"      (belongs to a public product)
+
+  The rule that matters most: a product that is not public has to be a
+  draft. Hugo never creates a draft in a production build, so it is absent
+  from the HTML, the sitemap, the feeds, the search index and the LLM
+  exports alike. Leaving a card out of a list would not do that.
+
+  Proved red, one hostile page per rule, by scripts/check-products.sh.
+*/ -}}
+{{- $p := . -}}
+{{- $at := $p.Path -}}
+{{- with $p.File }}{{ $at = .Path }}{{ end -}}
+{{- $id := $p.Params.product_id -}}
+{{- $guide := $p.Params.doc_for -}}
+
+{{- if and $id $guide -}}
+  {{- errorf "%s: has both product_id and doc_for. A page is a product or a guide, not both." $at -}}
+
+{{- else if $guide -}}
+  {{- if not (partial "products/by-id.html" $guide) -}}
+    {{- errorf "%s: doc_for = %q is not a public product in this build." $at $guide -}}
+  {{- end -}}
+
+{{- else if not $id -}}
+  {{- errorf "%s: a page in products/ needs product_id (a product) or doc_for (a guide)." $at -}}
+
+{{- else -}}
+
+  {{- /* Not public and not a draft: this is the page that would leak. */ -}}
+  {{- if and (ne $p.Params.visibility "public") (not $p.Draft) -}}
+    {{- errorf "%s: visibility is %q, so this product is not public, but the page is not a draft. Set draft = true to keep it out, or visibility = \"public\" to publish it." $at ($p.Params.visibility | default "unset") -}}
+  {{- end -}}
+
+  {{- if not (index hugo.Data.vocab.status ($p.Params.status | default "")) -}}
+    {{- errorf "%s: unknown status %q (allowed: see data/vocab.toml)." $at ($p.Params.status | default "unset") -}}
+  {{- end -}}
+
+  {{- with $p.Params.category -}}
+    {{- if not (index hugo.Data.vocab.category .) -}}
+      {{- errorf "%s: unknown category %q (allowed: see data/vocab.toml)." $at . -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if not $p.Params.summary -}}
+    {{- errorf "%s: summary is empty. The card and the search result both need one sentence." $at -}}
+  {{- end -}}
+
+  {{- if not (in (slice "int" "int64") (printf "%T" $p.Params.sort_order)) -}}
+    {{- errorf "%s: sort_order has to be a whole number (it places the product in the catalog)." $at -}}
+  {{- end -}}
+
+  {{- with $p.Params.logo -}}
+    {{- if not (resources.Get .) -}}
+      {{- errorf "%s: logo %q is not a file under assets/. Add the file or remove the field (the page falls back to the product name)." $at . -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- range slice "repo" "docs" -}}
+    {{- with index $p.Params . -}}
+      {{- if not (strings.HasPrefix . "https://") -}}
+        {{- errorf "%s: %s has to be an https:// address, got %q." $at $ . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- with $p.Params.primary_action -}}
+    {{- if not (and .label .url) -}}
+      {{- errorf "%s: primary_action needs both label and url." $at -}}
+    {{- else if not (partial "products/url-ok.html" .url) -}}
+      {{- errorf "%s: primary_action url %q is refused. Use https://... or a /path/ to a page that is in this build." $at .url -}}
+    {{- end -}}
+  {{- else -}}
+    {{- /* Something a visitor can have today has to say how to get it. */ -}}
+    {{- if in (slice "available" "preview") $p.Params.status -}}
+      {{- errorf "%s: status is %q but there is no primary_action. A product a visitor can have needs a way to get it." $at $p.Params.status -}}
+    {{- end -}}
+  {{- end -}}
+
+{{- end -}}

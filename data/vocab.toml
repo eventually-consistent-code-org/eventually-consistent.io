@@ -25,3 +25,31 @@ tone = "warn"
 [status.archived]
 label = "Archived"
 tone = "mute"
+
+# category: the one-word shelf a product sits on. Same rule as status: the
+# key goes in frontmatter (category = "engineering"), the label is what a
+# visitor reads, and a category that is not listed here fails the build.
+#
+# TODO(owner): these are my reading of each product, kept short. Rename or
+# merge them freely; a product only needs to change if its key changes.
+
+[category.engineering]
+label = "Engineering"
+
+[category.infrastructure]
+label = "Infrastructure and FinOps"
+
+[category.planning]
+label = "Team planning"
+
+[category.careers]
+label = "Career tools"
+
+[category.photography]
+label = "Photography"
+
+[category.macos]
+label = "macOS"
+
+[category.elections]
+label = "Elections"

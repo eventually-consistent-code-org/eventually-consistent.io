@@ -7,6 +7,17 @@ tags = ["python", "multi-cloud", "aws", "finops", "cloud-governance"]
 summary = "Multi-cloud tag compliance and storage cost analysis in one container — scan AWS, Azure, and GCP, catch the tags that are missing or wrong, and see what stale data is costing you."
 repo = "https://github.com/eventually-consistent-code-org/TagManager"
 images = ["img/tagmanager-icon.jpg"]   # square mark — social-share / og:image
+
+# Product record. This frontmatter is the only place these facts live.
+product_id = "tagmanager"
+visibility = "public"
+status = "available"       # TODO(owner): confirm
+category = "infrastructure"
+sort_order = 20
+
+[primary_action]
+label = "View source"
+url = "https://github.com/eventually-consistent-code-org/TagManager"
 +++
 
 <p style="text-align:center; margin:0 0 2rem;">

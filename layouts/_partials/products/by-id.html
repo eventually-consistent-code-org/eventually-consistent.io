@@ -1,0 +1,16 @@
+{{- /*
+  The public product page for a product_id, or nothing.
+
+  Usage: {{ with partial "products/by-id.html" "egad" }}{{ .Title }}{{ end }}
+
+  Lookups go by id, never by title: a product can be renamed (it has been)
+  and every relationship has to survive that.
+*/ -}}
+{{- $id := . -}}
+{{- $found := false -}}
+{{- range where (where site.RegularPages "Section" "products") "Params.visibility" "public" -}}
+  {{- if eq .Params.product_id $id -}}
+    {{- $found = . -}}
+  {{- end -}}
+{{- end -}}
+{{- return $found -}}
