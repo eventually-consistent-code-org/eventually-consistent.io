@@ -78,13 +78,14 @@ def luminance(hex_color):
     :param hex_color: "#RRGGBB"
     :returns: float between 0 (black) and 1 (white)
     """
-    channels = []
+    def linear(pair):
+        """One channel, two hex digits, made linear."""
+        value = int(pair, 16) / 255
+        return value / 12.92 if value <= 0.03928 else ((value + 0.055) / 1.055) ** 2.4
 
-    for offset in (1, 3, 5):
-        value = int(hex_color[offset:offset + 2], 16) / 255
-        channels.append(value / 12.92 if value <= 0.03928 else ((value + 0.055) / 1.055) ** 2.4)
-
-    red, green, blue = channels
+    red = linear(hex_color[1:3])
+    green = linear(hex_color[3:5])
+    blue = linear(hex_color[5:7])
     return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
 

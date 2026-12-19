@@ -14,7 +14,7 @@ the repo on the `redesign/ecc-v2` branch, not what is planned.
 | Tokens (color, type, space, radius, elevation, focus, motion) | `assets/css/extended/00-tokens.css` |
 | Base (canvas, links, focus ring, skip link, wide vs reading layout, grid) | `assets/css/extended/10-base.css` |
 | Components (header, footer, buttons, status, cards, flagship) | `assets/css/extended/20-components.css` |
-| Journal: reading surfaces, the journal front page, the article | `assets/css/extended/60-journal.css` |
+| Journal: reading surfaces, the journal front page, the article, search | `assets/css/extended/60-journal.css` |
 | Page layouts (the intro on home and catalog, the product page) | `assets/css/extended/30-pages.css` |
 | Status, product category and article category vocabulary | `data/vocab.toml` |
 | Markdown tables (a focusable wrapper that scrolls) | `layouts/_markup/render-table.html` |
@@ -22,6 +22,7 @@ the repo on the `redesign/ecc-v2` branch, not what is planned.
 | Product partials (the public list, a product's card, its logo, the rules) | `layouts/_partials/products/` |
 | Home, catalog, product page | `layouts/home.html`, `layouts/products/list.html`, `layouts/products/single.html` |
 | Journal front page, article | `layouts/posts/list.html`, `layouts/posts/single.html` |
+| Search page and its script (the script takes the place of the theme's file of the same name; the theme is not edited) | `layouts/search.html`, `assets/js/fastsearch.js` |
 | Every published post, newest first (the one list) | `layouts/_partials/journal/posts.html` |
 | What each post looked like before the redesign | `scripts/baseline/posts.json` |
 | Product logos (resized to WebP at build time) | `assets/img/products/` |
@@ -111,6 +112,7 @@ draft, so a production build never contains it.
 | `scripts/check-fixture-absent.sh <build>` | The fixture is still a draft and is in no page, feed or index of a production build | Ran it against a `-D` build: route and marker reported, exit 1 |
 | `status-label.html` | A product cannot carry a status that is not in `data/vocab.toml` | Changed one status to `shipping-soon`: the build stopped with an error |
 | `scripts/check-posts.py <build>` | Every post the baseline knows is still at its address with the same title, publication date, tags, body text and code. A post the baseline has never seen is reported as new and passes; a deliberate edit to an old post means rewriting the baseline with `--update` in the same change | Damaged a copy of the build five ways (one word of prose, one space inside a code block, one tag link, one publication date, one post deleted): five lines, exit 1. A build with no posts, or a missing baseline file, exits 2 |
+| `scripts/check-outputs.py <build>` | The machine-readable side: both feeds, the search index, the sitemap, `llms.txt`, `llms-full.txt` and `robots.txt` exist and parse; every address they name is a page in the build (which is what keeps a draft or a private page out); every post and product is in each; the sitemap lists no redirect; every page's canonical address is its own; structured data parses, fits the kind of page, never carries a rating or a price, and only says "source code" with a repository address. With `--base-url` it also asks a running host for each output and checks the status and content type | Damaged a copy of the build 17 ways, one at a time (2026-12-19): 17 of 17 caught, exit 1. Empty folder: exit 2. `--base-url file:///...`: refused, exit 2 |
 | `scripts/check-journal.sh` | Publishing needs no template edit (see [publishing.md](publishing.md)): a planted post reaches home, the journal, its product page, both feeds, the search index, the sitemap and the LLM exports; a future-dated, draft or expired post is in no file; editing an old post does not move it; a featured post never takes first place; a tie keeps one order; a long journal paginates with real links; a product page joins on ids, never words; wrong frontmatter stops the build | Planted three defects in a copy (order by `lastmod`, post validation off, product page joined on tags): 7 of 18 cases fail, exit 1. No hugo: exit 2 |
 | `scripts/check-products.sh` | The product rules hold against one hostile page per rule (see [products.md](products.md)) | Switched the checks off: 17 of 20 cases fail, exit 1 |
 | `scripts/check-privacy.sh <production-build>` | Every host a page loads from is named on the privacy page and every host named there is really loaded; the site's own files set no cookie and use no browser storage; the 404 page offers home, products and journal; the footer links the privacy page | In a copy of the build: added a font host and a storage call to one page, named a stale host, put the old 404 back. Six lines reported, exit 1. A development build also fails, by design: it leaves the counter out |
@@ -157,6 +159,25 @@ repo re-runs them yet. An automated scan finds a minority of accessibility
 problems, so a clean one is a floor, not a result. Not measured yet: a screen
 reader pass, a Lighthouse run, and any browser other than Chromium. Those
 belong to the validation work in #23 and the staging verification in #27.
+
+### The journal, the article and search
+
+Measured on 2026-12-19, the same way (headless Chromium, a local build):
+
+| Contract | Result |
+| --- | --- |
+| The journal and five articles never scroll sideways | 0px on 42 loads, 320 to 1920px |
+| A line of article text is 65 to 75 characters | Median 67 to 69 at 1440px across six posts (it was 90 before `--ec-measure`); about 40 at 390px |
+| Journal tools are 44px targets | Tags 44x44, Archive 51x44, Search 47x44, RSS 44x44 at 320px |
+| Search always says where it stands | Loading, "Ready. 21 pages to search.", "5 results for ...", "Nothing found for ...", and "Search is not available right now" when the index fails to load, answers 404, or comes back empty. The line is a live region, so a screen reader hears it |
+| Search results are text, never markup | Typing `<img src=x onerror=alert(1)>` adds no image to the page |
+| Search works from the keyboard | Down arrow moves into the results, up arrow returns to the box, Escape clears it |
+| Archive, tags, the journal and an article work with scripts off | Archive lists 10 posts, tags 40 topics, a tag page its posts, the journal 10 cards; the search box is disabled with a note pointing at the archive and the tags |
+| No finding from an automated scan | axe-core 4.14.1: the journal and five articles (12 scans), then search in three states, archive and tags at 390 and 1440px (10 scans): 0 violations |
+
+The search scan was not clean the first time: the two links in the "Rather
+browse?" sentence were told apart from the text by color alone. They are
+underlined now.
 
 ## TODO:
 

@@ -1,0 +1,36 @@
+{{- /*
+  Search — the whole site, in the browser. Nothing typed here leaves the
+  page: the script fetches one index file from this site and matches
+  against it locally.
+
+  Replaces the theme's search page to add four things it did not have: a
+  label a person can read, a count of what was found that a screen reader
+  hears, a line for "nothing matched", and a line for when the index will
+  not load. The script is assets/js/fastsearch.js, which takes the place
+  of the theme's file of the same name without the theme being edited.
+
+  With scripts off the box stays disabled and the note under it points at
+  the archive and the tags, which are plain pages.
+*/ -}}
+{{- define "main" }}
+<header class="page-header">
+  <h1>{{ .Title }}</h1>
+</header>
+
+<div id="searchbox" class="searchbox ec-search" role="search" data-index="{{ "index.json" | relURL }}">
+  <label class="ec-search__label" for="searchInput">Search products and articles</label>
+  <input id="searchInput" class="ec-search__input" disabled type="search" autocomplete="off"
+         maxlength="64" aria-describedby="searchStatus">
+  <p id="searchStatus" class="ec-search__status" role="status" aria-live="polite"></p>
+  <ul id="searchResults" class="searchResults" aria-label="Search results"></ul>
+</div>
+
+<noscript>
+  <p class="ec-empty">Search runs in your browser and needs scripts turned on.</p>
+</noscript>
+
+<p class="ec-search__else">
+  Rather browse? The <a href="{{ "archives/" | relURL }}">archive</a> has every article by date,
+  and <a href="{{ "tags/" | relURL }}">tags</a> has them by topic.
+</p>
+{{- end }}

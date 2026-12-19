@@ -231,3 +231,73 @@ code.noClass,
 @media (max-width: 600px) {
   .ec-grid--pair { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ================================================================
+   Search (layouts/search.html, assets/js/fastsearch.js)
+   ================================================================ */
+.ec-search__label {
+  display: block;
+  margin-bottom: var(--ec-space-2);
+  font-size: var(--ec-text-small);
+  font-weight: 600;
+}
+.searchbox .ec-search__input {
+  min-height: var(--ec-target);
+  padding: var(--ec-space-2) var(--ec-space-4);
+  background: var(--ec-surface);
+  color: var(--ec-ink);
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-sm);
+  font-size: var(--ec-text-body);
+  font-weight: 400;
+}
+.searchbox .ec-search__input:disabled { background: var(--ec-canvas); }
+
+/* The status line: always says where things stand */
+.ec-search__status {
+  min-height: 1.5em;
+  margin-top: var(--ec-space-3);
+  font-size: var(--ec-text-small);
+  color: var(--ec-ink-2);
+}
+.ec-search[data-state="unavailable"] .ec-search__status,
+.ec-search[data-state="none"] .ec-search__status { color: var(--ec-ink); }
+
+/* One result: the title is the link, and the whole row is its target */
+.searchResults { padding: 0; }
+.searchResults li {
+  gap: var(--ec-space-4);
+  min-height: var(--ec-target);
+  border-radius: var(--ec-radius-sm);
+  transition: border-color var(--ec-ease), box-shadow var(--ec-ease);
+}
+.searchResults li:hover,
+.searchResults li:focus-within {
+  transform: none;
+  border-color: var(--ec-accent);
+  box-shadow: var(--ec-shadow-hover);
+}
+.ec-search__link { color: var(--ec-ink); font-weight: 600; }
+.ec-search__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ec-radius-sm);
+}
+.ec-search__link:focus-visible { outline: none; }
+.ec-search__link:focus-visible::after {
+  outline: var(--ec-focus-width) solid var(--ec-focus);
+  outline-offset: var(--ec-focus-offset);
+}
+.ec-search__kind {
+  flex: none;
+  font-size: var(--ec-text-label);
+  font-weight: 500;
+  color: var(--ec-ink-2);
+}
+.ec-search__else {
+  margin-top: var(--ec-space-6);
+  color: var(--ec-ink-2);
+}
+/* A link inside a sentence is underlined: color alone is not enough */
+.ec-search__else a { text-decoration: underline; }
