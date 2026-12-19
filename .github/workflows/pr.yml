@@ -1,0 +1,113 @@
+name: Check a pull request
+
+# Runs every check in scripts/ against a production build of the pull
+# request. It can read the code and nothing else: no deploy, no secrets,
+# no write access. docs/validation.md says what each check guards.
+
+on:
+  # pull_request, never pull_request_target: a fork's code runs with a
+  # read-only token and no secrets, which is the only safe way to run it.
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to the same pull request replaces the run in flight.
+concurrency:
+  group: pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  checks:
+    # GitHub-hosted on purpose. This repository is public, and a public
+    # repository must never route a pull request to a self-hosted runner.
+    runs-on: ubuntu-latest
+    # The whole run takes a few minutes. A hung build stops here, not at
+    # GitHub's six hour default.
+    timeout-minutes: 20
+    env:
+      HUGO_VERSION: 0.163.3
+      # sha256 of hugo_extended_0.163.3_linux-amd64.tar.gz, from the
+      # release's own checksums file (read 2026-12-19)
+      HUGO_SHA256: 1234302ece1167cef2c252aaa69c89b4f0afc5851f1a30536d693e8e7fc4d1bf
+      GITLEAKS_VERSION: 8.30.1
+      # sha256 of gitleaks_8.30.1_linux_x64.tar.gz, same source and date
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      # Actions are pinned to a commit, with the release it is beside it.
+      # A tag can be moved to different code; a commit can not.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          # The secret scan reads the whole history
+          fetch-depth: 0
+          # Nothing after this step needs to talk to GitHub as the job
+          persist-credentials: false
+
+      - name: Install Hugo and gitleaks
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/bin"
+
+          echo "installing hugo ${HUGO_VERSION}..."
+          curl -fsSL -o "${RUNNER_TEMP}/hugo.tar.gz" \
+            "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz"
+          echo "${HUGO_SHA256}  ${RUNNER_TEMP}/hugo.tar.gz" | sha256sum --check --strict
+          tar -xzf "${RUNNER_TEMP}/hugo.tar.gz" -C "${RUNNER_TEMP}/bin" hugo
+
+          echo "installing gitleaks ${GITLEAKS_VERSION}..."
+          curl -fsSL -o "${RUNNER_TEMP}/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  ${RUNNER_TEMP}/gitleaks.tar.gz" | sha256sum --check --strict
+          tar -xzf "${RUNNER_TEMP}/gitleaks.tar.gz" -C "${RUNNER_TEMP}/bin" gitleaks
+
+          echo "${RUNNER_TEMP}/bin" >> "$GITHUB_PATH"
+          "${RUNNER_TEMP}/bin/hugo" version
+          "${RUNNER_TEMP}/bin/gitleaks" version
+
+      - name: Install the linters
+        run: |
+          set -euo pipefail
+          python3 -m venv "${RUNNER_TEMP}/venv"
+          "${RUNNER_TEMP}/venv/bin/pip" install --quiet pylint==4.2.0 pycodestyle==2.15.0
+          echo "${RUNNER_TEMP}/venv/bin" >> "$GITHUB_PATH"
+          shellcheck --version | sed -n 2p
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tests/browser/package-lock.json
+
+      - name: Install the browser test tools
+        run: |
+          set -euo pipefail
+          npm --prefix tests/browser ci --no-audit --no-fund
+          cd tests/browser
+          npx playwright install --with-deps chromium
+
+      - name: Build the site the way production does
+        env:
+          HUGO_ENVIRONMENT: production
+          HUGO_ENV: production
+        run: |
+          hugo --gc --minify --baseURL "https://eventually-consistent.io/"
+
+      # Outside links are left out of the blocking run: a stranger's site
+      # being down for a minute should not fail somebody's pull request.
+      # They get their own step below, which reports and does not block.
+      - name: Run every check
+        env:
+          SKIP: links
+        run: scripts/check-all.sh public
+
+      - name: Check outside links (reports, does not block)
+        continue-on-error: true
+        run: scripts/check-links.sh

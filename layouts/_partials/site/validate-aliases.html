@@ -1,0 +1,40 @@
+{{- /*
+  Old addresses (aliases) never collide. Runs once per build, from
+  extend_head.html, and stops the build on the first thing that is wrong.
+
+  Usage: {{ partialCached "site/validate-aliases.html" site }}
+
+  An alias is a small redirect page written at the old address. Two ways
+  that goes wrong without anyone being told:
+
+  - the alias is the address of a real page, so one of the two files wins
+    and either the page or the redirect silently disappears
+  - two pages claim the same alias, so the redirect goes to whichever one
+    was written last
+
+  Proved red by scripts/check-journal.sh.
+*/ -}}
+{{- $real := dict -}}
+{{- range site.Pages -}}
+  {{- $real = merge $real (dict .RelPermalink (cond (ne .File nil) .Path .RelPermalink)) -}}
+{{- end -}}
+
+{{- $claimed := dict -}}
+{{- range site.Pages -}}
+  {{- $here := .Path -}}
+  {{- range .Aliases -}}
+    {{- /* One spelling per address: a leading slash, and a trailing one
+           unless the alias names a file. */ -}}
+    {{- $alias := printf "/%s" (strings.TrimPrefix "/" .) -}}
+    {{- if not (or (strings.HasSuffix $alias "/") (strings.HasSuffix $alias ".html")) -}}
+      {{- $alias = printf "%s/" $alias -}}
+    {{- end -}}
+    {{- with index $real $alias -}}
+      {{- errorf "%s: the alias %q is already the address of a page (%s). Pick one." $here $alias . -}}
+    {{- end -}}
+    {{- with index $claimed $alias -}}
+      {{- errorf "the alias %q is claimed by two pages: %s and %s." $alias . $here -}}
+    {{- end -}}
+    {{- $claimed = merge $claimed (dict $alias $here) -}}
+  {{- end -}}
+{{- end -}}

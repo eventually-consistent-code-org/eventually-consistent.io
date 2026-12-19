@@ -58,7 +58,7 @@ name in the navigation and redirects to it.
 | Source | Today | After redesign | Mechanism | Note |
 |---|---|---|---|---|
 | `/posts/` | `/posts/` | `/posts/` | page | |
-| `/journal/` | - | `/posts/` | alias | new alias, Phase 4 (#20) |
+| `/journal/` | - | `/posts/` | alias | new alias, from `content/posts/_index.md` (#20) |
 | `/posts/hello-eventually-consistent/` | `/posts/hello-eventually-consistent/` | `/posts/hello-eventually-consistent/` | page | |
 | `/posts/wiring-gsd-and-beads/` | `/posts/wiring-gsd-and-beads/` | `/posts/wiring-gsd-and-beads/` | page | |
 | `/posts/containers-a-means-to-an-end/` | `/posts/containers-a-means-to-an-end/` | `/posts/containers-a-means-to-an-end/` | page | |

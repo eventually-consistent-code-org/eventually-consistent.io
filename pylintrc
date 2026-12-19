@@ -1,0 +1,10 @@
+# Lint settings for the Python checks in scripts/.
+# Run: pylint scripts/*.py
+
+[BASIC]
+# These are run by name, never imported, and are named like the shell
+# scripts beside them (check-posts.py next to check-links.sh).
+module-rgx=[a-z][a-z0-9_-]*
+
+[FORMAT]
+max-line-length=100

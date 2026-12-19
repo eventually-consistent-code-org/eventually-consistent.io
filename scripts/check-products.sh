@@ -58,7 +58,25 @@ build() {
   HUGO_ENVIRONMENT=production HUGO_ENV=production "$hugo" \
     --source "$site" --themesDir "$root/themes" --destination "$out" \
     --cacheDir "$work/cache" --gc --minify \
-    --baseURL "https://eventually-consistent.io/" >"$log" 2>&1
+    --baseURL "https://eventually-consistent.io/" >"$log" 2>&1 &
+  pid=$!
+
+  # A build takes about a second. One that is still going after two
+  # minutes has hung, and a hung build is a failed one, said out loud.
+  waited=0
+  while kill -0 "$pid" 2>/dev/null; do
+    if [ "$waited" -ge 120 ]; then
+      kill -9 "$pid" 2>/dev/null || true
+      wait "$pid" 2>/dev/null || true
+      echo "ERROR the build hung and was stopped after 120 seconds" >>"$log"
+      echo "       (a build hung and was stopped after 120 seconds)"
+      return 124
+    fi
+    sleep 1
+    waited=$((waited + 1))
+  done
+
+  wait "$pid"
 }
 
 # Plants a product page. $1 file name, $2 visibility, $3 draft, $4 extra

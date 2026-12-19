@@ -8,6 +8,7 @@
     about       -> ProfilePage whose mainEntity is that Person
     products/   -> SoftwareSourceCode pointing at the repo (or .Params.schemaType)
     posts       -> BlogPosting (or .Params.schemaType) with the Person as author + publisher
+    search, archive, privacy, a product with no public source -> WebPage
     breadcrumbs -> unchanged from upstream
 
   Everything is built as Hugo dicts and run through jsonify, so the escaping
@@ -78,10 +79,13 @@
 {{- $schema = dict "@context" "https://schema.org" "@type" "SoftwareSourceCode" "@id" .Permalink "url" .Permalink "name" .Title "description" $desc "keywords" $keywords "codeRepository" .Params.repo "inLanguage" .Language.Lang "author" $personRef "maintainer" $personRef "isPartOf" (dict "@id" $websiteID) -}}
 {{- with .Params.programmingLanguage }}{{ $schema = merge $schema (dict "programmingLanguage" .) }}{{ end -}}
 
-{{- else if or (eq .Params.schemaType "WebPage") (and (eq .Section "products") .Params.product_id (not .Params.schemaType)) -}}
-{{- /* A plain page: a product whose source is not public, or a page that
-       asks for it (privacy). A page about something, and no more than that.
-       Nothing here claims code, a price, a download or an article body. */ -}}
+{{- else if or (eq .Params.schemaType "WebPage") (in (slice "search" "archives") .Layout) (and (eq .Section "products") .Params.product_id (not .Params.schemaType)) -}}
+{{- /* A plain page: a product whose source is not public, a page that
+       asks for it (privacy), or the search and archive pages, which used
+       to be announced as blog posts. A page about something, and no more
+       than that. Nothing here claims code, a price, a download or an
+       article body. (scripts/check-outputs.py holds every page kind to
+       its type.) */ -}}
 {{- $schema = dict "@context" "https://schema.org" "@type" "WebPage" "@id" .Permalink "url" .Permalink "name" .Title "description" $desc "inLanguage" .Language.Lang "author" $personRef "isPartOf" (dict "@id" $websiteID) -}}
 
 {{- else -}}

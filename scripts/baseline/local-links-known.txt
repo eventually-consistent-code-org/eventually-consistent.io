@@ -1,0 +1,7 @@
+# References check-local-links.py knows are not there, and why.
+# One per line: what is pointed at | why it is let through | when.
+# An entry that no longer matches anything fails the check, so this list
+# can only shrink by being edited, never rot.
+
+/safari-pinned-tab.svg | The theme links a Safari pinned-tab icon on every page and the site has no one-color SVG mark to give it. Needs an approved asset from the owner; none is invented here. | 2026-12-19
+/#toggle-goatcounter | Not an element. The counter's script reads this fragment to switch counting off for the visitor (the opt-out link on the privacy page). | 2026-12-19

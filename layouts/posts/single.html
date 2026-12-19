@@ -1,0 +1,165 @@
+{{- /*
+  Article — one post in the journal.
+
+  The page around the writing is ours; the writing is not touched. The
+  body goes through the same theme partial it always did, so the prose,
+  the code and the heading anchors come out as the same markup, and the
+  theme's class names are kept so its styles and scripts still find them.
+  (scripts/check-posts.py compares every post's body with the baseline.)
+
+  What a reader gets, top to bottom: where they are, an optional category,
+  the title, who wrote it and when, a table of contents if the post is
+  long, the post, its tags, the products it is about, other articles on
+  the same products, and the posts either side of it.
+
+  Optional frontmatter, all of it safe to leave out:
+    category = "engineering"     a key from data/vocab.toml [post_category]
+    products = ["egad"]          product ids; puts the post on those pages
+    lastmod  = 2026-12-01        shows "Updated" under the title
+    ShowToc  = false             never show a table of contents here
+*/ -}}
+{{- define "main" }}
+{{- $category := "" }}
+{{- with .Params.category }}{{ with index hugo.Data.vocab.post_category . }}{{ $category = .label }}{{ end }}{{ end }}
+
+{{- /* An update date is shown only when the post states one and it is a
+       later day than publication. Nothing is inferred from file times. */}}
+{{- $updated := "" }}
+{{- with .Params.lastmod }}
+  {{- $when := time.AsTime . }}
+  {{- if gt ($when.Format "2006-01-02") ($.Date.Format "2006-01-02") }}{{ $updated = $when }}{{ end }}
+{{- end }}
+
+{{- /* The products this post names, as pages. An id that is not a public
+       product has already stopped the build (products/validate.html). */}}
+{{- $products := slice }}
+{{- range .Params.products }}
+  {{- with partial "products/by-id.html" . }}{{ $products = $products | append . }}{{ end }}
+{{- end }}
+
+{{- /* Other articles about the same products: joined on product id,
+       newest first, three at most. Never matched on a title. */}}
+{{- $related := slice }}
+{{- if .Params.products }}
+  {{- range partial "journal/posts.html" . }}
+    {{- if and (ne .RelPermalink $.RelPermalink) (intersect (.Params.products | default slice) $.Params.products) (lt (len $related) 3) }}
+      {{- $related = $related | append . }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
+<article class="post-single ec-article">
+  <header class="post-header">
+    {{ partial "breadcrumbs.html" . }}
+    {{- with $category }}
+    <p class="ec-article__kicker">{{ . }}</p>
+    {{- end }}
+    <h1 class="post-title entry-hint-parent">
+      {{ .Title }}
+      {{- if .Draft }} <span class="ec-article__draft">Draft</span>{{ end }}
+    </h1>
+    {{- if .Description }}
+    <div class="post-description">
+      {{ .Description }}
+    </div>
+    {{- end }}
+    {{- if not (.Param "hideMeta") }}
+    <p class="post-meta ec-article__meta">
+      {{- with site.Params.author }}
+      <span>By <a href="{{ "about/" | relURL }}" rel="author">{{ . }}</a></span>
+      {{- end }}
+      <span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time></span>
+      {{- with $updated }}
+      <span>Updated <time datetime="{{ .Format "2006-01-02" }}">{{ .Format "January 2, 2006" }}</time></span>
+      {{- end }}
+      {{- if .Param "ShowReadingTime" }}
+      <span>{{ .ReadingTime }} min read</span>
+      {{- end }}
+      {{- if .Param "ShowWordCount" }}
+      <span>{{ .WordCount | lang.FormatNumber 0 }} words</span>
+      {{- end }}
+    </p>
+    {{- end }}
+  </header>
+
+  {{- $isHidden := (.Param "cover.hiddenInSingle") | default (.Param "cover.hidden") | default false }}
+  {{- partial "cover.html" (dict "cxt" . "IsSingle" true "isHidden" $isHidden) }}
+
+  {{- /* A table of contents earns its place on a long post only. */}}
+  {{- if and (.Param "ShowToc") (ge .WordCount (site.Params.tocMinWords | default 800)) }}
+  {{- partial "toc.html" . }}
+  {{- end }}
+
+  {{- if .Content }}
+  <div class="post-content md-content">
+    {{- if not (.Param "disableAnchoredHeadings") }}
+    {{- partial "anchored_headings.html" .Content -}}
+    {{- else }}{{ .Content }}{{ end }}
+  </div>
+  {{- end }}
+
+  {{- partial "extend_post_content.html" . }}
+
+  <footer class="post-footer">
+    {{- $tags := .Language.Params.Taxonomies.tag | default "tags" }}
+    {{- with $.GetTerms $tags }}
+    <ul class="post-tags" aria-label="Tags">
+      {{- range . }}
+      <li><a href="{{ .Permalink }}">{{ .LinkTitle }}</a></li>
+      {{- end }}
+    </ul>
+    {{- end }}
+
+    {{- with $products }}
+    <section class="ec-article__more" aria-labelledby="ec-article-products">
+      <h2 class="ec-section__title" id="ec-article-products">{{ if gt (len .) 1 }}Products in this article{{ else }}The product in this article{{ end }}</h2>
+      <ul class="ec-grid ec-grid--pair">
+        {{- range . }}
+        <li>{{ partial "products/card.html" (dict "page" . "status" (ne .Params.status "available")) }}</li>
+        {{- end }}
+      </ul>
+    </section>
+    {{- end }}
+
+    {{- with $related }}
+    <section class="ec-article__more" aria-labelledby="ec-article-related">
+      <h2 class="ec-section__title" id="ec-article-related">Related articles</h2>
+      <ul class="ec-grid ec-grid--pair">
+        {{- range . }}
+        <li>{{ partial "journal-card.html" . }}</li>
+        {{- end }}
+      </ul>
+    </section>
+    {{- end }}
+
+    {{- /* The posts either side of this one, from the same ordered list the
+           journal uses. The theme's version has no label and calls them
+           Prev and Next, which says nothing about which way time runs. */}}
+    {{- if (.Param "ShowPostNavLinks") }}
+    {{- $all := partial "journal/posts.html" . }}
+    {{- $at := -1 }}
+    {{- range $i, $p := $all }}{{ if eq $p.RelPermalink $.RelPermalink }}{{ $at = $i }}{{ end }}{{ end }}
+    {{- if and (ge $at 0) (gt (len $all) 1) }}
+    <nav class="paginav" aria-label="More articles">
+      {{- if gt $at 0 }}
+      {{- with index $all (sub $at 1) }}
+      <a class="prev" href="{{ .RelPermalink }}">
+        <span class="title">&larr; Newer</span>
+        <span>{{ .Title }}</span>
+      </a>
+      {{- end }}
+      {{- end }}
+      {{- if lt (add $at 1) (len $all) }}
+      {{- with index $all (add $at 1) }}
+      <a class="next" href="{{ .RelPermalink }}">
+        <span class="title">Older &rarr;</span>
+        <span>{{ .Title }}</span>
+      </a>
+      {{- end }}
+      {{- end }}
+    </nav>
+    {{- end }}
+    {{- end }}
+  </footer>
+</article>
+{{- end }}

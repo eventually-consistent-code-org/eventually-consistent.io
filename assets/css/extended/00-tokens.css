@@ -54,7 +54,8 @@
 
   /* ---- Width ---- */
   --ec-width-wide: 1200px;         /* marketing */
-  --ec-width-read: 740px;          /* reading, 65 to 75 characters */
+  --ec-width-read: 740px;          /* the reading column: code, tables and pictures use all of it */
+  --ec-measure: 36rem;             /* prose inside it: 65 to 75 characters a line at 18px, measured */
 
   /* ---- Type. System faces; nothing is fetched ---- */
   --ec-font-sans: system-ui, -apple-system, "Segoe UI", "Lucida Grande",

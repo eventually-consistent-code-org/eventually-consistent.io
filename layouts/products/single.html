@@ -16,7 +16,7 @@
 {{- $action := .Params.primary_action }}
 {{- $logo := partial "products/logo.html" (dict "path" .Params.logo "height" 400) }}
 {{- $guides := where (where site.RegularPages "Section" "products") "Params.doc_for" $id }}
-{{- $posts := first 3 (where (where site.RegularPages "Section" "posts") "Params.products" "intersect" (slice $id)).ByDate.Reverse }}
+{{- $posts := first 3 (where (partial "journal/posts.html" .) "Params.products" "intersect" (slice $id)) }}
 <article class="ec-wide ec-product" data-ec-product="{{ $id }}">
 
   <nav class="ec-crumbs" aria-label="Breadcrumb">

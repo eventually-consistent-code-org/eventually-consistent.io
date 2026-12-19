@@ -12,7 +12,7 @@
 {{- $products := partial "products/public.html" . }}
 {{- $flagship := index (where $products "Params.featured" true) 0 }}
 {{- $ready := where (where $products "Params.status" "in" (slice "available" "preview")) "Params.featured" "!=" true }}
-{{- $posts := first 3 (where site.RegularPages "Section" "posts").ByDate.Reverse }}
+{{- $posts := first 3 (partial "journal/posts.html" .) }}
 <div class="ec-wide ec-home">
 
   <section class="ec-intro" aria-labelledby="ec-intro-title">

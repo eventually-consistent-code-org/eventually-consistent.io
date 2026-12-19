@@ -1,0 +1,22 @@
+{{- /*
+  Every published post, newest first. The one list the home page, the
+  journal and the product pages all read, so they can never disagree
+  about which post is the latest.
+
+  Usage: {{ $posts := partial "journal/posts.html" . }}
+
+  Order is by publication date and nothing else. A post's `lastmod` is not
+  looked at, so editing an old post never moves it up. Two posts with the
+  same timestamp fall back to file path, Z to A. That never changes
+  between builds, and it is the order the site has always shown the two
+  posts that share a date (2026-06-19).
+
+  Drafts and future-dated posts are not in here because Hugo never puts
+  them in site.RegularPages on a production build.
+  (scripts/check-journal.sh proves each of those.)
+*/ -}}
+{{- $posts := where site.RegularPages "Section" "posts" -}}
+{{- /* Path first, date second: the date sort keeps the path order for ties. */ -}}
+{{- $posts = sort $posts "File.Path" "desc" -}}
+{{- $posts = sort $posts "Date" "desc" -}}
+{{- return $posts -}}
