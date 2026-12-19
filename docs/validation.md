@@ -1,7 +1,7 @@
 # Validation
 
 How do you know the site still does what it promised after a change? You
-don't read it and nod... you run the checks. There are fifteen of them, one
+don't read it and nod... you run the checks. There are seventeen of them, one
 command runs the lot, and every one has been made to fail on purpose so we
 know it can.
 
@@ -12,7 +12,7 @@ hugo --gc --minify --baseURL "https://eventually-consistent.io/"   # into public
 scripts/check-all.sh public
 ```
 
-`held=15 failed=0 blocked=0 skipped=0` and exit 0 is a pass. Nothing else is.
+`held=17 failed=0 blocked=0 skipped=0` and exit 0 is a pass. Nothing else is.
 
 - **Exit 1**: a check did not hold. Its output is printed under its name.
 - **Exit 2**: a check could not run (a tool is missing, there was nothing to
@@ -37,8 +37,10 @@ scripts/check-all.sh public
 | `products` | `check-products.sh` | A hostile product page stops the build; a private draft is in no file (20 scratch builds) |
 | `journal` | `check-journal.sh` | Publishing needs no template edit; drafts and future posts are in no file; wrong frontmatter and colliding aliases stop the build (21 scratch builds) |
 | `secrets` | `check-secrets.sh` | gitleaks finds nothing in the history (or in the files, where there is no history) |
+| `cost` | `estimate-cost.py --check docs/cost.md` | The cost table in [cost.md](cost.md) is what the prices and planning numbers add up to; a price read more than 120 days ago is reported as stale |
+| `mockups` | `check-mockups.py <build>` | Every picture served from `/img/mockups/` sits in a mockup figure whose caption opens with "Design mockup, not a screenshot.", has alt text, and is in the build |
 | `links` | `check-links.sh` | Outside links on the product, About and privacy pages answer |
-| `browser` | `check-browser.sh` | 66 tests in a real browser: every route loads and holds its shape at phone and desktop width, navigation works at 320px with scripts off, search says where it stands, an accessibility scan is clean, a new post leads, a draft and a future post are nowhere, missing artwork falls back |
+| `browser` | `check-browser.sh` | 78 tests in a real browser: every route loads and holds its shape at phone and desktop width, navigation works at 320px with scripts off, search says where it stands, an accessibility scan is clean, a new post leads, a draft and a future post are nowhere, missing artwork falls back |
 
 The frontmatter rules (required product fields, unique product ids, allowed
 link schemes, known categories, aliases that don't collide) live in the
@@ -62,6 +64,8 @@ last done.
 | `products` | Each of its 20 cases is a planted bad page; the control case proves the canary is findable where it is published | (2026-12-16) |
 | `journal` | Three defects planted in the templates: order by `lastmod`, post validation off, product page joined on tags | 7 of 18 cases failed, exit 1 (2026-12-19) |
 | `secrets` | A key-shaped string made up on the spot, planted in a scratch folder, and again committed then deleted in a scratch repository | Found in the files and in the history, exit 1; no gitleaks exit 2. The script plants a control like this on every run (2026-12-19) |
+| `cost` | A total in the document made cheaper by hand; the end marker removed; a document that is not there | Drift named, exit 1; exit 2; exit 2 (2026-12-19) |
+| `mockups` | The label taken off one caption; a mockup shown as a plain picture; a picture path that climbs out of the build; a build with no mockups at all. And in the templates: a mockup from outside `/img/mockups/`, and a mockup through the plain `img` shortcode | Exit 1 three times, exit 2 for the empty build, and both template cases stopped the build with the error naming the shortcode; the untouched build passed as the control (2026-12-19) |
 | `browser` | A copy of the site broken 7 ways, one at a time: search silent on no results, the journal oldest first, a page wider than a phone, links told apart by color alone, navigation hidden, missing artwork as a broken image, the fixture shipping | 7 of 7 caught, each by the test written for it (2026-12-19) |
 | `check-all.sh` | The `static` failure above | `held=14 failed=1`, exit 1 (2026-12-19) |
 

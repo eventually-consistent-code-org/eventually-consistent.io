@@ -14,3 +14,6 @@
 /tests/browser/node_modules/
 /tests/browser/test-results/
 /tests/browser/playwright-report/
+
+# Python (the checks in scripts/)
+__pycache__/

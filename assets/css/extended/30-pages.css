@@ -78,3 +78,28 @@
   letter-spacing: 0.08em;
   color: var(--ec-ink-2);
 }
+
+/* ---- Design mockups: a framed picture with its label under it. The label
+        comes from the shortcode (layouts/shortcodes/mockup.html), so a
+        mockup is never shown without it ---- */
+.mockup { margin: var(--ec-space-6) 0; }
+.mockup a { display: block; }
+.mockup img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-md);
+  box-shadow: var(--ec-shadow-card);
+}
+/* The theme sets every figure caption bold; here only the label is. */
+.post-content figure.mockup > figcaption {
+  margin: var(--ec-space-2) 0 0;
+  font-size: var(--ec-text-small);
+  font-weight: 400;
+  line-height: var(--ec-leading-snug);
+  color: var(--ec-ink-2);
+  text-align: left;
+}
+.post-content figure.mockup > figcaption strong { font-weight: 700; color: var(--ec-ink); }

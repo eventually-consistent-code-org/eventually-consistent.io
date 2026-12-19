@@ -1,0 +1,19 @@
+{{- /* A design mockup, framed and labelled. The label is part of the
+        shortcode on purpose: a mockup never goes on a page looking like a
+        screenshot of the running product. The text between the tags is the
+        caption, and it follows the label.
+        scripts/check-mockups.py holds the built pages to this. */ -}}
+{{- $src := .Get "src" | strings.TrimPrefix "/" -}}
+{{- $alt := .Get "alt" -}}
+{{- $width := .Get "width" -}}
+{{- $height := .Get "height" -}}
+{{- if not (strings.HasPrefix $src "img/mockups/") -}}
+  {{- errorf "mockup: src has to be under /img/mockups/, got %q at %s" $src .Position -}}
+{{- end -}}
+{{- if not (and $alt $width $height) -}}
+  {{- errorf "mockup: alt, width and height are all needed at %s" .Position -}}
+{{- end -}}
+<figure class="mockup">
+  <a href="{{ $src | relURL }}"><img src="{{ $src | relURL }}" alt="{{ $alt }}" width="{{ $width }}" height="{{ $height }}" loading="lazy" decoding="async"></a>
+  <figcaption><strong>Design mockup, not a screenshot.</strong> {{ .Inner | strings.TrimSpace | markdownify }}</figcaption>
+</figure>

@@ -18,8 +18,8 @@
 #   printed as skipped and counted, never passed quietly.
 #
 # The names: static outputs posts local-links catalog privacy redirects
-#            contrast raw-colors fixture products journal secrets links
-#            browser
+#            contrast raw-colors fixture products journal secrets cost
+#            mockups links browser
 #
 # A check that could not run (its own exit 2: a tool missing, nothing to
 # look at) is not a pass. It makes the whole run exit 2.
@@ -100,6 +100,8 @@ run fixture     "$root/scripts/check-fixture-absent.sh" "$build"
 run products    "$root/scripts/check-products.sh"
 run journal     "$root/scripts/check-journal.sh"
 run secrets     "$root/scripts/check-secrets.sh"
+run cost        python3 "$root/scripts/estimate-cost.py" --check "$root/docs/cost.md"
+run mockups     python3 "$root/scripts/check-mockups.py" "$build"
 run links       "$root/scripts/check-links.sh"
 run browser     "$root/scripts/check-browser.sh"
 

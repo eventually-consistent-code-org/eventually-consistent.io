@@ -79,6 +79,14 @@ pages, download generated artifacts as a zip — or the CLI, shipping in the sam
 image, doing the same work with no web server involved. 281 tests green behind
 it.
 
+The web app is getting a redesign, too. Here's where its overview page is
+headed: how much of what you own has a valid owner, which accounts the scan
+could and couldn't see, and what needs attention first.
+
+{{< mockup src="/img/mockups/tagmanager.webp" alt="The TagManager overview as designed: ownership coverage of 69.2 percent across the top, a table of cloud accounts by region with complete, partial and denied scans, a plan verification scoreboard, a needs-attention list and a storage opportunities panel." width="1280" height="1024" >}}
+The redesigned overview, marked "synthetic demo" in its own header. The accounts, the counts and the dollar figures are made up.
+{{< /mockup >}}
+
 Who's it for? Cloud and platform teams drowning in tribal knowledge — the folks
 who inherited three clouds' worth of resources nobody documented, need tag
 governance that's visible instead of folklore, and would also like to stop
