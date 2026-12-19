@@ -221,12 +221,19 @@
 }
 .ec-card__logo,
 .ec-card__monogram {
-  width: 48px;
   height: 48px;
   flex: none;
   border-radius: var(--ec-radius-sm);
 }
-.ec-card__logo { object-fit: contain; }
+/* A mark keeps its own shape: square icons stay square, a wordmark
+   runs wide. Only the height is fixed, so the row lines up. */
+.ec-card__logo {
+  width: auto;
+  max-width: 60%;
+  object-fit: contain;
+  object-position: left center;
+}
+.ec-card__monogram { width: 48px; }
 /* No artwork yet: the product's initial, plainly */
 .ec-card__monogram {
   display: inline-flex;

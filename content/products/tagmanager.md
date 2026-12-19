@@ -7,13 +7,20 @@ tags = ["python", "multi-cloud", "aws", "finops", "cloud-governance"]
 summary = "Multi-cloud tag compliance and storage cost analysis in one container — scan AWS, Azure, and GCP, catch the tags that are missing or wrong, and see what stale data is costing you."
 repo = "https://github.com/eventually-consistent-code-org/TagManager"
 images = ["img/tagmanager-icon.jpg"]   # square mark — social-share / og:image
-+++
 
-<p style="text-align:center; margin:0 0 2rem;">
-  <img src="/img/tagmanager-logo.jpg" width="300"
-       style="max-width:80%; height:auto;"
-       alt="TagManager logo — a glass amber app tile holding a luggage-style price tag, beside the wordmark TagManager">
-</p>
+# Product record. This frontmatter is the only place these facts live.
+product_id = "tagmanager"
+visibility = "public"
+status = "available"       # approved by the owner 2026-12-19
+category = "infrastructure"
+sort_order = 20
+logo = "img/products/tagmanager.jpg"
+logo_alt = "TagManager logo — a glass amber app tile holding a luggage-style price tag"
+
+[primary_action]
+label = "View source"
+url = "https://github.com/eventually-consistent-code-org/TagManager"
++++
 
 It's 2am, something's on fire, and the one EC2 instance at the center of it has
 no owner tag — or worse, a wrong one that sends you chasing the wrong team.

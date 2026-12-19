@@ -9,24 +9,18 @@
         "summary" "Two sentences."                              (optional)
         "href" "/products/egad/"
         "action" "Explore EGAD!"
+        "id" "egad"                     (optional, the product_id)
         "status" "available"            (optional, key in data/vocab.toml)
-        "logo" "img/egad-logo.webp"     (optional, path under static/)
+        "logo" "img/products/egad.webp" (optional, path under assets/)
         "logoAlt" "EGAD! shield"        (optional; empty = decorative)
-        "logoWidth" 600 "logoHeight" 200 (optional; set both to avoid layout shift)
     ) }}
 
   Missing artwork falls back to the product name set large. Never a
   substitute image.
 */ -}}
-{{- $logo := "" -}}
-{{- with .logo -}}
-  {{- $path := strings.TrimPrefix "/" . -}}
-  {{- if fileExists (printf "static/%s" $path) -}}
-    {{- $logo = $path -}}
-  {{- end -}}
-{{- end -}}
+{{- $logo := partial "products/logo.html" (dict "path" .logo "height" 400) -}}
 {{- $id := printf "ec-flagship-%s" (.title | urlize) -}}
-<section class="ec-flagship" aria-labelledby="{{ $id }}">
+<section class="ec-flagship" aria-labelledby="{{ $id }}"{{ with .id }} data-ec-flagship="{{ . }}"{{ end }}>
   <div class="ec-flagship__text">
     {{- with .status }}{{ partial "status-label.html" (dict "status" .) }}{{ end }}
     <h2 class="ec-flagship__title" id="{{ $id }}">{{ .headline }}</h2>
@@ -39,9 +33,8 @@
     <a class="ec-btn" href="{{ .href }}">{{ .action | default (printf "Explore %s" .title) }}</a>
   </div>
   <div class="ec-flagship__art">
-    {{- if $logo }}
-    <img src="{{ $logo | relURL }}" alt="{{ .logoAlt }}"
-      {{- with .logoWidth }} width="{{ . }}"{{ end }}{{ with .logoHeight }} height="{{ . }}"{{ end }} decoding="async">
+    {{- with $logo }}
+    <img src="{{ .RelPermalink }}" alt="{{ $.logoAlt }}" width="{{ .Width }}" height="{{ .Height }}" decoding="async">
     {{- else }}
     <span class="ec-flagship__wordmark" aria-hidden="true">{{ .title }}</span>
     {{- end }}

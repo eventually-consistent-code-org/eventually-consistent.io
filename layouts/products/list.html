@@ -1,0 +1,49 @@
+{{- /*
+  Catalog — every public product, once, grouped by what a visitor can do
+  with it today. Same card as the home page. No filters: eight products do
+  not need a search box.
+
+  The groups and their order come from data/vocab.toml (status, order).
+  A group with no products is not printed.
+*/ -}}
+{{- define "main" }}
+{{- $products := partial "products/public.html" . }}
+{{- $statuses := slice }}
+{{- range $key, $entry := hugo.Data.vocab.status }}
+  {{- $statuses = $statuses | append (dict "key" $key "label" $entry.label "order" ($entry.order | default 99)) }}
+{{- end }}
+<div class="ec-wide ec-catalog">
+
+  <header class="ec-intro">
+    <h1 class="ec-intro__title">{{ .Title }}</h1>
+    {{- with .Description }}
+    <p class="ec-intro__lede">{{ . | markdownify }}</p>
+    {{- end }}
+  </header>
+
+  {{- with .Content }}
+  <div class="ec-prose post-content md-content">{{ . }}</div>
+  {{- end }}
+
+  {{- range sort $statuses "order" }}
+  {{- $group := where $products "Params.status" .key }}
+  {{- if $group }}
+  <section aria-labelledby="ec-group-{{ .key }}" data-ec-group="{{ .key }}">
+    <div class="ec-section__head">
+      <h2 class="ec-section__title" id="ec-group-{{ .key }}">{{ .label }}</h2>
+    </div>
+    <ul class="ec-grid">
+      {{- range $group }}
+      <li>{{ partial "products/card.html" (dict "page" .) }}</li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+  {{- end }}
+
+  {{- if not $products }}
+  <p class="ec-empty">Nothing published here yet.</p>
+  {{- end }}
+
+</div>
+{{- end }}

@@ -1,0 +1,46 @@
+{{- /*
+  The rules that need the whole catalog in view. Runs once per build, from
+  extend_head.html, and stops the build on the first thing that is wrong.
+
+  Usage: {{ partialCached "products/validate.html" site }}
+
+  - every page in content/products/ passes products/check-page.html
+  - no two products share a product_id
+  - at most one product is featured (the home page has one flagship panel)
+  - a post that names products (products = ["egad"]) names public ones
+
+  Proved red by scripts/check-products.sh.
+*/ -}}
+{{- $section := where site.RegularPages "Section" "products" -}}
+
+{{- range $section -}}
+  {{- partialCached "products/check-page.html" . .Path -}}
+{{- end -}}
+
+{{- /* Ids are how everything else finds a product, so they are unique
+       across every page Hugo built, public or not. */ -}}
+{{- $seen := dict -}}
+{{- range where $section "Params.product_id" "!=" nil -}}
+  {{- $id := .Params.product_id -}}
+  {{- $here := .File.Path -}}
+  {{- with index $seen $id -}}
+    {{- errorf "duplicate product_id %q: %s and %s." $id . $here -}}
+  {{- end -}}
+  {{- $seen = merge $seen (dict $id $here) -}}
+{{- end -}}
+
+{{- $featured := where (partial "products/public.html" .) "Params.featured" true -}}
+{{- if gt (len $featured) 1 -}}
+  {{- $names := slice -}}
+  {{- range $featured }}{{ $names = $names | append .File.Path }}{{ end -}}
+  {{- errorf "more than one featured product (%s). The home page has one flagship panel; pick one." (delimit $names ", ") -}}
+{{- end -}}
+
+{{- range where site.RegularPages "Params.products" "!=" nil -}}
+  {{- $post := . -}}
+  {{- range .Params.products -}}
+    {{- if not (partial "products/by-id.html" .) -}}
+      {{- errorf "%s: products names %q, which is not a public product in this build." $post.File.Path . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

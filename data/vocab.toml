@@ -3,25 +3,57 @@
 #
 # status: the availability labels a product page may carry. The key is what
 # goes in frontmatter (status = "available"); label is what a visitor reads;
-# tone picks the color pairing in 20-components.css (ok, info, warn, mute).
+# tone picks the color pairing in 20-components.css (ok, info, warn, mute);
+# order is where that group sits in the catalog, low numbers first.
 # A status that is not listed here fails the build, on purpose.
 #
-# TODO(owner): these four labels are how every product gets described to a
-# stranger. Reword them until each one says exactly what you would say out
-# loud, e.g. is "Available" right for something self-hosted with no release?
+# The owner approved each product's status on 2026-12-19, reading them with
+# these labels. Rewording a label here changes every page that carries it.
 
 [status.available]
+order = 1
 label = "Available"
 tone = "ok"
 
 [status.preview]
+order = 2
 label = "Preview"
 tone = "info"
 
 [status.in-development]
+order = 3
 label = "In development"
 tone = "warn"
 
 [status.archived]
+order = 4
 label = "Archived"
 tone = "mute"
+
+# category: the one-word shelf a product sits on. Same rule as status: the
+# key goes in frontmatter (category = "engineering"), the label is what a
+# visitor reads, and a category that is not listed here fails the build.
+#
+# The owner confirmed these labels on 2026-12-19. Rename or merge them
+# freely; a product only needs to change if its key changes.
+
+[category.engineering]
+label = "Engineering"
+
+[category.infrastructure]
+label = "Infrastructure and FinOps"
+
+[category.planning]
+label = "Team planning"
+
+[category.careers]
+label = "Career tools"
+
+[category.photography]
+label = "Photography"
+
+[category.macos]
+label = "macOS"
+
+[category.elections]
+label = "Elections"

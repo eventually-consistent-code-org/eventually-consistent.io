@@ -6,13 +6,14 @@
 ########################
 
 ##################################################################
-# HTTP-checks every external link on the product and About pages. #
+# HTTP-checks every external link on the product, About and      #
+# privacy pages.                                                 #
 # A product page that sends a visitor to a 404 is a broken       #
 # promise, so find them before the visitor does.                 #
 ##################################################################
 
 # Usage: check-links.sh [file.md ...]
-#   With no args: content/products/*.md and content/about.md.
+#   With no args: content/products/*.md, content/about.md and content/privacy.md.
 #
 # Three verdicts per link:
 #   ok          2xx or 3xx after following redirects
@@ -35,7 +36,7 @@ if [ "$#" -gt 0 ]; then
   files=("$@")
 else
   files=()
-  for f in "$root"/content/products/*.md "$root/content/about.md"; do
+  for f in "$root"/content/products/*.md "$root/content/about.md" "$root/content/privacy.md"; do
     [ -f "$f" ] && files+=("$f")
   done
 fi

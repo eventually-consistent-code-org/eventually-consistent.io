@@ -1,0 +1,19 @@
+{{- /*
+  A product's logo, resized for where it is shown. Returns the processed
+  image, or nothing when the product has no logo or the file is not there.
+
+  Usage: {{ with partial "products/logo.html" (dict "path" .Params.logo "height" 96) }}
+           <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}">
+         {{ end }}
+
+  Sources live in assets/img/products/ at a few hundred pixels. This writes
+  a WebP at the height asked for and never scales a small source up.
+*/ -}}
+{{- $img := false -}}
+{{- with .path -}}
+  {{- with resources.Get (strings.TrimPrefix "/" .) -}}
+    {{- $h := math.Min $.height .Height | int -}}
+    {{- $img = .Resize (printf "x%d webp" $h) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $img -}}

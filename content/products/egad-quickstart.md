@@ -7,6 +7,9 @@ date = 2026-07-24T00:00:00Z
 draft = false
 # Structured data: a tutorial, not the source itself — TechArticle instead of SoftwareSourceCode.
 schemaType = "TechArticle"
+# A guide that belongs to a product. type = "doc" keeps the article layout.
+doc_for = "egad"
+type = "doc"
 tags = ["egad", "cairn", "claude-code", "agentic-tooling", "tutorial", "developer-tooling"]
 summary = "Get started with the current Cairn engine behind EGAD! — install, connect your tracker, and run a verified first phase."
 repo = "https://github.com/eventually-consistent-code-org/cairn2"

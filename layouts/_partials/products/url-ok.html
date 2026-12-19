@@ -1,0 +1,22 @@
+{{- /*
+  Is this a URL a product page may send a visitor to?
+
+  Usage: {{ if not (partial "products/url-ok.html" $url) }}...{{ end }}
+
+  Two shapes pass: https://... and a site-relative path that starts with a
+  single slash. Everything else is refused, which is the point: javascript:,
+  data:, plain http and protocol-relative //host all fail here. A
+  site-relative path also has to be a page in this build, so an action can
+  never point at a product that is private or still a draft.
+*/ -}}
+{{- $url := . | default "" -}}
+{{- $ok := false -}}
+{{- if strings.HasPrefix $url "https://" -}}
+  {{- $ok = true -}}
+{{- else if and (strings.HasPrefix $url "/") (not (strings.HasPrefix $url "//")) -}}
+  {{- $path := strings.TrimSuffix "/" (urls.Parse $url).Path -}}
+  {{- if or (eq $path "") (site.GetPage $path) -}}
+    {{- $ok = true -}}
+  {{- end -}}
+{{- end -}}
+{{- return $ok -}}

@@ -4,11 +4,17 @@ url = "/about/"
 summary = "about"
 description = "Who writes Eventually Consistent: John Reed — 28 years from SysAdmin to cloud architect and SRE, ex-AWS TAM, now building agentic tooling, zero-knowledge cryptography, and compliance-driven Terraform."
 keywords = ["John Reed", "cloud architect", "site reliability engineering", "AWS", "Terraform", "zero-knowledge cryptography", "agentic tooling", "Claude Code"]
-# Structured data: this page IS the author — render as ProfilePage, not BlogPosting.
 schemaType = "ProfilePage"
 ShowReadingTime = false
 ShowWordCount = false
+ShowToc = false   # two headings do not need a table of contents
 +++
+
+## The studio
+
+Eventually Consistent Code is the independent software studio I run. It builds software that makes the complicated simpler: tools for engineering, infrastructure, creative work and personal computing. The [products](/products/) page has all of them, the ones you can use today and the ones still being built. The [journal](/posts/) is where I write up how they got made, dead ends included.
+
+## Who's behind it
 
 {{< img src="/img/me.jpg" alt="John Reed" width="180" style="border-radius:10px;float:right;margin:0 0 1rem 1.5rem;" >}}
 

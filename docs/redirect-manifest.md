@@ -96,7 +96,7 @@ here so the check exercises a real alias today.
 
 | Source | Today | After redesign | Mechanism | Note |
 |---|---|---|---|---|
-| `/page/1/` | `/` | - | alias | goes away if home stops paginating |
+| `/page/1/` | `/` | - | alias | gone since the new home page (#17): it shows the three newest posts and no longer paginates |
 | `/posts/page/1/` | `/posts/` | `/posts/` | alias | |
 | `/projects/page/1/` | `/projects/` | - | alias | goes away with the section |
 | `/projects/index.xml` | `/projects/index.xml` | - | file | section feed; goes away with the section, the new one is `/products/index.xml`. A static host cannot redirect a feed |

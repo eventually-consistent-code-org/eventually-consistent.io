@@ -1,5 +1,14 @@
 {{/* Custom <head> additions. */}}
 
+{{- /* Product rules. Every HTML page passes through here, so this is where
+     the catalog is checked: once for the whole site, and once more for the
+     page being rendered if it lives in products/ (that second call is what
+     catches a page hidden from lists). A broken rule stops the build. */ -}}
+{{- partialCached "products/validate.html" site -}}
+{{- if and .IsPage (eq .Section "products") -}}
+  {{- partialCached "products/check-page.html" . .Path -}}
+{{- end }}
+
 {{/* GoatCounter — privacy-friendly, cookieless analytics. Production only. */}}
 {{- if eq (hugo.Environment) "production" }}
 <script data-goatcounter="https://eventually-consistent.goatcounter.com/count"

@@ -11,17 +11,27 @@ description = "EGAD! is the agentic engineering control plane formerly known as 
 repo = "https://github.com/eventually-consistent-code-org/cairn2"
 programmingLanguage = "TypeScript"
 
+# Product record. This frontmatter is the only place these facts live.
+product_id = "egad"
+visibility = "public"
+status = "available"       # approved by the owner 2026-12-19. Distributed today as Cairn 2.9.3.
+category = "engineering"
+headline = "AI writes the code. EGAD! proves the work."
+featured = true            # the one flagship on the home page
+sort_order = 10
+logo = "img/products/egad.webp"
+logo_alt = "EGAD! — Engineering Governance for Agentic Development; glossy blue glass shield and blue-to-purple exclamation mark"
+
 [cover]
 image = "img/egad-logo.webp"
 alt = "EGAD! — Engineering Governance for Agentic Development; glossy blue glass shield and blue-to-purple exclamation mark"
 hiddenInList = true
 
-+++
+[primary_action]
+label = "Read the quick-start"
+url = "/products/egad-quickstart/"
 
-<div style="text-align:center;margin:1.4rem 0 2rem;">
-  <p><strong>AI writes the code. EGAD! proves the work.</strong></p>
-  <small>By Eventually Consistent Code</small>
-</div>
++++
 
 Ever watched an agent close an issue and wondered whether it actually finished the work? Or watched two agents do brilliant work against entirely different assumptions, only to find out at merge time that neither had the whole picture?
 

@@ -1,0 +1,17 @@
+{{- /*
+  Markdown links. Renders exactly what Hugo renders by default, with one
+  check added: a link to a /products/ page has to land on a page that is in
+  this build. A post that links a product which is private, still a draft
+  or mistyped stops the build here instead of shipping a 404.
+
+  Raw HTML anchors in content do not pass through here; only Markdown links.
+  Proved red by scripts/check-products.sh.
+*/ -}}
+{{- $u := urls.Parse .Destination -}}
+{{- if and (not $u.IsAbs) (strings.HasPrefix $u.Path "/products/") -}}
+  {{- if not (site.GetPage (strings.TrimSuffix "/" $u.Path)) -}}
+    {{- errorf "%s: links to %s, which is not a page in this build (private, draft or mistyped)." .Page.Path .Destination -}}
+  {{- end -}}
+{{- end -}}
+<a href="{{ .Destination | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
+{{- /* no trailing newline: one here becomes a space before the next comma */ -}}

@@ -1,0 +1,22 @@
+{{- /*
+  Not found. Says so plainly and offers the three places most people were
+  headed. The links are root-relative because this one file is served for
+  every missing address, at any depth.
+
+  The 404 status itself is the host's job: GitHub Pages serves /404.html
+  with it today, and the CloudFront setup has to keep doing so (Phase 5).
+*/ -}}
+{{- define "main" }}
+<div class="ec-wide ec-notfound">
+  <section class="ec-intro" aria-labelledby="ec-notfound-title">
+    <p class="ec-notfound__code">404</p>
+    <h1 class="ec-intro__title" id="ec-notfound-title">That page isn&rsquo;t here.</h1>
+    <p class="ec-intro__lede">It may have moved, or the link may have a typo in it. Any of these will get you somewhere real.</p>
+    <div class="ec-actions">
+      <a class="ec-btn" href="{{ "" | relURL }}">Home</a>
+      <a class="ec-btn ec-btn--quiet" href="{{ "products/" | relURL }}">Products</a>
+      <a class="ec-btn ec-btn--quiet" href="{{ "posts/" | relURL }}">Journal</a>
+    </div>
+  </section>
+</div>
+{{- end }}
