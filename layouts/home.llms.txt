@@ -18,8 +18,8 @@ Source for the open-source projects: {{ range site.Params.schema.sameAs }}{{ . }
 - [{{ .Title | plainify }}]({{ .Permalink }}): {{ (.Description | default .Summary) | plainify | htmlUnescape }} ({{ .Date.Format "2006-01-02" }})
 {{- end }}
 
-## Projects
-{{ range (where site.RegularPages "Section" "projects").ByTitle }}
+## Products
+{{ range (where site.RegularPages "Section" "products").ByTitle }}
 - [{{ .Title | plainify }}]({{ .Permalink }}): {{ (.Description | default .Summary) | plainify | htmlUnescape }}{{ with .Params.repo }} — source: {{ . }}{{ end }}
 {{- end }}
 

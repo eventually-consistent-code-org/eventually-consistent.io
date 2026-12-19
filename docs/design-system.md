@@ -1,0 +1,140 @@
+# Design system
+
+Outcome: one set of tokens and one set of parts, so every page of the site
+looks like it came from the same hands, and a change to a color or a size
+happens in exactly one file.
+
+This is the working reference for the 2.0 redesign. It describes what is in
+the repo on the `redesign/ecc-v2` branch, not what is planned.
+
+## Where things live
+
+| What | File |
+| --- | --- |
+| Tokens (color, type, space, radius, elevation, focus, motion) | `assets/css/extended/00-tokens.css` |
+| Base (canvas, links, focus ring, skip link, wide vs reading layout, grid) | `assets/css/extended/10-base.css` |
+| Components (header, footer, buttons, status, cards, flagship) | `assets/css/extended/20-components.css` |
+| Journal reading surfaces | `assets/css/extended/60-journal.css` |
+| The current home hero, carried over until the new home lands | `assets/css/extended/90-legacy-home.css` |
+| Status vocabulary | `data/vocab.toml` |
+| Markdown tables (a focusable wrapper that scrolls) | `layouts/_markup/render-table.html` |
+| Partials | `layouts/_partials/{header,footer,status-label,product-card,flagship-panel,journal-card}.html` |
+| Review page | `content/fixture.md` + `layouts/fixture.html` (draft, local only) |
+
+PaperMod concatenates everything under `assets/css/extended/` in name order
+into the one stylesheet, which is why the files carry number prefixes: tokens
+first, base second, components after. The theme submodule is not edited.
+
+## Rules of the house
+
+- Read a token, never a hex value (`scripts/check-raw-colors.sh` fails on
+  one). New selectors start with `ec-`.
+- Links navigate, buttons change state. Nothing is one dressed as the other.
+- The gel treatment is for genuine actions: the primary button, pagination,
+  back to top. Cards, panels and navigation stay flat.
+- A card is one link. The title is the link and CSS stretches it over the
+  card, so a screen reader hears one link with one name.
+- Status is words first. Color and the dot back the words up, never replace
+  them.
+- Nothing appears only on hover, and nothing that holds text has a fixed
+  height.
+- Light theme only. Dark is deferred on purpose, not half-supported.
+- System fonts. Nothing is fetched from a third party.
+
+## Two layouts, one `<main>`
+
+Reading pages keep the 740px column. A marketing template opts into the
+1200px canvas by wrapping its content in `<div class="ec-wide">`; the base
+layer widens `<main>` with `:has()`. A browser without `:has()` shows the
+narrow column instead: plainer, still readable.
+
+## Using the parts
+
+```go-html-template
+{{ partial "status-label.html" (dict "status" "available") }}
+
+{{ partial "product-card.html" (dict
+    "title" .Title "href" .RelPermalink "summary" .Params.summary
+    "category" "Infrastructure" "status" "available" "logo" "img/mark.png") }}
+
+{{ partial "flagship-panel.html" (dict
+    "title" "EGAD!" "headline" "…" "href" "/products/egad/"
+    "logo" "img/egad-logo.webp" "logoAlt" "EGAD! shield and wordmark") }}
+
+{{ partial "journal-card.html" . }}
+```
+
+Each partial documents its own parameters at the top of the file. Navigation
+comes from `[menu.main]` and `[menu.footer]` in `hugo.toml`; only add a footer
+entry once its page exists.
+
+## Seeing it
+
+```bash
+hugo server -D        # then open http://localhost:1313/fixture/
+```
+
+The fixture shows every component in every state, including the awkward ones
+(a very long title, artwork that is not on disk, an empty list). It is a
+draft, so a production build never contains it.
+
+## Checks
+
+| Check | What it guards | How it was proven able to fail |
+| --- | --- | --- |
+| `scripts/check-contrast.py` | Every text/background pairing the components use meets WCAG 2.2 AA (4.5:1 text, 3:1 focus ring) | Put the old gel highlight `#8CC2F5` back: white on it is 1.88:1, exit 1 |
+| `scripts/check-raw-colors.sh` | No stylesheet but the tokens file carries a raw color (`90-legacy-*` is skipped by name and says so) | Appended `color: #ff0000` to a copy of the components file: reported, exit 1 |
+| `scripts/check-fixture-absent.sh <build>` | The fixture is still a draft and is in no page, feed or index of a production build | Ran it against a `-D` build: route and marker reported, exit 1 |
+| `status-label.html` | A product cannot carry a status that is not in `data/vocab.toml` | Changed one status to `shipping-soon`: the build stopped with an error |
+
+The first three are scripts to run by hand today. Wiring them into the pull
+request workflow is tracked with the rest of the validation suite (#23).
+
+## Responsive and accessibility contract
+
+Measured on 2026-12-16 in headless Chromium against a local build of this
+branch, at 320, 375, 390, 768, 1024, 1440 and 1920 pixels wide, across the
+fixture, home, journal index, an article, the product index, a product page
+and About (49 page loads):
+
+| Contract | Result |
+| --- | --- |
+| The page never scrolls sideways | 0px overflow on all 49. The live site overflowed by 22px at the three widths measured in `docs/discovery.md` |
+| Header, footer and action targets are at least 44px tall | None under 44px |
+| Primary navigation is present and marks the current section | 3 links everywhere; `aria-current` set on section and child pages |
+| Keyboard focus is always visible | 31 tab stops on the fixture, all with a 3px ring |
+| The skip link is the first stop and skips the header | Next stop after it is the first link in the content |
+| Navigation works with scripts off | At 320px: 3 nav links and 6 footer links visible, Journal link navigates |
+| Reduced motion is honored | Sphere animation off, button transitions 0s |
+| Forced colors keeps the focus ring | 3px solid outline |
+| One `h1`, one header, one `main`, one footer; no image without `alt` | Holds on the 6 routes checked |
+| 200% zoom does not scroll sideways | 0 of 7 routes at a 640px layout viewport (a 1280px window at 200%) |
+| No serious or critical finding from an automated scan | axe-core 4.14.1, WCAG 2.0/2.1/2.2 A and AA plus best-practice rules, 12 routes at 390 and 1440px: 24 scans, 0 violations |
+
+The first scan was not clean, and none of what it found was new. All three
+are on the live site today:
+
+- Plain text in code blocks was 1.35:1. The old stylesheet put a light panel
+  under the theme's dark-panel text color. Code blocks are a dark panel again
+  (11.48:1), and the color pairing is in the contrast check.
+- Comments in highlighted code were 4.31:1 on the live site's light panel,
+  and the theme's own gray is 3.61:1 on a dark one. Now 7.57:1.
+- Wide tables and long code lines scrolled inside an element a keyboard could
+  not reach. The `<pre>` (a tab stop already) scrolls now, and tables sit in a
+  focusable region.
+
+The browser passes above were run by hand through Playwright; nothing in the
+repo re-runs them yet. An automated scan finds a minority of accessibility
+problems, so a clean one is a floor, not a result. Not measured yet: a screen
+reader pass, a Lighthouse run, and any browser other than Chromium. Those
+belong to the validation work in #23 and the staging verification in #27.
+
+## TODO:
+
+# - Owner to confirm the four status labels in `data/vocab.toml`
+# - The article page's previous/next `<nav>` comes from the theme with no
+#   label; fix it with the journal templates (#20)
+# - Self-hosted brand fonts, if the owner wants them over the system stack
+# - Dark theme
+
+More to come...

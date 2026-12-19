@@ -37,10 +37,11 @@ paginate = 10
 
 [params]
   env = "production"
-  # Home feed lists posts only — new sections (e.g. /projects/) stay out of it.
+  # Home feed lists posts only — new sections (e.g. /products/) stay out of it.
   mainSections = ["posts"]
   description = "Writing on cryptography, distributed systems, infrastructure, and agentic tooling."
   author = "John Reed"
+  endorsement = "by Eventually Consistent Code"   # publisher line under the brand
   keywords = ["cryptography", "zero-knowledge", "blockchain", "distributed systems", "infrastructure as code", "Terraform", "AWS", "Azure", "Claude Code", "AI-assisted development", "DevOps"]
   images = ["img/og-default.png"]   # default social-share card (OpenGraph + Twitter)
   defaultTheme = "light"           # Aqua is a light theme
@@ -110,33 +111,53 @@ The name is a distributed-systems joke and a posture: opinions here converge ove
     unsafe = true                  # allow raw HTML in posts when needed
 
 [menu]
+  # Primary navigation: three destinations, nothing else.
   [[menu.main]]
-    identifier = "posts"
-    name = "Posts"
-    url = "/posts/"
+    identifier = "products"
+    name = "Products"
+    url = "/products/"
     weight = 10
   [[menu.main]]
-    identifier = "projects"
-    name = "Projects"
-    url = "/projects/"
-    weight = 15
-  [[menu.main]]
-    identifier = "tags"
-    name = "Tags"
-    url = "/tags/"
+    identifier = "journal"
+    name = "Journal"
+    url = "/posts/"
     weight = 20
-  [[menu.main]]
-    identifier = "archives"
-    name = "Archive"
-    url = "/archives/"
-    weight = 30
-  [[menu.main]]
-    identifier = "search"
-    name = "Search"
-    url = "/search/"
-    weight = 40
   [[menu.main]]
     identifier = "about"
     name = "About"
     url = "/about/"
+    weight = 30
+
+  # Footer: utility links. Only add an entry once its page exists, a footer
+  # is the wrong place for a 404. Search, Archive and Tags sit here until the
+  # journal index carries them.
+  [[menu.footer]]
+    identifier = "search"
+    name = "Search"
+    url = "/search/"
+    weight = 10
+  [[menu.footer]]
+    identifier = "archives"
+    name = "Archive"
+    url = "/archives/"
+    weight = 20
+  [[menu.footer]]
+    identifier = "tags"
+    name = "Tags"
+    url = "/tags/"
+    weight = 30
+  [[menu.footer]]
+    identifier = "rss"
+    name = "RSS"
+    url = "/index.xml"
+    weight = 40
+  [[menu.footer]]
+    identifier = "github"
+    name = "GitHub"
+    url = "https://github.com/eventually-consistent-code"
     weight = 50
+  [[menu.footer]]
+    identifier = "security"
+    name = "Security"
+    url = "/.well-known/security.txt"
+    weight = 60

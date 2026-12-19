@@ -6,7 +6,7 @@ tags = ["cairn", "claude-code", "agentic-tooling", "headless", "automation", "ai
 summary = "Four weeks after the work-harness post: cairn learned to keep its own documentation honest, run entire phases unattended inside a token budget, and — twice now — catch its own bugs in the act and ship the fixes. Here's what a self-running work harness actually looks like, receipts included."
 +++
 
-> **Update — December 3, 2026:** Cairn is evolving into [EGAD!](/projects/egad/), Engineering Governance for Agentic Development. This article retains its original terminology, commands and figures as a record of that stage of the project. [Read the relaunch and platform direction](/posts/introducing-egad/).
+> **Update — December 3, 2026:** Cairn is evolving into [EGAD!](/products/egad/), Engineering Governance for Agentic Development. This article retains its original terminology, commands and figures as a record of that stage of the project. [Read the relaunch and platform direction](/posts/introducing-egad/).
 
 Last time I wrote about cairn, I asked what kind of harness you're
 strapping around your AI — skeletal loop, discipline layer, or a full

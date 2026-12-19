@@ -95,7 +95,7 @@ about a minute. Watch it under the repo's **Actions** tab.
 
 ## Product transitions and technical claims
 
-- Project pages live under `content/projects/`; keep a stable machine-friendly slug and add Hugo `aliases` for replaced public paths.
+- Product pages live under `content/products/`; keep a stable machine-friendly slug and add Hugo `aliases` for replaced public paths.
 - Use EGAD! in display prose and `egad` as the slug. The expansion is Engineering Governance for Agentic Development; the category is agentic engineering control plane.
 - For EGAD! (formerly Cairn), distinguish features supported by the released Cairn engine from target-state capabilities. Verify installation commands against the product repository; don't rename commands, packages, config paths or release identifiers ahead of an actual release.
 - For historical posts, retain the original title, date, terminology, measurements and code examples. Add a brief dated update pointing to the current project page when relevant.

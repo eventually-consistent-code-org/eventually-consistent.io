@@ -6,7 +6,7 @@ tags = ["cairn", "claude-code", "agentic-tooling", "gsd", "workflow", "ai", "met
 summary = "Six weeks of shipping turned cairn from a wrapper around other people's tools into a full work harness — a four-vendor AI review council, a portfolio board, a platform-native rebuild, and the honest answer to the question that review surfaced: who is cairn actually competing with?"
 +++
 
-> **Update — December 3, 2026:** Cairn is evolving into [EGAD!](/projects/egad/), Engineering Governance for Agentic Development. This article retains its original terminology, commands and figures as a record of that stage of the project. [Read the relaunch and platform direction](/posts/introducing-egad/).
+> **Update — December 3, 2026:** Cairn is evolving into [EGAD!](/products/egad/), Engineering Governance for Agentic Development. This article retains its original terminology, commands and figures as a record of that stage of the project. [Read the relaunch and platform direction](/posts/introducing-egad/).
 
 Here's a question worth asking before you install *any* AI coding tool:
 what kind of harness is it?

@@ -1,0 +1,49 @@
+{{- /*
+  Flagship panel — the one product that gets the big surface.
+
+  Usage:
+    {{ partial "flagship-panel.html" (dict
+        "title" "EGAD!"
+        "headline" "AI writes the code. EGAD! proves the work."
+        "sub" "Engineering Governance for Agentic Development"   (optional)
+        "summary" "Two sentences."                              (optional)
+        "href" "/products/egad/"
+        "action" "Explore EGAD!"
+        "status" "available"            (optional, key in data/vocab.toml)
+        "logo" "img/egad-logo.webp"     (optional, path under static/)
+        "logoAlt" "EGAD! shield"        (optional; empty = decorative)
+        "logoWidth" 600 "logoHeight" 200 (optional; set both to avoid layout shift)
+    ) }}
+
+  Missing artwork falls back to the product name set large. Never a
+  substitute image.
+*/ -}}
+{{- $logo := "" -}}
+{{- with .logo -}}
+  {{- $path := strings.TrimPrefix "/" . -}}
+  {{- if fileExists (printf "static/%s" $path) -}}
+    {{- $logo = $path -}}
+  {{- end -}}
+{{- end -}}
+{{- $id := printf "ec-flagship-%s" (.title | urlize) -}}
+<section class="ec-flagship" aria-labelledby="{{ $id }}">
+  <div class="ec-flagship__text">
+    {{- with .status }}{{ partial "status-label.html" (dict "status" .) }}{{ end }}
+    <h2 class="ec-flagship__title" id="{{ $id }}">{{ .headline }}</h2>
+    {{- with .sub }}
+    <p class="ec-flagship__sub">{{ . }}</p>
+    {{- end }}
+    {{- with .summary }}
+    <p class="ec-flagship__summary">{{ . }}</p>
+    {{- end }}
+    <a class="ec-btn" href="{{ .href }}">{{ .action | default (printf "Explore %s" .title) }}</a>
+  </div>
+  <div class="ec-flagship__art">
+    {{- if $logo }}
+    <img src="{{ $logo | relURL }}" alt="{{ .logoAlt }}"
+      {{- with .logoWidth }} width="{{ . }}"{{ end }}{{ with .logoHeight }} height="{{ . }}"{{ end }} decoding="async">
+    {{- else }}
+    <span class="ec-flagship__wordmark" aria-hidden="true">{{ .title }}</span>
+    {{- end }}
+  </div>
+</section>

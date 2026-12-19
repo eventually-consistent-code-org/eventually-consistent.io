@@ -1,0 +1,27 @@
+# Controlled vocabulary for the site. Words only, no product claims:
+# what a product IS lives in that product's own frontmatter.
+#
+# status: the availability labels a product page may carry. The key is what
+# goes in frontmatter (status = "available"); label is what a visitor reads;
+# tone picks the color pairing in 20-components.css (ok, info, warn, mute).
+# A status that is not listed here fails the build, on purpose.
+#
+# TODO(owner): these four labels are how every product gets described to a
+# stranger. Reword them until each one says exactly what you would say out
+# loud, e.g. is "Available" right for something self-hosted with no release?
+
+[status.available]
+label = "Available"
+tone = "ok"
+
+[status.preview]
+label = "Preview"
+tone = "info"
+
+[status.in-development]
+label = "In development"
+tone = "warn"
+
+[status.archived]
+label = "Archived"
+tone = "mute"

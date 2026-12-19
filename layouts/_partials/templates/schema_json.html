@@ -6,7 +6,7 @@
 
     home        -> WebSite + Person graph (one @id for the author, reused everywhere)
     about       -> ProfilePage whose mainEntity is that Person
-    projects/   -> SoftwareSourceCode pointing at the repo (or .Params.schemaType)
+    products/   -> SoftwareSourceCode pointing at the repo (or .Params.schemaType)
     posts       -> BlogPosting (or .Params.schemaType) with the Person as author + publisher
     breadcrumbs -> unchanged from upstream
 
@@ -73,7 +73,7 @@
 {{- /* The About page IS the author. mainEntity carries the full bio-level Person. */ -}}
 {{- $schema = dict "@context" "https://schema.org" "@type" "ProfilePage" "@id" .Permalink "url" .Permalink "name" .Title "description" $desc "inLanguage" .Language.Lang "isPartOf" (dict "@id" $websiteID) "mainEntity" $person -}}
 
-{{- else if and (eq .Section "projects") .Params.repo (not .Params.schemaType) -}}
+{{- else if and (eq .Section "products") .Params.repo (not .Params.schemaType) -}}
 {{- /* A project page with a repo is source code, not a blog post. */ -}}
 {{- $schema = dict "@context" "https://schema.org" "@type" "SoftwareSourceCode" "@id" .Permalink "url" .Permalink "name" .Title "description" $desc "keywords" $keywords "codeRepository" .Params.repo "inLanguage" .Language.Lang "author" $personRef "maintainer" $personRef "isPartOf" (dict "@id" $websiteID) -}}
 {{- with .Params.programmingLanguage }}{{ $schema = merge $schema (dict "programmingLanguage" .) }}{{ end -}}

@@ -6,7 +6,7 @@ tags = ["ai", "claude-code", "agentic-tooling", "cairn", "tooling", "workflow", 
 summary = "Four real products — a multi-cloud tag and storage tool, a resume tailor, an OKR tracker, and the planning system underneath all of it — built and shipped in about three weeks. What made it fast, what I got wrong, and what AI still can't do for you."
 +++
 
-> **Update — December 3, 2026:** Cairn is evolving into [EGAD!](/projects/egad/), Engineering Governance for Agentic Development. This article retains its original terminology, commands and figures as a record of that stage of the project. [Read the relaunch and platform direction](/posts/introducing-egad/).
+> **Update — December 3, 2026:** Cairn is evolving into [EGAD!](/products/egad/), Engineering Governance for Agentic Development. This article retains its original terminology, commands and figures as a record of that stage of the project. [Read the relaunch and platform direction](/posts/introducing-egad/).
 
 Here's a question I couldn't have answered honestly a year ago: how long does it
 take one person to build a usable product?
@@ -73,7 +73,7 @@ tailoring per application is the tax everyone pays and nobody talks about —
 tailor makes it about ninety seconds, and the output still sounds like you.
 
 → [tailor.eventually-consistent.io](https://tailor.eventually-consistent.io) ·
-[project page](/projects/tailor/) ·
+[project page](/products/tailor/) ·
 [GitHub](https://github.com/eventually-consistent-code/tailor)
 
 ### TagManager — the ten-year-old script that grew up
@@ -90,7 +90,7 @@ The newest piece is a dry-run diff — it reads your bucket's live lifecycle
 config and shows rule by rule what an apply *would* change, including the rules
 that would get silently dropped. Writes nothing.
 
-→ [project page](/projects/tagmanager/) ·
+→ [project page](/products/tagmanager/) ·
 [GitHub](https://github.com/eventually-consistent-code/TagManager)
 
 ### OKRDoKey — spreadsheet-simple OKRs
@@ -108,7 +108,7 @@ writing them for you.
 
 When the board goes all green, it's OKRDoKey.
 
-→ [project page](/projects/okrdokey/) ·
+→ [project page](/products/okrdokey/) ·
 [GitHub](https://github.com/eventually-consistent-code/okrdokey)
 
 ### cairn — the reason the other three exist
@@ -122,7 +122,7 @@ CLI, Zed, OpenCode, and Grok.
 Everything in this post — every number, every decision I quote — came out of
 cairn's artifacts. That's not a coincidence. It's the argument.
 
-→ [project page](/projects/egad/) ·
+→ [project page](/products/egad/) ·
 [GitHub](https://github.com/eventually-consistent-code-org/cairn2)
 
 ## The decisions that actually made it fast

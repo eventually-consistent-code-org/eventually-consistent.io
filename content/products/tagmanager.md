@@ -1,5 +1,6 @@
 +++
 title = "TagManager"
+aliases = ["/projects/tagmanager/"]
 date = 2026-08-03T00:00:00Z
 draft = false
 tags = ["python", "multi-cloud", "aws", "finops", "cloud-governance"]

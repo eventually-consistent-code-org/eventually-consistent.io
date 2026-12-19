@@ -4,7 +4,7 @@ date = 2026-07-24T00:00:00Z
 lastmod = 2026-12-07T00:00:00Z
 draft = false
 flashUpdated = true
-aliases = ["/projects/cairn/"]
+aliases = ["/projects/egad/", "/projects/cairn/"]
 tags = ["egad", "cairn", "claude-code", "agentic-tooling", "developer-tooling", "architecture"]
 summary = "Engineering Governance for Agentic Development — an agentic engineering control plane that connects intent, architecture, execution, evidence, and delivery across AI coding harnesses. Formerly Cairn."
 description = "EGAD! is the agentic engineering control plane formerly known as Cairn: tracker truth, provenance-aware memory, governed execution, independent review, and evidence-backed delivery."
@@ -31,7 +31,7 @@ EGAD! is an **agentic engineering control plane**, formerly known as Cairn. It s
 
 > **Transition status — December 7, 2026:** EGAD! is the new product identity and platform direction. The current distributed software is still Cairn 2.9.3; its package names, commands, configuration and installation instructions remain Cairn until a compatible release changes them. Core and the six capability areas below describe how the platform is being organized and extended, not seven independently released products.
 
-[Read the relaunch story](/posts/introducing-egad/) · [Quick-start](/projects/egad-quickstart/) · [Source and documentation](https://github.com/eventually-consistent-code-org/cairn2)
+[Read the relaunch story](/posts/introducing-egad/) · [Quick-start](/products/egad-quickstart/) · [Source and documentation](https://github.com/eventually-consistent-code-org/cairn2)
 
 ## From a work harness to a control plane
 
@@ -139,6 +139,6 @@ For Claude Code 2.1.275 or later, the current README documents:
 /plugin install cairn --marketplace eventually-consistent-code-org/cairn2
 ```
 
-[Start with the quick-start](/projects/egad-quickstart/), read the [architecture](https://github.com/eventually-consistent-code-org/cairn2/blob/main/docs/ARCHITECTURE.md), or take a look at the [council review](https://github.com/eventually-consistent-code-org/cairn2/blob/main/docs/case-study-council.md).
+[Start with the quick-start](/products/egad-quickstart/), read the [architecture](https://github.com/eventually-consistent-code-org/cairn2/blob/main/docs/ARCHITECTURE.md), or take a look at the [council review](https://github.com/eventually-consistent-code-org/cairn2/blob/main/docs/case-study-council.md).
 
 The promise is simple: the AI can be brilliant. The engineering process should still hold when it isn't.

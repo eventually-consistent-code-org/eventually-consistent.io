@@ -1,0 +1,42 @@
+{{- /*
+  Product card — one product, one link.
+
+  Usage:
+    {{ partial "product-card.html" (dict
+        "title" "TagManager"
+        "href" "/products/tagmanager/"
+        "summary" "One sentence."
+        "category" "Infrastructure"     (optional)
+        "status" "available"            (optional, key in data/vocab.toml)
+        "logo" "img/tagmanager-icon.jpg" (optional, path under static/)
+    ) }}
+
+  The title is the only link; CSS stretches it over the card. No artwork,
+  or artwork that is not on disk, falls back to the product's initial so a
+  missing file never renders a broken image.
+*/ -}}
+{{- $logo := "" -}}
+{{- with .logo -}}
+  {{- $path := strings.TrimPrefix "/" . -}}
+  {{- if fileExists (printf "static/%s" $path) -}}
+    {{- $logo = $path -}}
+  {{- end -}}
+{{- end -}}
+<article class="ec-card ec-card--product">
+  <div class="ec-card__top">
+    {{- if $logo }}
+    <img class="ec-card__logo" src="{{ $logo | relURL }}" alt="" width="48" height="48" loading="lazy" decoding="async">
+    {{- else }}
+    <span class="ec-card__monogram" aria-hidden="true">{{ substr .title 0 1 | upper }}</span>
+    {{- end }}
+    {{- with .status }}{{ partial "status-label.html" (dict "status" .) }}{{ end }}
+  </div>
+  <h3 class="ec-card__title"><a class="ec-card__link" href="{{ .href }}">{{ .title }}</a></h3>
+  {{- with .category }}
+  <p class="ec-card__category">{{ . }}</p>
+  {{- end }}
+  {{- with .summary }}
+  <p class="ec-card__summary">{{ . }}</p>
+  {{- end }}
+  <p class="ec-card__more" aria-hidden="true">Learn more &rarr;</p>
+</article>

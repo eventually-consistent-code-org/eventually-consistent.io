@@ -1,0 +1,22 @@
+{{- /*
+  Journal card — one article, one link.
+
+  Usage: {{ partial "journal-card.html" . }}   (the dot is a post page)
+
+  Shows the publication date, never the modified date: editing an old post
+  must not make it look new. Excerpt falls back from the optional `excerpt`
+  param to `summary`, then to Hugo's own summary. Category shows only when
+  the post sets one.
+*/ -}}
+{{- $excerpt := .Params.excerpt | default .Params.summary | default .Summary -}}
+<article class="ec-card ec-card--journal">
+  <p class="ec-card__meta">
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
+    {{- with .Params.category }} &middot; {{ . | humanize }}{{ end }}
+  </p>
+  <h3 class="ec-card__title"><a class="ec-card__link" href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+  {{- with $excerpt }}
+  <p class="ec-card__summary">{{ . | plainify | htmlUnescape | truncate 200 }}</p>
+  {{- end }}
+  <p class="ec-card__more" aria-hidden="true">Read article &rarr;</p>
+</article>

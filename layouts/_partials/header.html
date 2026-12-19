@@ -1,0 +1,39 @@
+{{- /*
+  Site header — overrides PaperMod's.
+
+  Brand on the left, the primary destinations on the right, straight from
+  [menu.main] in hugo.toml. On a phone the links drop to a second row: with
+  three of them there is nothing to hide, so there is no menu button and no
+  script. Works the same with JavaScript off.
+
+  The mark is resized through Hugo's asset pipeline (2x for sharp screens)
+  and falls back to text alone if the file is ever missing.
+*/ -}}
+<a class="ec-skip" href="#content">Skip to content</a>
+<header class="ec-header">
+  <div class="ec-header__inner">
+    <a class="ec-brand" href="{{ "" | relLangURL }}">
+      {{- with resources.Get (site.Params.label.icon | default "img/logo-sphere.png") }}
+      {{- $mark := .Resize "64x64" }}
+      <img class="ec-brand__mark" src="{{ $mark.RelPermalink }}" alt="" width="32" height="32">
+      {{- end }}
+      <span class="ec-brand__text">
+        <span class="ec-brand__name">{{ site.Params.label.text | default site.Title }}</span>
+        {{- with site.Params.endorsement }}
+        <span class="ec-brand__by">{{ . }}</span>
+        {{- end }}
+      </span>
+    </a>
+    {{- $here := .RelPermalink }}
+    <nav class="ec-nav" aria-label="Primary">
+      <ul class="ec-nav__list">
+        {{- range site.Menus.main }}
+        {{- /* A section link is current for everything under it; home never matches. */ -}}
+        {{- $current := and (ne .URL "/") (strings.HasPrefix $here .URL) }}
+        <li><a class="ec-nav__link" href="{{ .URL | relLangURL }}"{{ if $current }} aria-current="{{ cond (eq $here .URL) "page" "true" }}"{{ end }}>{{ .Name }}</a></li>
+        {{- end }}
+      </ul>
+    </nav>
+  </div>
+</header>
+<span class="ec-skip-target" id="content" tabindex="-1"></span>

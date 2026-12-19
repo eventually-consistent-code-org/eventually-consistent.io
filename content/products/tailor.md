@@ -1,5 +1,6 @@
 +++
 title = "Tailor"
+aliases = ["/projects/tailor/"]
 date = 2026-08-03T00:00:00Z
 lastmod = 2026-08-17T00:00:00Z
 draft = false

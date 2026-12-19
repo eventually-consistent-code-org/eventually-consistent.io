@@ -1,0 +1,117 @@
+/* ============================================================
+   Tokens — the one place a color, a size or a radius is named.
+   Everything else reads these. Change a value here, not there.
+
+   Source: the approved Eventually Consistent design system and
+   section 7 of the 2.0 spec. Light theme only; dark is deferred
+   on purpose rather than half-supported.
+   ============================================================ */
+
+:root {
+  /* ---- Color: surfaces and ink ---- */
+  --ec-canvas: #F5F8FC;            /* the broad calm background */
+  --ec-surface: #FFFFFF;           /* cards, panels, reading surface */
+  --ec-surface-tint: #EBF1FF;      /* hover wash, quiet fills */
+  --ec-ink: #16324F;               /* headings and body */
+  --ec-ink-2: #465C70;             /* secondary text */
+  --ec-border: #C4D3E1;
+  --ec-border-quiet: #DEE2EF;
+
+  /* ---- Color: action ---- */
+  --ec-accent: #2165B3;            /* links, primary action */
+  --ec-accent-hi: #2A72C4;         /* gel highlight, top of the button */
+  --ec-accent-lo: #1B58A0;         /* gel shade, bottom of the button */
+  --ec-on-accent: #FFFFFF;
+  --ec-focus: #135DC7;
+
+  /* ---- Color: status. Always paired with a text label, never alone ---- */
+  --ec-ok-bg: #D3F2D9;
+  --ec-ok-ink: #062E11;
+  --ec-info-bg: #D5E3FF;
+  --ec-info-ink: #001B3B;
+  --ec-warn-bg: #FFEDE3;
+  --ec-warn-ink: #301400;
+  --ec-mute-bg: #EBF1FF;
+  --ec-mute-ink: #465C70;
+  --ec-error: #BA1A1A;
+
+  /* ---- Space: 4 8 12 16 24 32 48 64 96 ---- */
+  --ec-space-1: 4px;
+  --ec-space-2: 8px;
+  --ec-space-3: 12px;
+  --ec-space-4: 16px;
+  --ec-space-5: 24px;
+  --ec-space-6: 32px;
+  --ec-space-7: 48px;
+  --ec-space-8: 64px;
+  --ec-space-9: 96px;
+
+  /* ---- Radius. The pill is for genuine actions only ---- */
+  --ec-radius-sm: 8px;
+  --ec-radius-md: 12px;
+  --ec-radius-lg: 18px;
+  --ec-radius-pill: 999px;
+
+  /* ---- Width ---- */
+  --ec-width-wide: 1200px;         /* marketing */
+  --ec-width-read: 740px;          /* reading, 65 to 75 characters */
+
+  /* ---- Type. System faces; nothing is fetched ---- */
+  --ec-font-sans: system-ui, -apple-system, "Segoe UI", "Lucida Grande",
+    "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ec-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  --ec-text-display: 2.75rem;      /* 44px hero, desktop */
+  --ec-text-h1: 2.25rem;           /* 36px */
+  --ec-text-h2: 1.5rem;            /* 24px */
+  --ec-text-h3: 1.25rem;           /* 20px */
+  --ec-text-title: 1.125rem;       /* 18px card titles */
+  --ec-text-body: 1rem;            /* 16px */
+  --ec-text-lede: 1.125rem;        /* 18px */
+  --ec-text-small: 0.875rem;       /* 14px */
+  --ec-text-label: 0.8125rem;      /* 13px */
+
+  --ec-leading-tight: 1.15;
+  --ec-leading-snug: 1.3;
+  --ec-leading-body: 1.5;
+  --ec-leading-read: 1.65;         /* articles */
+
+  /* ---- Color: code ---- */
+  --ec-code-bg: #EEF3F9;           /* inline code, a light lozenge in prose */
+  /* Code blocks are a dark panel: the syntax palette the theme ships is
+     drawn for one. A light panel under it made plain text 1.35:1. */
+  --ec-code-block-bg: #1C1D21;
+  --ec-code-block-ink: #D5D5D6;
+  --ec-code-comment: #A5ADCB;      /* the theme's comment gray was 3.5:1 */
+
+  /* ---- Elevation. Modest, and only where something is lifted ---- */
+  --ec-shadow-card: 0 2px 8px rgba(22, 50, 79, 0.04);
+  --ec-shadow-raised: 0 4px 16px rgba(22, 50, 79, 0.06);
+  --ec-shadow-hover: 0 6px 18px rgba(22, 50, 79, 0.10);
+
+  /* ---- The gel: a lit top edge and a soft lift, pressed flat on :active ---- */
+  --ec-shadow-gel: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 6px rgba(22, 50, 79, 0.16);
+  --ec-shadow-gel-hover: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 10px rgba(22, 50, 79, 0.24);
+  --ec-shadow-gel-pressed: inset 0 2px 4px rgba(0, 0, 0, 0.25);
+  --ec-shadow-quiet-pressed: inset 0 2px 4px rgba(22, 50, 79, 0.12);
+  --ec-shadow-mark: drop-shadow(0 1px 1px rgba(22, 50, 79, 0.25));
+
+  /* ---- Focus: 3px ring, 2px clear of the element ---- */
+  --ec-focus-width: 3px;
+  --ec-focus-offset: 2px;
+
+  /* ---- Motion ---- */
+  --ec-ease: 120ms ease-out;
+
+  /* ---- Smallest comfortable touch target ---- */
+  --ec-target: 44px;
+}
+
+/* Phones: the two largest sizes step down, nothing else moves */
+@media (max-width: 600px) {
+  :root {
+    --ec-text-display: 2rem;       /* 32px */
+    --ec-text-h1: 1.625rem;        /* 26px */
+  }
+}

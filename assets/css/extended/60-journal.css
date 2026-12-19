@@ -1,0 +1,111 @@
+/* ============================================================
+   Journal — quiet reading surfaces on top of PaperMod.
+   Post lists, articles, tags, code. The theme does the layout;
+   this file only sets the surface, the measure and the controls.
+   ============================================================ */
+
+/* ---- Article: readable measure, generous leading ---- */
+.post-content { line-height: var(--ec-leading-read); }
+
+.page-header h1,
+.post-title { letter-spacing: -0.015em; }
+
+/* ---- Post list rows: white panels on the canvas ---- */
+.post-entry {
+  background: var(--ec-surface);
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-md);
+  box-shadow: var(--ec-shadow-card);
+  transition: border-color var(--ec-ease), box-shadow var(--ec-ease);
+}
+.post-entry:hover {
+  border-color: var(--ec-accent);
+  box-shadow: var(--ec-shadow-hover);
+}
+/* The row's link is an invisible overlay; give it the ring */
+.post-entry .entry-link:focus-visible {
+  outline: var(--ec-focus-width) solid var(--ec-focus);
+  outline-offset: var(--ec-focus-offset);
+  border-radius: var(--ec-radius-md);
+}
+.first-entry .entry-content,
+.entry-content { color: var(--ec-ink-2); }
+
+/* ---- Pagination and back-to-top: real actions, so they get the gel
+        (colors come from the shared rule in 20-components.css) ---- */
+.pagination a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ec-target);
+  padding: 0 var(--ec-space-5);
+  border-radius: var(--ec-radius-pill);
+  font-size: var(--ec-text-small);
+  font-weight: 600;
+  line-height: var(--ec-leading-snug);
+}
+.top-link svg { stroke: var(--ec-on-accent); }
+
+/* ---- Copy button on code blocks ---- */
+.post-content .copy-code {
+  padding: var(--ec-space-1) var(--ec-space-3);
+  color: var(--ec-ink);
+  background: var(--ec-surface);
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-pill);
+  font-family: var(--ec-font-sans);
+  font-size: var(--ec-text-label);
+  font-weight: 600;
+}
+.post-content .copy-code:hover {
+  background: var(--ec-surface-tint);
+  border-color: var(--ec-accent);
+}
+
+/* ---- Tags and inline code: light lozenges, so prose does not shout ---- */
+code.noClass,
+.post-tags a {
+  background: var(--ec-surface-tint);
+  border: 1px solid var(--ec-border);
+  color: var(--ec-ink);
+}
+.post-tags a { border-radius: var(--ec-radius-pill); }
+.post-tags a:hover {
+  background: var(--ec-surface);
+  border-color: var(--ec-accent);
+  color: var(--ec-accent-lo);
+}
+
+/* ---- Code blocks: a dark panel, light text ---- */
+.post-content pre,
+.post-content code { border-radius: var(--ec-radius-sm); }
+.post-content pre code { color: var(--ec-code-block-ink); }
+
+/* The <pre> scrolls, not the <code> inside it. Hugo makes <pre> a tab
+   stop, so a keyboard can reach a long line and arrow across it. */
+.post-content pre { overflow-x: auto; }
+.post-content pre code {
+  overflow-x: visible;
+  width: max-content;
+  min-width: 100%;
+}
+
+/* Comments in code are still meant to be read */
+.post-content .chroma .c,
+.post-content .chroma .ch,
+.post-content .chroma .cm,
+.post-content .chroma .c1,
+.post-content .chroma .cs,
+.post-content .chroma .cp,
+.post-content .chroma .cpf { color: var(--ec-code-comment); }
+
+/* ---- Tables: the wrapper scrolls and takes focus, the table just sits
+        in it (see layouts/_markup/render-table.html) ---- */
+.ec-table {
+  overflow-x: auto;
+  margin-bottom: var(--content-gap);
+}
+.post-content .ec-table table {
+  display: table;
+  overflow-x: visible;
+  margin-bottom: 0;
+}

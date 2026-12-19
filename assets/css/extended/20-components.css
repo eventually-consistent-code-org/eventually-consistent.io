@@ -1,0 +1,396 @@
+/* ============================================================
+   Components — the parts every page is built from.
+   Header, footer, actions, status labels, cards, flagship panel.
+
+   Rules of the house:
+   - links navigate, buttons change state; nothing here is a
+     button dressed as a link or the other way around
+   - a card is one link, stretched; no link inside a link
+   - nothing appears only on hover
+   - no fixed heights on anything that holds text
+   ============================================================ */
+
+
+/* ---------------- Header ----------------
+   Three destinations. They fit as a second row on a phone, so
+   there is no menu to open and no script to open it. */
+.ec-header {
+  background: var(--ec-surface);
+  border-bottom: 1px solid var(--ec-border);
+}
+.ec-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--ec-space-5);
+  max-width: calc(var(--ec-width-wide) + var(--gap) * 2);
+  margin: 0 auto;
+  padding: var(--ec-space-2) var(--gap);
+}
+
+.ec-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ec-space-3);
+  min-height: var(--ec-target);
+  color: var(--ec-ink);
+}
+.ec-brand:hover { color: var(--ec-ink); }
+.ec-brand__mark {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  filter: var(--ec-shadow-mark);
+}
+.ec-brand__text { display: flex; flex-direction: column; }
+.ec-brand__name {
+  font-size: var(--ec-text-title);
+  font-weight: 700;
+  line-height: var(--ec-leading-tight);
+  letter-spacing: -0.01em;
+}
+.ec-brand__by {
+  font-size: 0.75rem;
+  line-height: var(--ec-leading-snug);
+  color: var(--ec-ink-2);
+}
+
+.ec-nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ec-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ec-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ec-target);
+  padding: 0 var(--ec-space-4);
+  border-radius: var(--ec-radius-pill);
+  color: var(--ec-ink);
+  font-size: var(--ec-text-small);
+  font-weight: 600;
+  transition: background var(--ec-ease);
+}
+.ec-nav__link:hover {
+  color: var(--ec-ink);
+  background: var(--ec-surface-tint);
+}
+/* Where you are: a weight change and an underline, not color alone */
+.ec-nav__link[aria-current] {
+  color: var(--ec-accent-lo);
+  background: var(--ec-surface-tint);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+@media (max-width: 600px) {
+  .ec-nav { flex: 1 0 100%; }
+  .ec-nav__list { margin-left: calc(var(--ec-space-4) * -1); }
+}
+
+
+/* ---------------- Actions ----------------
+   The gel: a restrained gradient, a lit top edge, a soft lift.
+   White on every stop of the gradient clears 4.5:1; check it
+   with scripts/check-contrast.py before changing a stop. */
+.ec-btn,
+.pagination a,
+.top-link {
+  color: var(--ec-on-accent);
+  background: linear-gradient(var(--ec-accent-hi), var(--ec-accent-lo));
+  border: 1px solid var(--ec-accent-lo);
+  box-shadow: var(--ec-shadow-gel);
+  transition: background var(--ec-ease), box-shadow var(--ec-ease), transform var(--ec-ease);
+}
+.ec-btn:hover,
+.pagination a:hover,
+.top-link:hover {
+  color: var(--ec-on-accent);
+  background: linear-gradient(var(--ec-accent), var(--ec-accent-lo));
+  box-shadow: var(--ec-shadow-gel-hover);
+}
+.ec-btn:active,
+.pagination a:active,
+.top-link:active {
+  transform: translateY(1px);
+  background: var(--ec-accent-lo);
+  box-shadow: var(--ec-shadow-gel-pressed);
+}
+
+.ec-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ec-space-2);
+  min-height: var(--ec-target);
+  padding: var(--ec-space-2) var(--ec-space-5);
+  border-radius: var(--ec-radius-pill);
+  font-size: var(--ec-text-small);
+  font-weight: 600;
+  line-height: var(--ec-leading-snug);
+  text-align: center;
+}
+
+/* The quiet one: same shape, no gel. For the second-best choice. */
+.ec-btn--quiet,
+.ec-btn--quiet:hover,
+.ec-btn--quiet:active {
+  color: var(--ec-ink);
+  background: var(--ec-surface);
+  border-color: var(--ec-border);
+  box-shadow: var(--ec-shadow-card);
+}
+.ec-btn--quiet:hover {
+  background: var(--ec-surface-tint);
+  border-color: var(--ec-accent);
+}
+.ec-btn--quiet:active { box-shadow: var(--ec-shadow-quiet-pressed); }
+
+.ec-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ec-space-3);
+}
+
+
+/* ---------------- Status label ----------------
+   Words first. The dot is decoration; the text is the status. */
+.ec-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ec-space-2);
+  padding: var(--ec-space-1) var(--ec-space-3);
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: var(--ec-leading-snug);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.ec-status__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.ec-status--ok   { background: var(--ec-ok-bg);   color: var(--ec-ok-ink); }
+.ec-status--info { background: var(--ec-info-bg); color: var(--ec-info-ink); }
+.ec-status--warn { background: var(--ec-warn-bg); color: var(--ec-warn-ink); }
+.ec-status--mute { background: var(--ec-mute-bg); color: var(--ec-mute-ink); }
+/* Not-yet-shipped and retired read as hollow, so shape backs up the color */
+.ec-status--warn .ec-status__dot,
+.ec-status--mute .ec-status__dot {
+  background: transparent;
+  border: 2px solid currentColor;
+}
+
+
+/* ---------------- Cards ----------------
+   One link per card: the title. Its ::after covers the card, so
+   the whole surface is the target and a screen reader hears one
+   link with one name. */
+.ec-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ec-space-3);
+  height: 100%;
+  padding: var(--ec-space-5);
+  background: var(--ec-surface);
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-md);
+  box-shadow: var(--ec-shadow-card);
+  transition: border-color var(--ec-ease), box-shadow var(--ec-ease);
+}
+.ec-card:hover {
+  border-color: var(--ec-accent);
+  box-shadow: var(--ec-shadow-hover);
+}
+
+.ec-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ec-space-3);
+}
+.ec-card__logo,
+.ec-card__monogram {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: var(--ec-radius-sm);
+}
+.ec-card__logo { object-fit: contain; }
+/* No artwork yet: the product's initial, plainly */
+.ec-card__monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ec-surface-tint);
+  border: 1px solid var(--ec-border-quiet);
+  color: var(--ec-accent-lo);
+  font-size: var(--ec-text-h3);
+  font-weight: 700;
+}
+
+.ec-card__title {
+  font-size: var(--ec-text-title);
+  font-weight: 600;
+  line-height: var(--ec-leading-snug);
+  overflow-wrap: anywhere;
+}
+.ec-card__link { color: var(--ec-ink); }
+.ec-card__link:hover { color: var(--ec-accent-lo); }
+.ec-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ec-radius-md);
+}
+/* The ring belongs on the card, since the card is what you press */
+.ec-card__link:focus-visible { outline: none; }
+.ec-card__link:focus-visible::after {
+  outline: var(--ec-focus-width) solid var(--ec-focus);
+  outline-offset: var(--ec-focus-offset);
+}
+
+.ec-card__meta,
+.ec-card__category {
+  font-size: var(--ec-text-label);
+  font-weight: 500;
+  color: var(--ec-ink-2);
+}
+.ec-card__summary {
+  font-size: var(--ec-text-small);
+  line-height: var(--ec-leading-body);
+  color: var(--ec-ink-2);
+}
+/* A cue that the card goes somewhere. Decoration: the title is the link. */
+.ec-card__more {
+  margin-top: auto;
+  padding-top: var(--ec-space-3);
+  border-top: 1px solid var(--ec-border-quiet);
+  font-size: var(--ec-text-small);
+  font-weight: 600;
+  color: var(--ec-accent);
+}
+
+
+/* ---------------- Flagship panel ----------------
+   One product gets the big surface. One. */
+.ec-flagship {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: center;
+  gap: var(--ec-space-6);
+  padding: var(--ec-space-6);
+  background: var(--ec-surface);
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-lg);
+  box-shadow: var(--ec-shadow-raised);
+}
+.ec-flagship__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ec-space-4);
+}
+.ec-flagship__title {
+  font-size: var(--ec-text-h1);
+  font-weight: 700;
+  line-height: var(--ec-leading-tight);
+  letter-spacing: -0.015em;
+}
+.ec-flagship__sub {
+  font-size: var(--ec-text-title);
+  font-weight: 600;
+  color: var(--ec-ink-2);
+}
+.ec-flagship__summary {
+  font-size: var(--ec-text-body);
+  line-height: var(--ec-leading-body);
+  color: var(--ec-ink-2);
+  max-width: 60ch;
+}
+.ec-flagship__art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ec-flagship__art img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--ec-radius-md);
+}
+.ec-flagship__wordmark {
+  font-size: var(--ec-text-display);
+  font-weight: 700;
+  color: var(--ec-accent-lo);
+}
+@media (max-width: 768px) {
+  .ec-flagship {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--ec-space-5);
+  }
+  .ec-flagship__art { order: -1; justify-content: flex-start; }
+  .ec-flagship__art img { max-width: 240px; }
+}
+
+
+/* ---------------- Footer ---------------- */
+.ec-footer {
+  margin-top: var(--ec-space-8);
+  background: var(--ec-surface);
+  border-top: 1px solid var(--ec-border);
+  color: var(--ec-ink-2);
+  font-size: var(--ec-text-small);
+}
+.ec-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ec-space-5) var(--ec-space-7);
+  max-width: calc(var(--ec-width-wide) + var(--gap) * 2);
+  margin: 0 auto;
+  padding: var(--ec-space-6) var(--gap);
+}
+.ec-footer__name {
+  font-size: var(--ec-text-body);
+  font-weight: 700;
+  color: var(--ec-ink);
+}
+.ec-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--ec-space-2);
+  margin: 0 calc(var(--ec-space-3) * -1);
+  padding: 0;
+  list-style: none;
+}
+.ec-footer__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ec-target);
+  padding: 0 var(--ec-space-3);
+  color: var(--ec-ink);
+  font-weight: 600;
+}
+.ec-footer__link:hover { text-decoration: underline; }
+.ec-footer__fine {
+  flex: 1 0 100%;
+  padding-top: var(--ec-space-4);
+  border-top: 1px solid var(--ec-border-quiet);
+  font-size: var(--ec-text-label);
+}
+.ec-footer a:not(.ec-footer__link) {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
