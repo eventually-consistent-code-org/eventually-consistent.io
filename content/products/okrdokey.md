@@ -11,7 +11,7 @@ images = ["img/okrdokey-icon.jpg"]   # square mark — social-share / og:image
 # Product record. This frontmatter is the only place these facts live.
 product_id = "okrdokey"
 visibility = "public"
-status = "available"       # TODO(owner): confirm
+status = "available"       # approved by the owner 2026-12-19
 category = "planning"
 sort_order = 30
 logo = "img/products/okrdokey.png"

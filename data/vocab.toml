@@ -7,9 +7,8 @@
 # order is where that group sits in the catalog, low numbers first.
 # A status that is not listed here fails the build, on purpose.
 #
-# TODO(owner): these four labels are how every product gets described to a
-# stranger. Reword them until each one says exactly what you would say out
-# loud, e.g. is "Available" right for something self-hosted with no release?
+# The owner approved each product's status on 2026-12-19, reading them with
+# these labels. Rewording a label here changes every page that carries it.
 
 [status.available]
 order = 1

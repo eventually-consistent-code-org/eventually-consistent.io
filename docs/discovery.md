@@ -223,14 +223,14 @@ has to look there.
 ## 6. Products
 
 Facts from read-only queries against the public source hosts on 2026-12-16.
-"Proposed label" is a proposal; the owner column is empty on purpose.
+"Proposed label" was a proposal; the owner approved all four on 2026-12-19.
 
 | Product | Source link | License (as detected by the host) | Releases | Live destination | Proposed label | Owner decision |
 |---|---|---|---|---|---|---|
-| EGAD! | 200, public, **archived (read-only)** | MIT | no release object; tags `v5` to `v7`; package version 2.9.3 | none, it installs as a plugin | available | TODO(owner) |
-| TagManager | 200, public | **none detected** | none | none, self-hosted | available | TODO(owner) |
-| OKRDoKey | 200, public | Apache-2.0 | none | none, self-hosted | available | TODO(owner) |
-| Tailor | **404 for an anonymous visitor** | not visible | not visible | page links a hostname with **no DNS record** | in development | TODO(owner) |
+| EGAD! | 200, public, **archived (read-only)** | MIT | no release object; tags `v5` to `v7`; package version 2.9.3 | none, it installs as a plugin | available | approved 2026-12-19 |
+| TagManager | 200, public | **none detected** | none | none, self-hosted | available | approved 2026-12-19 |
+| OKRDoKey | 200, public | Apache-2.0 | none | none, self-hosted | available | approved 2026-12-19 |
+| Tailor | **404 for an anonymous visitor** | not visible | not visible | page links a hostname with **no DNS record** | in development | approved 2026-12-19 |
 
 ```text
 $ scripts/check-links.sh
@@ -417,9 +417,9 @@ public launch.
 | # | Decision | Default if nobody decides | Needed by |
 |---|---|---|---|
 | D1 | Headline, supporting copy, tagline | the spec's proposed wording, marked proposed | Phase 3 |
-| D2 | Availability label for each product (section 6 table) | the proposed labels | Phase 3 |
+| D2 | Availability label for each product (section 6 table) | the proposed labels. **Decided 2026-12-19: as proposed** | Phase 3 |
 | D3 | EGAD!: canonical public source and primary action | "Read the quick-start", no source claim | Phase 3 |
-| D4 | Tailor: what the page may offer | "Learn more" only | Phase 3 |
+| D4 | Tailor: what the page may offer | "Learn more" only. **Decided 2026-12-19: in development, no action** | Phase 3 |
 | D5 | TagManager license statement | say nothing about license | Phase 3 |
 | D6 | Fonts: system stack or the designed faces, self-hosted | system stack. **Decided 2026-12-16: system stack** | Phase 2 |
 | D7 | Move product pages to `/products/`; where the quick-start lives | move; `/products/egad-quickstart/`. **Decided 2026-12-16: move** | Phase 3 |
@@ -452,6 +452,18 @@ Decided so far:
   repository as a second link (D3); no page states a license (D5); the home
   headline is the proposed wording (D1); the footer has no contact link and
   the privacy page describes the counter as it is (D8). Done in #17 and #19.
+- 2026-12-19, owner: "use your recommended statuses". That settles the
+  rest of D2 and D4: EGAD!, TagManager and OKRDoKey are available; Tailor,
+  Optica, S.C.O.P.E, Majyx AI and Ballot Foundry are in development. The
+  `TODO(owner)` marks on status lines are gone, each replaced by the date.
+- 2026-12-19, owner: "leave the catalog intro". `content/products/_index.md`
+  stays as written.
+- 2026-12-19, owner: supplied the Tailor logo, the purple mark the page
+  already uses as its share image. It replaces the earlier artwork in
+  `assets/img/products/tailor.png`.
+- Still open, each marked `TODO(owner)` where it lives: the home headline
+  (D1), the studio paragraph on About, the category labels in
+  `data/vocab.toml`, and the two notes on the privacy page (D8).
 
 ## 14. Work plan
 

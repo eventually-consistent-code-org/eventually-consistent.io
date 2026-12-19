@@ -12,9 +12,10 @@ images = ["img/tailor-icon.jpg"]   # square mark — social-share / og:image
 # Product record. This frontmatter is the only place these facts live.
 product_id = "tailor"
 visibility = "public"
-# TODO(owner): confirm. On 2026-12-16 neither the source nor the hosted app
-# resolved for a visitor, so this page offers no action yet. When there is
-# somewhere real to send people, set the status and add a [primary_action].
+# Status approved by the owner on 2026-12-19. On 2026-12-16 neither the
+# source nor the hosted app resolved for a visitor, so this page offers no
+# action yet. When there is somewhere real to send people, set the status
+# and add a [primary_action].
 status = "in-development"
 category = "careers"
 sort_order = 40

@@ -14,7 +14,7 @@ programmingLanguage = "TypeScript"
 # Product record. This frontmatter is the only place these facts live.
 product_id = "egad"
 visibility = "public"
-status = "available"       # TODO(owner): confirm. Distributed today as Cairn 2.9.3.
+status = "available"       # approved by the owner 2026-12-19. Distributed today as Cairn 2.9.3.
 category = "engineering"
 headline = "AI writes the code. EGAD! proves the work."
 featured = true            # the one flagship on the home page

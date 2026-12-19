@@ -11,7 +11,7 @@ images = ["img/tagmanager-icon.jpg"]   # square mark — social-share / og:image
 # Product record. This frontmatter is the only place these facts live.
 product_id = "tagmanager"
 visibility = "public"
-status = "available"       # TODO(owner): confirm
+status = "available"       # approved by the owner 2026-12-19
 category = "infrastructure"
 sort_order = 20
 logo = "img/products/tagmanager.jpg"
