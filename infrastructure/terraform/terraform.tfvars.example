@@ -1,0 +1,12 @@
+# Copy to terraform.tfvars (which git ignores) and fill in. Every value here
+# is a placeholder. Nothing in this file is a secret, but the real file names
+# your account's resources, so it stays out of the repository.
+
+# hosted_zone_id = "Z0000000EXAMPLE"   # only for validate_with_dns and cutover_dns
+budget_email = "you@example.com"
+
+# The stages of the move, in order. Turn one on, plan, read the plan, apply.
+request_certificate = false
+validate_with_dns   = false
+attach_domain       = false
+cutover_dns         = false

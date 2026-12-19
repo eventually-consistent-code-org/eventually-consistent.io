@@ -136,7 +136,8 @@ on 2026-12-16 (output in `docs/discovery.md`).
   Do not edit the package; keep the URL resolving.
 
 TODO:
-# - generate the CloudFront function's redirect map from these rows (Phase 5)
+# - a row here is a row at the edge: run scripts/generate-redirects.py after
+#   editing this file, and scripts/check-infra.sh fails until you do
 # - add a row per new product page when one is published
 
 More to come...
