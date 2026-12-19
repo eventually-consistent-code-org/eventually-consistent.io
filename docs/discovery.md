@@ -464,9 +464,12 @@ Decided so far:
 - 2026-12-19, owner: rewrote the home headline and lede (D1) and the
   studio paragraph on About in his own words, and confirmed the category
   labels in `data/vocab.toml` as they stand.
-- Still open, marked `TODO(owner)` in `content/privacy.md`: whether the
-  counter's dashboard settings match the documented defaults the page
-  describes (D8). The contact line stays the GitHub profile.
+- 2026-12-19: the counter's settings, read through its API with a key
+  the owner made for the purpose, are the defaults (collect value 190:
+  referrer, browser, screen size, location and sessions on; language and
+  individual pageviews off; no data retention limit set). The privacy
+  page says so, dated. The contact line stays the GitHub profile. That
+  settles D8; no `TODO(owner)` is left in the site.
 
 ## 14. Work plan
 

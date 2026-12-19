@@ -15,10 +15,11 @@ hiddenInRss = true    # a utility page is not news; keep it out of the feed
 # scripts/check-privacy.sh compares that list with a production build in
 # both directions. Add a third-party script and this page has to say so.
 #
-# TODO(owner): two things only you can confirm. (1) The counter's own
-# settings: this page describes its documented defaults; if "individual
-# pageviews" is switched on in the dashboard, say so here. (2) Whether you
-# want a contact line other than the GitHub profile.
+# The counter's settings were read through its API on 2026-12-19 and are
+# the defaults: referrer, browser, screen size, location and sessions on;
+# language and individual pageviews off. If that changes in the dashboard,
+# the "What gets counted" section has to change with it. Nothing checks
+# this for you; check-privacy.sh reads the build, not the dashboard.
 +++
 
 Short version: this site counts page views, and that's all it does. No accounts, no forms, no ads, and nothing here sets a cookie.
@@ -34,7 +35,7 @@ Each page loads one small script from `gc.zgo.at`. That's [GoatCounter](https://
 
 That list comes from reading the script itself on December 16, 2026.
 
-Your browser also sends what it sends to every server it talks to: an IP address and a User-Agent header. GoatCounter's documentation (read the same day) says those two are used to work out a browser name, an operating system and a rough location, and to tell a repeat visit from a new one for up to eight hours, held in memory; neither one is written to its database. What gets kept is counts: this page, this hour, this many views.
+Your browser also sends what it sends to every server it talks to: an IP address and a User-Agent header. GoatCounter's documentation (read the same day) says those two are used to work out a browser name, an operating system and a rough location, and to tell a repeat visit from a new one for up to eight hours, held in memory; neither one is written to its database. What gets kept is counts: this page, this hour, this many views. This site runs the counter on its default settings, and the option to store individual page views is off (checked December 19, 2026).
 
 Why have it at all? So I can see which posts get read. That's the whole reason.
 
