@@ -470,6 +470,11 @@ Decided so far:
   individual pageviews off; no data retention limit set). The privacy
   page says so, dated. The contact line stays the GitHub profile. That
   settles D8; no `TODO(owner)` is left in the site.
+- 2026-12-19, owner: "phase 4". Started without a decision on D9 or D10,
+  so both defaults apply and each is a line to change: the publisher in
+  structured data stays a person (D9), and the journal, article and
+  search pages are derived from the Phase 2 components, there being no
+  design for them (D10). Done in #20 to #22.
 
 ## 14. Work plan
 

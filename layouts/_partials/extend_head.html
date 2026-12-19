@@ -4,6 +4,11 @@
      the catalog is checked: once for the whole site, and once more for the
      page being rendered if it lives in products/ (that second call is what
      catches a page hidden from lists). A broken rule stops the build. */ -}}
+{{- /* A post's optional frontmatter (category, products, featured,
+     excerpt) goes first: the product rules walk each post's products list,
+     and a list that is not a list should stop the build with a sentence a
+     person can act on, not with a template error. */ -}}
+{{- partialCached "journal/validate.html" site -}}
 {{- partialCached "products/validate.html" site -}}
 {{- if and .IsPage (eq .Section "products") -}}
   {{- partialCached "products/check-page.html" . .Path -}}

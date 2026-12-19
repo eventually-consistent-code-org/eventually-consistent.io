@@ -1,0 +1,47 @@
+{{- /*
+  The rules for a post's optional frontmatter. Runs once per build, from
+  extend_head.html, and stops the build on the first thing that is wrong.
+
+  Usage: {{ partialCached "journal/validate.html" site }}
+
+  Every field here may be left out; a post with none of them is fine.
+  What is refused is a field that is present and wrong, since a typo in
+  one of these would otherwise fail quietly: no label, no card, no error.
+
+  - category is a key in data/vocab.toml [post_category]
+  - products is a list (products = ["egad"]), not a bare string
+  - featured is true or false
+  - excerpt is text
+
+  That every id in products is a public product is checked next door, in
+  products/validate.html. Proved red by scripts/check-journal.sh.
+*/ -}}
+{{- range where site.RegularPages "Section" "posts" -}}
+  {{- $here := .File.Path -}}
+
+  {{- with .Params.category -}}
+    {{- if not (index hugo.Data.vocab.post_category .) -}}
+      {{- $known := slice -}}
+      {{- range $key, $_ := hugo.Data.vocab.post_category }}{{ $known = $known | append $key }}{{ end -}}
+      {{- errorf "%s: unknown category %q. Use one of: %s (data/vocab.toml), or leave it out." $here . (delimit $known ", ") -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if isset .Params "products" -}}
+    {{- if not (reflect.IsSlice .Params.products) -}}
+      {{- errorf "%s: products has to be a list, like products = [\"egad\"]." $here -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if isset .Params "featured" -}}
+    {{- if not (in (slice true false) .Params.featured) -}}
+      {{- errorf "%s: featured has to be true or false, got %v." $here .Params.featured -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if isset .Params "excerpt" -}}
+    {{- if not (eq (printf "%T" .Params.excerpt) "string") -}}
+      {{- errorf "%s: excerpt has to be text in quotes." $here -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
