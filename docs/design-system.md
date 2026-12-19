@@ -105,6 +105,9 @@ draft, so a production build never contains it.
 
 ## Checks
 
+Every check, what runs them and how each was proven able to fail is in
+[validation.md](validation.md). The ones that guard the design system:
+
 | Check | What it guards | How it was proven able to fail |
 | --- | --- | --- |
 | `scripts/check-contrast.py` | Every text/background pairing the components use meets WCAG 2.2 AA (4.5:1 text, 3:1 focus ring) | Put the old gel highlight `#8CC2F5` back: white on it is 1.88:1, exit 1 |

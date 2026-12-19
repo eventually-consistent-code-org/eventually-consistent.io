@@ -10,6 +10,9 @@
      person can act on, not with a template error. */ -}}
 {{- partialCached "journal/validate.html" site -}}
 {{- partialCached "products/validate.html" site -}}
+{{- /* Old addresses: an alias may not be a real page's address, and no
+     two pages may claim the same one. */ -}}
+{{- partialCached "site/validate-aliases.html" site -}}
 {{- if and .IsPage (eq .Section "products") -}}
   {{- partialCached "products/check-page.html" . .Path -}}
 {{- end }}

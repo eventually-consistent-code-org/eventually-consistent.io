@@ -21,7 +21,7 @@ When it merges, the post is:
 - on a product's page, if the post names that product
 
 `scripts/check-journal.sh` plants a post and proves each of those on a real
-build, 18 cases in all.
+build, 21 cases in all.
 
 ## Frontmatter
 
@@ -104,6 +104,8 @@ the redesign.
 | A product id that isn't public | build stops: `is not a public product` |
 | `featured = "yes"` | build stops: `featured has to be true or false` |
 | A link to a product page that isn't built | build stops: `is not a page in this build` |
+| An `aliases` entry that is a real page's address | build stops: `is already the address of a page` |
+| Two pages with the same `aliases` entry | build stops: `is claimed by two pages` |
 | Changed an old post without updating the baseline | `check-posts.py` exits 1 and names the post |
 
 ## TODO:

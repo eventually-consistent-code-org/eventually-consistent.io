@@ -1,0 +1,130 @@
+# Validation
+
+How do you know the site still does what it promised after a change? You
+don't read it and nod... you run the checks. There are fifteen of them, one
+command runs the lot, and every one has been made to fail on purpose so we
+know it can.
+
+## The short version
+
+```bash
+hugo --gc --minify --baseURL "https://eventually-consistent.io/"   # into public/
+scripts/check-all.sh public
+```
+
+`held=15 failed=0 blocked=0 skipped=0` and exit 0 is a pass. Nothing else is.
+
+- **Exit 1**: a check did not hold. Its output is printed under its name.
+- **Exit 2**: a check could not run (a tool is missing, there was nothing to
+  look at). That is not a pass, and the run says so.
+- `SKIP="links browser"` leaves checks out by name. A skipped check is printed
+  as skipped and counted.
+
+## What each check guards
+
+| Name | Script | What it guards |
+| --- | --- | --- |
+| `static` | `static-analysis.sh` | The checks themselves: shellcheck, pylint and pycodestyle, clean |
+| `outputs` | `check-outputs.py <build>` | Feeds, search index, sitemap, LLM exports and structured data exist, parse, name only built pages, and carry no rating or price |
+| `posts` | `check-posts.py <build>` | Every post in the baseline is where it was, saying what it said |
+| `local-links` | `check-local-links.py <build>` | Every link, image, stylesheet, script and `#anchor` that stays on the site points at something that is there |
+| `catalog` | `check-catalog.sh <build>` | The product pages, the catalog and the home page agree with each product's record |
+| `privacy` | `check-privacy.sh <build>` | The site loads only the outside hosts the privacy page names |
+| `redirects` | `check-redirects.sh <build> planned` | Every old address in `docs/redirect-manifest.md` lands where it says |
+| `contrast` | `check-contrast.py` | Every text and background pairing meets WCAG 2.2 AA |
+| `raw-colors` | `check-raw-colors.sh` | No stylesheet but the tokens file carries a raw color |
+| `fixture` | `check-fixture-absent.sh <build>` | The component fixture is a draft and is in no page, feed or index |
+| `products` | `check-products.sh` | A hostile product page stops the build; a private draft is in no file (20 scratch builds) |
+| `journal` | `check-journal.sh` | Publishing needs no template edit; drafts and future posts are in no file; wrong frontmatter and colliding aliases stop the build (21 scratch builds) |
+| `secrets` | `check-secrets.sh` | gitleaks finds nothing in the history (or in the files, where there is no history) |
+| `links` | `check-links.sh` | Outside links on the product, About and privacy pages answer |
+| `browser` | `check-browser.sh` | 66 tests in a real browser: every route loads and holds its shape at phone and desktop width, navigation works at 320px with scripts off, search says where it stands, an accessibility scan is clean, a new post leads, a draft and a future post are nowhere, missing artwork falls back |
+
+The frontmatter rules (required product fields, unique product ids, allowed
+link schemes, known categories, aliases that don't collide) live in the
+templates under `layouts/_partials/`, so a page that breaks one stops the
+build itself. `products` and `journal` are the checks that prove those stops
+work.
+
+## Proof each one can fail
+
+A check that has never been red has only ever measured itself. Each of these
+was broken on purpose once, and this is what happened. Dates are when it was
+last done.
+
+| Check | How it was broken | Result |
+| --- | --- | --- |
+| `static` | A function in a new check grew past pylint's limit (not on purpose, the first run found it) | exit 1, the finding printed (2026-12-19) |
+| `outputs` | A copy of the build damaged 17 ways, one at a time: a feed naming a page that was not built, a sitemap listing a redirect, a rating in structured data, an empty search index, and so on | 17 of 17 caught, exit 1; empty folder exit 2 (2026-12-19) |
+| `posts` | A word changed in a post body, a space in a code block, a tag link, a date, a post deleted | 5 of 5 caught, exit 1 (2026-12-19) |
+| `local-links` | An image deleted, a page deleted, a heading the table of contents points at renamed, a link climbing out of the site, a stale entry on the known list, a known entry with no reason, an empty folder | 7 of 7 caught (2026-12-19) |
+| `catalog`, `privacy`, `redirects`, `contrast`, `raw-colors`, `fixture`, `links` | Recorded in [design-system.md](design-system.md) and [products.md](products.md) | (2026-12-16) |
+| `products` | Each of its 20 cases is a planted bad page; the control case proves the canary is findable where it is published | (2026-12-16) |
+| `journal` | Three defects planted in the templates: order by `lastmod`, post validation off, product page joined on tags | 7 of 18 cases failed, exit 1 (2026-12-19) |
+| `secrets` | A key-shaped string made up on the spot, planted in a scratch folder, and again committed then deleted in a scratch repository | Found in the files and in the history, exit 1; no gitleaks exit 2. The script plants a control like this on every run (2026-12-19) |
+| `browser` | A copy of the site broken 7 ways, one at a time: search silent on no results, the journal oldest first, a page wider than a phone, links told apart by color alone, navigation hidden, missing artwork as a broken image, the fixture shipping | 7 of 7 caught, each by the test written for it (2026-12-19) |
+| `check-all.sh` | The `static` failure above | `held=14 failed=1`, exit 1 (2026-12-19) |
+
+## What the checks found
+
+Not nothing. On the way to green:
+
+- **A build that could hang.** With one kind of bad frontmatter, Hugo 0.163.3
+  hung instead of stopping, about one build in eight. The template now avoids
+  the combination that triggers it (16 of 16 builds stop cleanly), and the
+  scratch-build checks stop any build that runs past two minutes and call it
+  a failure.
+- **A link on every page that points at nothing.** The theme links a Safari
+  pinned-tab icon the site does not have. It is on the known list in
+  `scripts/baseline/local-links-known.txt` with its reason, because the fix
+  needs an approved one-color mark and none is invented here.
+- **Search and archive pages announced as blog posts** in structured data.
+  Fixed.
+- **Two links told apart by color alone** on the search page. Underlined.
+
+## Where the checks run
+
+- **Pull requests:** `.github/workflows/pr.yml` builds the site and runs
+  `check-all.sh` on a GitHub-hosted runner, with read-only permission, no
+  secrets and no deploy. Tools are pinned: actions by commit, Hugo and
+  gitleaks by version and checksum, the linters and the browser test tools by
+  version. Outside links are checked in their own step that reports and does
+  not block, since a stranger's site being down should not fail your pull
+  request.
+- **On a Mac, in a VM:** `scripts/in-vm.sh` copies the working tree into a
+  Tart macOS VM and runs a command there, so scratch builds, planted fixtures
+  and a test browser stay off the machine you work on:
+
+  ```bash
+  TART_VM=<vm name> HISTORY=1 TOOLS="/path/to/gitleaks /path/to/shellcheck" \
+    scripts/in-vm.sh sh -c 'scripts/check-all.sh "$BUILD"'
+  ```
+
+  It tests the tree as it is, committed or not, and never changes it.
+  Everything it needs lives in one folder in the VM.
+
+## What is not checked
+
+Better said here than found out later:
+
+- The pull request workflow has not run yet. It is written and its tools are
+  pinned, and until it runs on a real pull request that is a claim, not a
+  result (as of 2026-12-19).
+- The checks were written and run on macOS. Linux is the pull request
+  runner's job to prove.
+- Chromium only. No Safari, no Firefox.
+- No screen reader pass, and an automated accessibility scan finds a
+  minority of problems. A clean scan is a floor.
+- The live host. Status codes and content types are checked against a local
+  server; `check-outputs.py --base-url` can ask the real one after a deploy.
+- Page speed. No Lighthouse run is part of this.
+
+## TODO:
+
+# - Run the workflow on a pull request and record the first run here
+# - A one-color SVG mark for the Safari pinned-tab link, then drop the
+#   known-list entry
+# - `check-outputs.py --base-url` against the live site after each deploy
+# - A second browser
+
+More to come...

@@ -9,3 +9,8 @@
 # OS / editor
 .DS_Store
 *.swp
+
+# Browser tests (scripts/check-browser.sh)
+/tests/browser/node_modules/
+/tests/browser/test-results/
+/tests/browser/playwright-report/

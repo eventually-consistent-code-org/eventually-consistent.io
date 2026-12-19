@@ -71,7 +71,25 @@ build() {
   HUGO_ENVIRONMENT=production HUGO_ENV=production "$hugo" \
     --source "$site" --themesDir "$root/themes" --destination "$out" \
     --cacheDir "$work/cache" --gc --minify \
-    --baseURL "https://eventually-consistent.io/" >"$log" 2>&1
+    --baseURL "https://eventually-consistent.io/" >"$log" 2>&1 &
+  pid=$!
+
+  # A build takes about a second. One that is still going after two
+  # minutes has hung, and a hung build is a failed one, said out loud.
+  waited=0
+  while kill -0 "$pid" 2>/dev/null; do
+    if [ "$waited" -ge 120 ]; then
+      kill -9 "$pid" 2>/dev/null || true
+      wait "$pid" 2>/dev/null || true
+      echo "ERROR the build hung and was stopped after 120 seconds" >>"$log"
+      echo "       (a build hung and was stopped after 120 seconds)"
+      return 124
+    fi
+    sleep 1
+    waited=$((waited + 1))
+  done
+
+  wait "$pid"
 }
 
 # Plants a post. $1 slug, $2 date, $3 extra frontmatter lines, $4 body.
@@ -390,6 +408,22 @@ must_stop "featured that is not true or false stops the build" "featured has to 
 fresh
 plant "zz-bad" "$recent" 'excerpt = 42'
 must_stop "an excerpt that is not text stops the build" "excerpt has to be text"
+
+# ---- Old addresses never collide --------------------------------------
+fresh
+plant "zz-bad" "$recent" 'aliases = ["/about/"]'
+must_stop "an alias that is a real page's address stops the build" "is already the address of a page"
+
+# Hugo reads an alias with no leading slash from the post's own folder
+# (content-management/urls in its docs), so "../about" is /about/ again.
+fresh
+plant "zz-bad" "$recent" 'aliases = ["../about"]'
+must_stop "the same address reached by a relative alias still stops the build" "is already the address of a page"
+
+fresh
+plant "zz-one" "$recent" 'aliases = ["/zz-old-address/"]'
+plant "zz-two" "$earlier" 'aliases = ["/zz-old-address/"]'
+must_stop "two posts claiming one alias stops the build" "is claimed by two pages"
 
 echo "cases=$cases failed=$failed"
 

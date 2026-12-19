@@ -38,7 +38,12 @@
 
 {{- range where site.RegularPages "Params.products" "!=" nil -}}
   {{- $post := . -}}
-  {{- range .Params.products -}}
+  {{- /* A products value that is not a list is reported by
+         journal/validate.html. It is skipped here on purpose: ranging over
+         it is a template error on top of that report, and Hugo 0.163.3
+         was seen to hang, not stop, when the two arrive together (1 build
+         in 8, measured 2026-12-19). */ -}}
+  {{- range (cond (reflect.IsSlice .Params.products) .Params.products slice) -}}
     {{- if not (partial "products/by-id.html" .) -}}
       {{- errorf "%s: products names %q, which is not a public product in this build." $post.File.Path . -}}
     {{- end -}}

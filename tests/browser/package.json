@@ -1,0 +1,12 @@
+{
+  "name": "ec-site-browser-tests",
+  "private": true,
+  "description": "Browser tests for eventually-consistent.io. Run through scripts/check-browser.sh, which builds and serves the site first.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1"
+  }
+}
