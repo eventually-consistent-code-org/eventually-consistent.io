@@ -153,9 +153,11 @@ above the forecast and below anything that would hurt.
 | $30 | Something is wrong, or the site got popular. Either way, stop and read the bill |
 
 Each sends an email at 80% forecast and at 100% actual. The infrastructure
-code takes the three numbers and the address as variables and has no
-defaults for the address. **These thresholds need the owner's approval
-before anything is applied.**
+code takes the three numbers and the address as variables, and creates no
+budget until an address is given. A budget only counts what carries the
+project's tag, so the tag has to be switched on for billing first
+([deploy.md](deploy.md) has the step). **These thresholds need the owner's
+approval before anything is applied.**
 
 ## Logging decision
 

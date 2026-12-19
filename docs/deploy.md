@@ -1,0 +1,213 @@
+# Moving the site to AWS: infrastructure, deploy and rollback
+
+What happens to a build after it passes the checks, and how you put an old
+one back? This is the whole path, from an empty AWS account to the day DNS
+changes hands, with the commands.
+
+**Where it stands (2026-12-19): nothing here has been applied.** No bucket,
+no distribution, no certificate, no role and no DNS record exists because of
+this code. The site is served by GitHub Pages, by the same workflow as
+before, and stays that way until the owner approves the cutover. What it
+costs is in [cost.md](cost.md).
+
+## Outcome:
+
+- **Infrastructure as code**, in `infrastructure/terraform/`, run with
+  OpenTofu. A private bucket, a CloudFront distribution in front of it, one
+  small function at the edge, security headers, budget alarms and a deploy
+  role. No server, no long-lived key.
+- **Four switches, all off.** With all four off, the code builds a staging
+  site on a `cloudfront.net` address and touches no certificate and no DNS.
+  The last switch is the production cutover.
+- **A deploy you can undo.** Every deploy saves the build as an artifact
+  before it changes the site. A rollback puts an artifact back, after
+  checking it is the one that was saved.
+- **Checked without an account.** `scripts/check-infra.sh` validates the
+  code and plans it with placeholder credentials and the network to AWS cut.
+  `scripts/check-deploy.sh` tests the deploy script against a stand-in for
+  the `aws` command.
+
+## What gets built
+
+| Piece | What it is for |
+| --- | --- |
+| Site bucket | The site's files. Private, encrypted, versioned. Only the distribution reads it |
+| Artifact bucket | One archive and one checksum per release, kept a year. Only the deploy role reads and writes it |
+| Distribution | Serves the site over HTTPS, HTTP/2 and HTTP/3, compressed. HTTP is sent to HTTPS |
+| Edge function | Real 301s for moved addresses, `www` to the apex in one hop, `/about` to `/about/`, and directory indexes |
+| Response headers | HSTS for a year on this host only (what Pages sends today), no sniffing, no framing, a referrer policy, and a content security policy that only reports for now |
+| Certificate | For the apex and `www`. Stage 1 |
+| Budget alarms | One per threshold in [cost.md](cost.md), by email |
+| Deploy role | What the deploy workflow becomes: write to the two buckets, invalidate this distribution. It cannot delete, and it cannot change infrastructure |
+| State bucket | Where OpenTofu remembers what it built. Made once by `bootstrap/` |
+
+Two design choices worth knowing:
+
+- **A missing page is a real 404.** The distribution may list the bucket as
+  well as read it, which is what makes S3 answer "not found" instead of "not
+  allowed" for a key that isn't there. The 404 then gets the site's own 404
+  page. A 403 stays a 403.
+- **One list of moved addresses.** The edge function's redirects are
+  generated from [redirect-manifest.md](redirect-manifest.md) by
+  `scripts/generate-redirects.py`, and the check fails when the two drift or
+  when the build has an alias page the function would answer differently.
+  The Hugo alias pages stay in the build as the fallback.
+
+## The four stages
+
+Each stage is one variable in `terraform.tfvars`. Turn one on, plan, read
+the plan, apply. A stage switched on without the one before it does not
+plan, and the check proves that.
+
+| Stage | Variable | What changes | Who can see it |
+| --- | --- | --- | --- |
+| 0 | (none) | Buckets, distribution, function, headers, role, budgets | Nobody. It answers on a `cloudfront.net` address only |
+| 1 | `request_certificate` | A certificate is requested | Nobody |
+| 2 | `validate_with_dns` | The certificate's validation records are added to the zone | Nobody. They change where nothing points |
+| 3 | `attach_domain` | The distribution answers for the apex and `www` | Nobody, until DNS points at it |
+| 4 | `cutover_dns` | The apex and `www` records point at the distribution | **Everybody. This is the cutover** |
+
+Stage 4 changes three records: the apex `A`, the apex `AAAA` and the `www`
+`CNAME`. Nothing else in the zone is in this code, and `check-infra.sh`
+fails a plan that holds a mail or zone record. Undoing the cutover means
+putting the old values back, so write them down before stage 4. `destroy`
+will not do that for you.
+
+## One-time setup (the owner's hands)
+
+Nothing in this list has been done. Each step is the owner's, and each one
+that costs money or changes something outside this repository says so.
+
+1. **Decide the plan and the budget** in [cost.md](cost.md).
+2. **Make the state bucket.** Creates one bucket. Pennies a month.
+
+   ```bash
+   tofu -chdir=infrastructure/terraform/bootstrap init
+   tofu -chdir=infrastructure/terraform/bootstrap apply
+   ```
+
+3. **Fill in the two local files.** Both are ignored by git, on purpose:
+   they name your account's resources.
+
+   ```bash
+   cd infrastructure/terraform
+   cp -f backend.hcl.example backend.hcl                 # the state bucket's name goes here
+   cp -f terraform.tfvars.example terraform.tfvars       # the alarm address goes here
+   tofu init -backend-config=backend.hcl
+   ```
+
+4. **Plan stage 0, read it, apply it.** Creates the staging site.
+
+   ```bash
+   tofu plan -out=stage0.tfplan
+   tofu apply stage0.tfplan
+   tofu output
+   ```
+
+5. **Switch on the Project tag as a cost allocation tag** in the billing
+   console. Until then the budgets count nothing, because they only count
+   what carries the tag.
+6. **Subscribe the distribution to a flat-rate plan,** if that was the
+   decision. That is a console or CLI step; this code does not do it.
+7. **Tell GitHub where things are.** In the repository settings, make an
+   environment named `aws-production` (add yourself as a required reviewer,
+   so a deploy waits for a click), and four repository variables from
+   `tofu output`: `AWS_DEPLOY_ROLE_ARN`, `AWS_SITE_BUCKET`,
+   `AWS_ARTIFACT_BUCKET`, `AWS_DISTRIBUTION_ID`. They are variables and not
+   secrets: they name things and open nothing.
+
+If the account already has a GitHub OIDC provider, put its ARN in
+`github_oidc_provider_arn`. An account holds one, and a second one fails to
+create.
+
+## Deploying
+
+```text
+Actions > Deploy to AWS (manual) > Run workflow > type "deploy"
+```
+
+Only from `main`, only by hand. What it does, in order:
+
+1. Builds the site the way production does and runs the build's checks.
+2. Saves the build as `releases/<commit>.tar.gz` with its checksum. If that
+   fails, the site is not touched.
+3. Uploads fingerprinted assets, then pictures and the rest, then pages
+   (deepest first, the home page last), then feeds and indexes. A page never
+   points at something that isn't up yet.
+4. Clears the edge cache and writes down which release is live.
+
+It never deletes a file. A page removed from the site stays in the bucket
+until someone removes it on purpose, and a file it overwrites is still there
+as an older version for 30 days.
+
+| Kind of file | Cache-Control |
+| --- | --- |
+| Fingerprinted CSS and JS | `public, max-age=31536000, immutable` |
+| Pictures, fonts, text files | `public, max-age=86400` |
+| Pages | `public, max-age=0, s-maxage=300, must-revalidate` |
+| Feeds, sitemap, search index | `public, max-age=300` |
+
+A file type the script has not been taught stops the deploy before anything
+is uploaded. That is on purpose: teach it in `scripts/deploy-site.sh`, with
+its content type, and it ships.
+
+## Rolling back
+
+```text
+Actions > Roll back AWS (manual) > Run workflow > the commit to go back to, and "rollback"
+```
+
+The script fetches that release's artifact, compares it with its checksum,
+refuses an archive with a path that climbs out of it or a link in it, and
+then uploads it exactly the way a deploy does. The checksum catches an
+archive that was damaged or half written. It is not a defense against
+someone who can write to the artifact bucket: they could replace both files.
+That defense is the bucket's policy and its versions.
+
+## What the logs say
+
+One line per change of state, with the release in it:
+
+```text
+release 3d0e04c: saving the artifact...
+artifact saved.
+uploading 4 asset files...
+release 3d0e04c -> live (232 files, invalidation I2J0EXAMPLE)
+```
+
+And one per way it can fail: the artifact not saved (site untouched), an
+upload failing part way (which file, how many went before it, and the
+rollback command), the cache not cleared, the live record not written.
+Exit 2 always means "refused, nothing uploaded."
+
+## What is proven, and what is not
+
+| Claim | Held by | Kind |
+| --- | --- | --- |
+| The code validates against the pinned provider | `check-infra.sh`, steps `validate` and `bootstrap` | asserted |
+| Stage 0 touches no DNS and no certificate | `check-infra.sh`, step `staging` | asserted |
+| The cutover touches five records and none of them mail | `check-infra.sh`, step `cutover` | asserted |
+| A stage out of order does not plan | `check-infra.sh`, three `no-` steps | asserted |
+| The checks never call AWS | Plans run with the proxy pointed at a dead port; code that needs AWS fails there | asserted |
+| Redirects only ever stay on this site | `viewer-request.test.js`, the hostile half of its table | asserted |
+| Upload order, headers, no deletes | `check-deploy.sh` | asserted, against a stand-in |
+| A bad release, build or artifact is refused before any upload | `check-deploy.sh` | asserted, against a stand-in |
+| The real `aws` command accepts the script's calls | Nothing yet | **a claim, as of 2026-12-19** |
+| The workflows run | Nothing yet. They have never been started | **a claim, as of 2026-12-19** |
+| The function behaves at the edge as it does under Node | Nothing yet | **a claim, as of 2026-12-19** |
+| A rollback works against the real thing | Nothing yet | **not done. Needs the staging site** |
+
+The last four close in one sitting once stage 0 exists: deploy to staging,
+load it, roll back, load it again. Until that rehearsal happens, the deploy
+side is tested, not proven.
+
+## TODO:
+
+# - Owner: the one-time setup above, starting with the plan and the budget
+# - Rehearse a deploy and a rollback against staging, and record it here
+# - Run the site's own checks against the staging address
+# - Watch the content security policy reports, then make it enforce
+# - Write the cutover runbook (Phase 6): old DNS values, the order, the way back
+# - A metric and an alarm for a failed deploy, once there is a deploy to fail
+
+More to come...
