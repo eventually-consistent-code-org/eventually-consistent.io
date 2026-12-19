@@ -109,3 +109,125 @@ code.noClass,
   overflow-x: visible;
   margin-bottom: 0;
 }
+
+/* ================================================================
+   Journal front page (layouts/posts/list.html)
+   ================================================================ */
+
+/* Tags, archive, search and the feed: plain links, sized for a thumb */
+.ec-journal__tools ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ec-space-2) var(--ec-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ec-journal__tools a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ec-target);
+  min-width: var(--ec-target);     /* "RSS" is a short word and still a thumb-sized target */
+  font-size: var(--ec-text-small);
+  font-weight: 600;
+}
+
+/* The newest article gets the room. A featured one sits beside it
+   when there is one; on a phone they stack. */
+.ec-journal__lead {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--ec-space-5);
+}
+.ec-card--lead { padding: var(--ec-space-6); }
+.ec-card--lead .ec-card__title {
+  font-size: var(--ec-text-h2);
+  letter-spacing: -0.01em;
+}
+.ec-card--lead .ec-card__summary {
+  max-width: 68ch;
+  font-size: var(--ec-text-body);
+}
+
+/* "Latest", "Featured": says why the card is up here */
+.ec-card__flag {
+  display: inline-block;
+  margin-right: var(--ec-space-2);
+  padding: 2px var(--ec-space-3);
+  background: var(--ec-info-bg);
+  color: var(--ec-info-ink);
+  border-radius: var(--ec-radius-pill);
+  font-weight: 600;
+}
+
+/* Older and newer: real links, so they work with scripts off */
+.ec-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ec-space-4);
+}
+.ec-pager__where {
+  font-size: var(--ec-text-small);
+  color: var(--ec-ink-2);
+}
+
+/* ================================================================
+   Article (layouts/posts/single.html)
+   ================================================================ */
+
+/* The reading measure. Prose is held to 65 to 75 characters a line,
+   measured in a browser (see docs/design-system.md). Code, tables and
+   pictures keep the full column, since a wrapped command is worse than
+   a wide one. */
+.ec-article .post-content > :is(p, ul, ol, dl, blockquote, h2, h3, h4, h5, h6) {
+  max-width: var(--ec-measure);
+}
+
+.ec-article__kicker {
+  margin-bottom: var(--ec-space-2);
+  font-size: var(--ec-text-label);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ec-ink-2);
+}
+.ec-article__draft {
+  padding: 2px var(--ec-space-3);
+  background: var(--ec-warn-bg);
+  color: var(--ec-warn-ink);
+  border-radius: var(--ec-radius-pill);
+  font-size: var(--ec-text-label);
+  font-weight: 600;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
+/* Who and when, on one line that wraps politely */
+.ec-article__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ec-space-1) var(--ec-space-3);
+  color: var(--ec-ink-2);
+}
+.ec-article__meta span + span::before {
+  content: "\00B7";
+  margin-right: var(--ec-space-3);
+}
+.ec-article__meta a { font-weight: 600; }
+
+/* After the post: its products, then other writing on them */
+.ec-article__more {
+  margin-top: var(--ec-space-7);
+  padding-top: var(--ec-space-6);
+  border-top: 1px solid var(--ec-border-quiet);
+}
+.ec-article__more .ec-section__title { margin-bottom: var(--ec-space-5); }
+.ec-article .paginav { margin-top: var(--ec-space-7); }
+
+/* Two across in the reading column, one on a phone */
+.ec-grid--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 600px) {
+  .ec-grid--pair { grid-template-columns: minmax(0, 1fr); }
+}

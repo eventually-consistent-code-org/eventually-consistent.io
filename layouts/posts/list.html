@@ -1,0 +1,79 @@
+{{- /*
+  Journal — the front page of the writing.
+
+  The newest article leads, by publication date and nothing else. If
+  another post says featured = true it gets the second big card; it can
+  never take the first one. Everything after that is in date order.
+  Publishing a post changes this page without anyone editing it.
+
+  Pagination is real links (/posts/page/2/), so a crawler and a browser
+  with scripts off both get every article.
+*/ -}}
+{{- define "main" }}
+{{- $posts := partial "journal/posts.html" . }}
+{{- $lead := first 1 $posts }}
+{{- $featured := first 1 (where (after 1 $posts) "Params.featured" true) }}
+{{- $rest := $posts | complement $lead $featured }}
+{{- $pager := .Paginate $rest }}
+{{- $first := eq $pager.PageNumber 1 }}
+<div class="ec-wide ec-journal">
+
+  <header class="ec-intro">
+    <h1 class="ec-intro__title">{{ .Title }}</h1>
+    <p class="ec-intro__lede">{{ .Description | default site.Params.description }}</p>
+    <nav class="ec-journal__tools" aria-label="Browse the journal">
+      <ul>
+        <li><a href="{{ "tags/" | relURL }}">Tags</a></li>
+        <li><a href="{{ "archives/" | relURL }}">Archive</a></li>
+        <li><a href="{{ "search/" | relURL }}">Search</a></li>
+        {{- with .OutputFormats.Get "rss" }}
+        <li><a href="{{ .RelPermalink }}" type="application/rss+xml">RSS</a></li>
+        {{- end }}
+      </ul>
+    </nav>
+  </header>
+
+  {{- if not $posts }}
+  <p class="ec-empty">Nothing published here yet.</p>
+  {{- end }}
+
+  {{- if and $first $lead }}
+  <section class="ec-journal__lead" aria-label="Latest article">
+    {{- range $lead }}
+    {{ partial "journal-card.html" (dict "page" . "lead" true "label" "Latest") }}
+    {{- end }}
+    {{- range $featured }}
+    {{ partial "journal-card.html" (dict "page" . "lead" true "label" "Featured") }}
+    {{- end }}
+  </section>
+  {{- end }}
+
+  {{- with $pager.Pages }}
+  <section aria-labelledby="ec-journal-more">
+    <div class="ec-section__head">
+      <h2 class="ec-section__title" id="ec-journal-more">
+        {{- if $first }}Earlier articles{{ else }}Earlier articles, page {{ $pager.PageNumber }} of {{ $pager.TotalPages }}{{ end -}}
+      </h2>
+    </div>
+    <ul class="ec-grid">
+      {{- range . }}
+      <li>{{ partial "journal-card.html" . }}</li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+
+  {{- if gt $pager.TotalPages 1 }}
+  <nav class="ec-pager" aria-label="Journal pages">
+    {{- if $pager.HasPrev }}
+    <a class="ec-btn ec-btn--quiet" rel="prev" href="{{ $pager.Prev.URL }}">&larr; Newer articles</a>
+    {{- end }}
+    <span class="ec-pager__where">Page {{ $pager.PageNumber }} of {{ $pager.TotalPages }}</span>
+    {{- if $pager.HasNext }}
+    <a class="ec-btn ec-btn--quiet" rel="next" href="{{ $pager.Next.URL }}">Older articles &rarr;</a>
+    {{- end }}
+  </nav>
+  {{- end }}
+
+</div>
+{{- end }}

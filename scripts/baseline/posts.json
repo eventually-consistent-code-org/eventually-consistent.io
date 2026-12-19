@@ -1,0 +1,163 @@
+{
+  "/posts/containers-a-means-to-an-end/": {
+    "body_chars": 9695,
+    "body_sha256": "26459c3c3c4779f176cbe4c21c04b6b7eafe54e49e090b59fe06c1fc22e0a437",
+    "code_blocks": 1,
+    "code_sha256": "b3f70763d1ec7873f7017c9182bde21b7a66825a3fc25116ebfd88276d86d624",
+    "date": "2026-06-22T00:00:00Z",
+    "tags": [
+      "/tags/architecture/",
+      "/tags/containers/",
+      "/tags/docker/",
+      "/tags/infrastructure/",
+      "/tags/kubernetes/"
+    ],
+    "title": "Containers: A Means to an End, Not the End-All-Be-All"
+  },
+  "/posts/country-built-to-invent/": {
+    "body_chars": 7751,
+    "body_sha256": "ca648cb707db92dbc472f2e866a75a9eb6511b0985d10ac74e7f478e95746516",
+    "code_blocks": 0,
+    "code_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "date": "2026-07-04T00:00:00Z",
+    "tags": [
+      "/tags/america/",
+      "/tags/essay/",
+      "/tags/history/",
+      "/tags/innovation/"
+    ],
+    "title": "The Country That Was Built to Invent: America at 250"
+  },
+  "/posts/four-tools-three-weeks/": {
+    "body_chars": 11157,
+    "body_sha256": "f43b7d0bf2d3aa1eb7c83b3848314d243ad379f8cad527bd1ebf5c3f3ae813dd",
+    "code_blocks": 0,
+    "code_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "date": "2026-08-04T00:00:00Z",
+    "tags": [
+      "/tags/agentic-tooling/",
+      "/tags/ai/",
+      "/tags/cairn/",
+      "/tags/claude-code/",
+      "/tags/meta/",
+      "/tags/tooling/",
+      "/tags/workflow/"
+    ],
+    "title": "Four Tools in Three Weeks: What Building With AI Actually Looked Like"
+  },
+  "/posts/hello-eventually-consistent/": {
+    "body_chars": 1842,
+    "body_sha256": "40755244f75362fd189b0a83c773002fd60048be4c9d9ef8b77500b5fcd6e001",
+    "code_blocks": 1,
+    "code_sha256": "9bc1d1ca769424e0edb24c7677f13af631c910084c32ebac417fca7f67ea1d68",
+    "date": "2026-06-19T00:00:00Z",
+    "tags": [
+      "/tags/meta/"
+    ],
+    "title": "Hello World! Welcome to Eventually Consistent"
+  },
+  "/posts/introducing-egad/": {
+    "body_chars": 12664,
+    "body_sha256": "0a47869b55147a895cf9f95435088a698fa6c2a8bbc273c92dc555d06d12b1dc",
+    "code_blocks": 0,
+    "code_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "date": "2026-12-07T00:00:00Z",
+    "tags": [
+      "/tags/agentic-tooling/",
+      "/tags/ai/",
+      "/tags/architecture/",
+      "/tags/cairn/",
+      "/tags/egad/",
+      "/tags/engineering-governance/",
+      "/tags/meta/"
+    ],
+    "title": "EGAD! I Built a Platform and Forgot to Look Up"
+  },
+  "/posts/reading-is-the-job/": {
+    "body_chars": 12124,
+    "body_sha256": "e7d5bd487ede373f71b550b5327a36fb4a4ae0c085b7b106a972b2e1ad46eaac",
+    "code_blocks": 0,
+    "code_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "date": "2026-12-15T00:00:00Z",
+    "tags": [
+      "/tags/agentic-tooling/",
+      "/tags/ai/",
+      "/tags/cairn/",
+      "/tags/claude-code/",
+      "/tags/community/",
+      "/tags/egad/",
+      "/tags/evals/",
+      "/tags/improve-bot/",
+      "/tags/meta/"
+    ],
+    "title": "Reading Is the Job: Three Months of Other People's Articles, Filed as Bugs Against My Own Code"
+  },
+  "/posts/the-community-is-the-design-review/": {
+    "body_chars": 11093,
+    "body_sha256": "be9c73173cb7f495978fd51b0d83f633eeb7950f7aa6059c1aa138190c7724eb",
+    "code_blocks": 0,
+    "code_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "date": "2026-10-14T00:00:00Z",
+    "tags": [
+      "/tags/agentic-tooling/",
+      "/tags/ai/",
+      "/tags/cairn/",
+      "/tags/claude-code/",
+      "/tags/community/",
+      "/tags/meta/",
+      "/tags/open-source/"
+    ],
+    "title": "The Community Is the Design Review: Six Articles, Four Phases, One Night"
+  },
+  "/posts/the-harness-runs-itself/": {
+    "body_chars": 8677,
+    "body_sha256": "07142a0aabda9030d734c0f8aec149fd4df1295ed810b1e596e36e261a2663b3",
+    "code_blocks": 1,
+    "code_sha256": "995baad990d3843b55e8b6ac47b60dff0673545ae85f83207dc16d006d1bea49",
+    "date": "2026-09-10T00:00:00Z",
+    "tags": [
+      "/tags/agentic-tooling/",
+      "/tags/ai/",
+      "/tags/automation/",
+      "/tags/cairn/",
+      "/tags/claude-code/",
+      "/tags/headless/",
+      "/tags/meta/"
+    ],
+    "title": "The Harness Runs Itself: Budgeted, Headless, and Honest About Its Own Bugs"
+  },
+  "/posts/the-work-harness/": {
+    "body_chars": 9813,
+    "body_sha256": "c500c065019d1b7b7fd8a6f039102967f817b191d8a00fd1f107f376ce676eae",
+    "code_blocks": 1,
+    "code_sha256": "995baad990d3843b55e8b6ac47b60dff0673545ae85f83207dc16d006d1bea49",
+    "date": "2026-08-14T00:00:00Z",
+    "tags": [
+      "/tags/agentic-tooling/",
+      "/tags/ai/",
+      "/tags/cairn/",
+      "/tags/claude-code/",
+      "/tags/gsd/",
+      "/tags/meta/",
+      "/tags/workflow/"
+    ],
+    "title": "The Work Harness: What Cairn Became, and the Competitor It Grew Up Into"
+  },
+  "/posts/wiring-gsd-and-beads/": {
+    "body_chars": 16906,
+    "body_sha256": "73c3f3a03e53abbd685e3b48737d90b99a32da41c55f7ca43a3bb1fc0dfe307e",
+    "code_blocks": 8,
+    "code_sha256": "b04df547f3e6cabf76f8a99046db6249e709c8b345d85edb95ff97d52723f37a",
+    "date": "2026-06-19T00:00:00Z",
+    "tags": [
+      "/tags/beads/",
+      "/tags/cairn/",
+      "/tags/claude/",
+      "/tags/context-mode/",
+      "/tags/gsd/",
+      "/tags/tooling/",
+      "/tags/workflow/"
+    ],
+    "title": "Building Cairn: Wiring GSD, Beads, and Context-Mode Together"
+  }
+}

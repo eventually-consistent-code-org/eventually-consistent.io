@@ -14,13 +14,16 @@ the repo on the `redesign/ecc-v2` branch, not what is planned.
 | Tokens (color, type, space, radius, elevation, focus, motion) | `assets/css/extended/00-tokens.css` |
 | Base (canvas, links, focus ring, skip link, wide vs reading layout, grid) | `assets/css/extended/10-base.css` |
 | Components (header, footer, buttons, status, cards, flagship) | `assets/css/extended/20-components.css` |
-| Journal reading surfaces | `assets/css/extended/60-journal.css` |
+| Journal: reading surfaces, the journal front page, the article | `assets/css/extended/60-journal.css` |
 | Page layouts (the intro on home and catalog, the product page) | `assets/css/extended/30-pages.css` |
 | Status and category vocabulary | `data/vocab.toml` |
 | Markdown tables (a focusable wrapper that scrolls) | `layouts/_markup/render-table.html` |
 | Partials | `layouts/_partials/{header,footer,status-label,product-card,flagship-panel,journal-card}.html` |
 | Product partials (the public list, a product's card, its logo, the rules) | `layouts/_partials/products/` |
 | Home, catalog, product page | `layouts/home.html`, `layouts/products/list.html`, `layouts/products/single.html` |
+| Journal front page, article | `layouts/posts/list.html`, `layouts/posts/single.html` |
+| Every published post, newest first (the one list) | `layouts/_partials/journal/posts.html` |
+| What each post looked like before the redesign | `scripts/baseline/posts.json` |
 | Product logos (resized to WebP at build time) | `assets/img/products/` |
 | Review page | `content/fixture.md` + `layouts/fixture.html` (draft, local only) |
 
@@ -50,6 +53,17 @@ Reading pages keep the 740px column. A marketing template opts into the
 1200px canvas by wrapping its content in `<div class="ec-wide">`; the base
 layer widens `<main>` with `:has()`. A browser without `:has()` shows the
 narrow column instead: plainer, still readable.
+
+Inside an article the prose is narrower than the column: `--ec-measure`
+(36rem) holds paragraphs, lists, quotes and headings to 65 to 75 characters
+a line. Code, tables and pictures keep all 740px, since a wrapped command
+is worse than a wide one. Measured on 2026-12-19 in headless Chromium at
+1440px across six posts, counting the characters on every full line of
+every long paragraph: median 67 to 69, 10th percentile 60 to 63, 90th
+72 to 73. Before that rule the same count gave a median of 90; the "65 to
+75" comment the tokens file carried since Phase 2 had never been measured.
+On a 390px phone a line runs about 40 characters, which is what the
+screen allows.
 
 ## Using the parts
 
@@ -96,6 +110,7 @@ draft, so a production build never contains it.
 | `scripts/check-raw-colors.sh` | No stylesheet but the tokens file carries a raw color (a `90-legacy-*` file would be skipped by name and say so; none is left since the old home hero went) | Appended `color: #ff0000` to a copy of the components file: reported, exit 1 |
 | `scripts/check-fixture-absent.sh <build>` | The fixture is still a draft and is in no page, feed or index of a production build | Ran it against a `-D` build: route and marker reported, exit 1 |
 | `status-label.html` | A product cannot carry a status that is not in `data/vocab.toml` | Changed one status to `shipping-soon`: the build stopped with an error |
+| `scripts/check-posts.py <build>` | Every post the baseline knows is still at its address with the same title, publication date, tags, body text and code. A post the baseline has never seen is reported as new and passes; a deliberate edit to an old post means rewriting the baseline with `--update` in the same change | Damaged a copy of the build five ways (one word of prose, one space inside a code block, one tag link, one publication date, one post deleted): five lines, exit 1. A build with no posts, or a missing baseline file, exits 2 |
 | `scripts/check-products.sh` | The product rules hold against one hostile page per rule (see [products.md](products.md)) | Switched the checks off: 17 of 20 cases fail, exit 1 |
 | `scripts/check-privacy.sh <production-build>` | Every host a page loads from is named on the privacy page and every host named there is really loaded; the site's own files set no cookie and use no browser storage; the 404 page offers home, products and journal; the footer links the privacy page | In a copy of the build: added a font host and a storage call to one page, named a stale host, put the old 404 back. Six lines reported, exit 1. A development build also fails, by design: it leaves the counter out |
 | `scripts/check-catalog.sh <build>` | Every product page has exactly one card in the catalog; home has one flagship, no product twice and three journal cards; an action that points inside the site lands on a built page | In a copy of the build: dropped one card, doubled one on home, pointed one action at a missing page. Three lines reported, exit 1 |
@@ -145,8 +160,6 @@ belong to the validation work in #23 and the staging verification in #27.
 ## TODO:
 
 # - Owner to confirm the four status labels in `data/vocab.toml`
-# - The article page's previous/next `<nav>` comes from the theme with no
-#   label; fix it with the journal templates (#20)
 # - Self-hosted brand fonts, if the owner wants them over the system stack
 # - Dark theme
 

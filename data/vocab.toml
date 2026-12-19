@@ -57,3 +57,21 @@ label = "macOS"
 
 [category.elections]
 label = "Elections"
+
+# post_category: the optional shelf an article sits on. Same rule again:
+# the key goes in a post's frontmatter (category = "engineering"), the
+# label is what a reader sees, and a category that is not listed here
+# fails the build. A post with no category shows none; nothing is guessed.
+# The four keys are the ones the 2.0 specification names.
+
+[post_category.product-news]
+label = "Product news"
+
+[post_category.engineering]
+label = "Engineering"
+
+[post_category.perspectives]
+label = "Perspectives"
+
+[post_category.building-in-public]
+label = "Building in public"

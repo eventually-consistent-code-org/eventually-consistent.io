@@ -53,6 +53,7 @@ paginate = 10
   ShowBreadCrumbs = true
   ShowCodeCopyButtons = true
   ShowToc = true
+  tocMinWords = 800                # an article shorter than this gets no table of contents
   TocOpen = false
   ShowWordCount = true
 

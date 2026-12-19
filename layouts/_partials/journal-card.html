@@ -1,22 +1,44 @@
 {{- /*
   Journal card — one article, one link.
 
-  Usage: {{ partial "journal-card.html" . }}   (the dot is a post page)
+  Usage: {{ partial "journal-card.html" . }}                       (the dot is a post)
+         {{ partial "journal-card.html" (dict "page" . "lead" true "label" "Latest") }}
+
+  The second form is the big card at the top of the journal: the title is
+  an h2, the excerpt runs longer, and a small label says why it is there.
 
   Shows the publication date, never the modified date: editing an old post
   must not make it look new. Excerpt falls back from the optional `excerpt`
   param to `summary`, then to Hugo's own summary. Category shows only when
-  the post sets one.
+  the post sets one, and its label comes from data/vocab.toml.
 */ -}}
+{{- $page := . -}}
+{{- $lead := false -}}
+{{- $label := "" -}}
+{{- if reflect.IsMap . -}}
+  {{- $page = .page -}}
+  {{- $lead = .lead | default false -}}
+  {{- $label = .label | default "" -}}
+{{- end -}}
+{{- with $page -}}
 {{- $excerpt := .Params.excerpt | default .Params.summary | default .Summary -}}
-<article class="ec-card ec-card--journal">
+{{- $category := "" -}}
+{{- with .Params.category }}{{ with index hugo.Data.vocab.post_category . }}{{ $category = .label }}{{ end }}{{ end -}}
+<article class="ec-card ec-card--journal{{ if $lead }} ec-card--lead{{ end }}" data-ec-post="{{ .RelPermalink }}">
   <p class="ec-card__meta">
+    {{- with $label }}<span class="ec-card__flag">{{ . }}</span> {{ end -}}
     <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
-    {{- with .Params.category }} &middot; {{ . | humanize }}{{ end }}
+    {{- with $category }} &middot; {{ . }}{{ end }}
+    {{- if .Params.flashUpdated }} &middot; Updated{{ end }}
   </p>
+  {{- if $lead }}
+  <h2 class="ec-card__title"><a class="ec-card__link" href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+  {{- else }}
   <h3 class="ec-card__title"><a class="ec-card__link" href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+  {{- end }}
   {{- with $excerpt }}
-  <p class="ec-card__summary">{{ . | plainify | htmlUnescape | truncate 200 }}</p>
+  <p class="ec-card__summary">{{ . | plainify | htmlUnescape | truncate (cond $lead 360 200) }}</p>
   {{- end }}
   <p class="ec-card__more" aria-hidden="true">Read article &rarr;</p>
 </article>
+{{- end -}}
