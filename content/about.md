@@ -4,14 +4,10 @@ url = "/about/"
 summary = "about"
 description = "Who writes Eventually Consistent: John Reed — 28 years from SysAdmin to cloud architect and SRE, ex-AWS TAM, now building agentic tooling, zero-knowledge cryptography, and compliance-driven Terraform."
 keywords = ["John Reed", "cloud architect", "site reliability engineering", "AWS", "Terraform", "zero-knowledge cryptography", "agentic tooling", "Claude Code"]
-# Structured data: this page IS the author — render as ProfilePage, not BlogPosting.
 schemaType = "ProfilePage"
 ShowReadingTime = false
 ShowWordCount = false
 ShowToc = false   # two headings do not need a table of contents
-# TODO(owner): the studio paragraph below is a draft built from the 2.0
-# specification's wording. Rewrite it until it sounds like you. Everything
-# under "Who's behind it" is your own text, untouched.
 +++
 
 ## The studio

@@ -461,9 +461,12 @@ Decided so far:
 - 2026-12-19, owner: supplied the Tailor logo, the purple mark the page
   already uses as its share image. It replaces the earlier artwork in
   `assets/img/products/tailor.png`.
-- Still open, each marked `TODO(owner)` where it lives: the home headline
-  (D1), the studio paragraph on About, the category labels in
-  `data/vocab.toml`, and the two notes on the privacy page (D8).
+- 2026-12-19, owner: rewrote the home headline and lede (D1) and the
+  studio paragraph on About in his own words, and confirmed the category
+  labels in `data/vocab.toml` as they stand.
+- Still open, marked `TODO(owner)` in `content/privacy.md`: whether the
+  counter's dashboard settings match the documented defaults the page
+  describes (D8). The contact line stays the GitHub profile.
 
 ## 14. Work plan
 

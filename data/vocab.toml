@@ -34,8 +34,8 @@ tone = "mute"
 # key goes in frontmatter (category = "engineering"), the label is what a
 # visitor reads, and a category that is not listed here fails the build.
 #
-# TODO(owner): these are my reading of each product, kept short. Rename or
-# merge them freely; a product only needs to change if its key changes.
+# The owner confirmed these labels on 2026-12-19. Rename or merge them
+# freely; a product only needs to change if its key changes.
 
 [category.engineering]
 label = "Engineering"
