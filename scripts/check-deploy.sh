@@ -54,6 +54,13 @@ case "$1 $2" in
       s3://*) [ -f "$FAKE_BUCKETS/${3#s3://}" ] || exit 1; cp -f "$FAKE_BUCKETS/${3#s3://}" "$4" ;;
       *) mkdir -p "$(dirname "$FAKE_BUCKETS/${4#s3://}")"; cp -f "$3" "$FAKE_BUCKETS/${4#s3://}" ;;
     esac ;;
+  "s3api head-object") [ -f "$FAKE_BUCKETS/$4/$6" ] || exit 254 ;;
+  "s3api put-object")
+    # Write-once, the way the bucket policy and S3 behave together: no
+    # If-None-Match is refused, and so is a key that is already there
+    [[ "$*" == *"--if-none-match *"* ]] || exit 64
+    [ ! -e "$FAKE_BUCKETS/$4/$6" ] || exit 1
+    mkdir -p "$(dirname "$FAKE_BUCKETS/$4/$6")"; cp -f "$8" "$FAKE_BUCKETS/$4/$6" ;;
   "cloudfront create-invalidation") echo "IFAKE0000000" ;;
   *) echo "the stand-in was asked for something a deploy never does: $*" >&2; exit 64 ;;
 esac
@@ -127,7 +134,7 @@ quiet() { [ ! -s "$log" ]; }
 # shellcheck disable=SC2329
 exits() { [ "$rc" -eq "$1" ]; }
 # shellcheck disable=SC2329
-only_copies() { ! grep -Evq '^(s3 cp |cloudfront create-invalidation )' "$log"; }
+only_copies() { ! grep -Evq '^(s3 cp |s3api (head|put)-object |cloudfront create-invalidation )' "$log"; }
 
 
 # refused <name> <command...>: exit 2, and the stand-in was never called
@@ -150,8 +157,9 @@ fresh_build
 "$deploy" deploy "$work/build" "$release" > "$work/out" 2>&1
 rc=$?
 holds "a good deploy exits 0" exits 0
-holds "the artifact is saved before the site is touched" before "releases/$release.tar.gz --only" "s3://site-bucket/"
-holds "its checksum too" before "releases/$release.tar.gz.sha256" "s3://site-bucket/"
+holds "the artifact is saved before the site is touched" before "put-object --bucket artifact-bucket --key releases/$release.tar.gz --body" "s3://site-bucket/"
+holds "its checksum too" before "put-object --bucket artifact-bucket --key releases/$release.tar.gz.sha256" "s3://site-bucket/"
+holds "the artifact is uploaded write-once" said "--if-none-match *"
 holds "assets go up before pages" before "stylesheet.$hash.css" "about/index.html"
 holds "pictures go up before pages" before "img/photo.png" "about/index.html"
 holds "a post goes up before the list that links to it" before "site-bucket/posts/first/index.html" "site-bucket/posts/index.html"
@@ -168,12 +176,34 @@ holds "nothing but copies and one invalidation" only_copies
 holds "nothing is deleted or synced" never " rm "
 holds "the live release is written down" grep -q -x "$release" "$work/buckets/artifact-bucket/releases/current.txt"
 
+# The same commit deployed again: the saved artifact is not written over
+before_sum="$(shasum -a 256 "$work/buckets/artifact-bucket/releases/$release.tar.gz" | cut -d' ' -f1)"
+echo "<html><body>changed</body></html>" > "$work/build/about/index.html"
+: > "$log"
+"$deploy" deploy "$work/build" "$release" > "$work/out" 2>&1
+rc=$?
+after_sum="$(shasum -a 256 "$work/buckets/artifact-bucket/releases/$release.tar.gz" | cut -d' ' -f1)"
+holds "deploying the same commit again exits 0" exits 0
+holds "and keeps the artifact it already saved" test "$before_sum" = "$after_sum"
+holds "and never tries to write over it" never "put-object"
+holds "the site has the later build" grep -q -F "changed" "$work/buckets/site-bucket/about/index.html"
+
+# An upload to releases/ that does not ask for write-once is refused by the stand-in, as the bucket would
+"$work/aws" s3api put-object --bucket artifact-bucket --key "releases/$release.tar.gz" --body "$work/out" > /dev/null 2>&1
+rc=$?
+holds "an overwrite of a saved release is refused" exits 64
+"$work/aws" s3api put-object --bucket artifact-bucket --key "releases/$release.tar.gz" --body "$work/out" --if-none-match "*" > /dev/null 2>&1
+rc=$?
+holds "and so is one that asks nicely, because the release is already there" exits 1
+holds "the saved artifact is still the first one" test "$before_sum" = "$(shasum -a 256 "$work/buckets/artifact-bucket/releases/$release.tar.gz" | cut -d' ' -f1)"
+
 # A rollback that goes right, from the artifact that deploy just saved
 : > "$log"
 "$deploy" rollback "$release" > "$work/out" 2>&1
 rc=$?
 holds "a good rollback exits 0" exits 0
 holds "a rollback uploads the pages again" said "site-bucket/about/index.html"
+holds "a rollback puts back what the artifact holds, not what came after" grep -q -F "about/index.html" "$work/buckets/site-bucket/about/index.html"
 holds "a rollback clears the cache" said "cloudfront create-invalidation"
 holds "a rollback deletes nothing either" only_copies
 
@@ -197,7 +227,7 @@ refused "a first word that is neither deploy nor rollback" "$deploy" destroy "$w
 
 # Failures part way
 fresh_build
-FAKE_FAIL_ON="releases/$release.tar.gz --only" "$deploy" deploy "$work/build" "$release" > "$work/out" 2>&1
+FAKE_FAIL_ON="put-object --bucket artifact-bucket --key releases/$release.tar.gz --body" "$deploy" deploy "$work/build" "$release" > "$work/out" 2>&1
 rc=$?
 holds "an artifact that cannot be saved stops the deploy" exits 1
 holds "and the site is not touched" never "s3://site-bucket/"

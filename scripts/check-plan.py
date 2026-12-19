@@ -9,6 +9,7 @@ Author(s): John Reed
 """
 
 # Imports
+from collections.abc import Mapping
 import argparse
 import json
 import logging
@@ -51,6 +52,14 @@ EXPECTED = MappingProxyType({
     }),
 })
 
+PUBLIC_SWITCHES = ("block_public_acls", "block_public_policy",
+                   "ignore_public_acls", "restrict_public_buckets")
+
+# What a role's trust has to pin, each to one exact value: who the token
+# was made for, which repository and environment, and which branch
+TOKEN_ISSUER = "token.actions.githubusercontent.com"
+TRUST_CLAIMS = ("aud", "sub", "ref")
+
 
 def planned(plan):
     """
@@ -72,6 +81,76 @@ def planned(plan):
     return out
 
 
+def unexpected_findings(_stage, address, values):
+    """A plan against nothing should only create."""
+    return [f"{address} would {values['actions']}, and the check only expects creates"]
+
+
+def access_block_findings(_stage, address, values):
+    """Every one of the four public-access switches has to be on."""
+    return [f"{address} leaves {switch} off" for switch in PUBLIC_SWITCHES
+            if values.get(switch) is not True]
+
+
+def distribution_findings(stage, address, values):
+    """http goes to https, and the site's names are attached only at cutover."""
+    out = []
+    behavior = (values.get("default_cache_behavior") or [{}])[0]
+    if behavior.get("viewer_protocol_policy") != "redirect-to-https":
+        out.append(f"{address} does not send http to https")
+    aliases = values.get("aliases") or []
+    if stage == "staging" and aliases:
+        out.append(f"{address} answers for {aliases} in the staging plan")
+    if stage == "cutover" and len(aliases) != 2:
+        out.append(f"{address} answers for {aliases}, not the apex and www")
+    return out
+
+
+def record_findings(_stage, address, values):
+    """Mail records and the zone's own records are never this code's to touch."""
+    if values.get("type") in ("MX", "TXT", "NS", "SOA"):
+        return [f"{address} is a {values['type']} record: mail and the zone are off limits"]
+    return []
+
+
+def trust_findings(stage, address, values):
+    """
+    Who may take a role: every claim in TRUST_CLAIMS pinned to one exact value.
+
+    The policy is only readable in a plan when the identity provider already
+    exists, which is how the cutover plan is run. There, not being able to
+    read it is a finding, never a pass.
+    """
+    document = values.get("assume_role_policy")
+    if not document:
+        if stage == "cutover":
+            return [f"{address}: who may take it is not readable in the plan, so not checked"]
+        return []
+
+    out = []
+    statements = json.loads(document).get("Statement", [])
+    if isinstance(statements, Mapping):
+        statements = [statements]
+    if not statements:
+        out.append(f"{address} has a trust policy with no statement in it")
+    for statement in statements:
+        exact = (statement.get("Condition") or {}).get("StringEquals") or {}
+        for claim in TRUST_CLAIMS:
+            value = exact.get(f"{TOKEN_ISSUER}:{claim}")
+            if not isinstance(value, str) or "*" in value or "?" in value:
+                out.append(f"{address} does not pin the token's {claim} to one exact value")
+    return out
+
+
+RULES = MappingProxyType({
+    "unexpected-action": unexpected_findings,
+    "aws_s3_bucket_public_access_block": access_block_findings,
+    "aws_cloudfront_distribution": distribution_findings,
+    "aws_route53_record": record_findings,
+    "aws_iam_role": trust_findings,
+})
+
+
 def findings(stage, resources):
     """
     Say what in the plan breaks the rules for a stage.
@@ -84,24 +163,8 @@ def findings(stage, resources):
     counts = {}
     for kind, address, values in resources:
         counts[kind] = counts.get(kind, 0) + 1
-        if kind == "unexpected-action":
-            out.append(f"{address} would {values['actions']}, and the check only expects creates")
-        elif kind == "aws_s3_bucket_public_access_block":
-            for switch in ("block_public_acls", "block_public_policy",
-                           "ignore_public_acls", "restrict_public_buckets"):
-                if values.get(switch) is not True:
-                    out.append(f"{address} leaves {switch} off")
-        elif kind == "aws_cloudfront_distribution":
-            behavior = (values.get("default_cache_behavior") or [{}])[0]
-            if behavior.get("viewer_protocol_policy") != "redirect-to-https":
-                out.append(f"{address} does not send http to https")
-            aliases = values.get("aliases") or []
-            if stage == "staging" and aliases:
-                out.append(f"{address} answers for {aliases} in the staging plan")
-            if stage == "cutover" and len(aliases) != 2:
-                out.append(f"{address} answers for {aliases}, not the apex and www")
-        elif kind == "aws_route53_record" and values.get("type") in ("MX", "TXT", "NS", "SOA"):
-            out.append(f"{address} is a {values['type']} record: mail and the zone are off limits")
+        if kind in RULES:
+            out.extend(RULES[kind](stage, address, values))
 
     for kind, wanted in EXPECTED[stage].items():
         if counts.get(kind, 0) != wanted:

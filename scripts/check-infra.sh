@@ -183,10 +183,15 @@ fi
 step validate tofu -chdir="$site" validate -no-color
 step bootstrap tofu -chdir="$state" validate -no-color
 
+provider="arn:aws:iam::000000000000:oidc-provider/token.actions.githubusercontent.com"
 all_on=(-var request_certificate=true -var validate_with_dns=true -var attach_domain=true
-        -var cutover_dns=true -var hosted_zone_id=Z0000000EXAMPLE)
+        -var cutover_dns=true -var hosted_zone_id=Z0000000EXAMPLE
+        -var "github_oidc_provider_arn=$provider")
 
 step staging holds staging
+# The cutover plan names an identity provider that already exists, the other
+# path through iam.tf. That also makes the role's trust readable in the plan,
+# which is where check-plan.py holds it to an exact audience, subject and branch
 step cutover holds cutover "${all_on[@]}"
 step no-cert refuses "attach_domain needs request_certificate" -var attach_domain=true
 step no-attach refuses "cutover_dns needs hosted_zone_id and attach_domain" \

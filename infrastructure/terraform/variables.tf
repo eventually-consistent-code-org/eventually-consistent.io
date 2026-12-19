@@ -93,6 +93,17 @@ variable "github_environment" {
   default     = "aws-production"
 }
 
+variable "github_ref" {
+  description = "The one git ref a run has to be started from to take the deploy role."
+  type        = string
+  default     = "refs/heads/main"
+
+  validation {
+    condition     = can(regex("^refs/heads/[A-Za-z0-9._/-]+$", var.github_ref))
+    error_message = "github_ref has to be one branch, written out: refs/heads/<name>, no wildcard."
+  }
+}
+
 variable "github_oidc_provider_arn" {
   description = "An account holds one GitHub OIDC provider. Name an existing one here, or leave empty to create it."
   type        = string

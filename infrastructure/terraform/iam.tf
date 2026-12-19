@@ -3,9 +3,25 @@
 #***************************************************************************
 #
 # No long-lived keys. The deploy workflow proves who it is with a token
-# GitHub signs for that one job, and only a job running in the named
-# environment of the named repository gets the role. A pull request from a
-# fork cannot: it never runs in that environment.
+# GitHub signs for that one job. The role wants three things from that
+# token, all exact, no wildcard:
+#
+#   aud  the token was made for AWS
+#   sub  this repository, this environment
+#   ref  the run was started from the release branch
+#
+# Why ref as well as sub: sub names the environment, not the branch. Left
+# at that, a workflow on any branch that declares the environment could
+# ask, and only the environment's own rules in GitHub would stand in the
+# way. With ref pinned, the workflow file that runs is the one on the
+# release branch, and getting a file there takes a merge. The environment's
+# rules (that branch only, a required reviewer) are still a setup step in
+# docs/deploy.md: two locks, kept by two different systems.
+#
+# Not bound: which workflow file. GitHub documents job_workflow_ref for
+# reusable workflows only, so pinning it for an ordinary one would be a
+# guess that could lock the role (as of 2026-12-19, GitHub's OIDC
+# reference and the IAM condition keys reference).
 #
 # This role cannot change infrastructure. Plans and applies are run by the
 # owner, by hand.
@@ -45,6 +61,13 @@ data "aws_iam_policy_document" "deploy_trust" {
       variable = "token.actions.githubusercontent.com:sub"
       values   = ["repo:${var.github_repository}:environment:${var.github_environment}"]
     }
+
+    # And only a run started from the release branch.
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:ref"
+      values   = [var.github_ref]
+    }
   }
 }
 
@@ -63,7 +86,8 @@ data "aws_iam_policy_document" "deploy" {
   }
 
   # Write and read, never delete: a deploy cannot remove a file, and an
-  # overwritten one is still there as an older version.
+  # overwritten one is still there as an older version. In the artifact
+  # bucket a saved release cannot be overwritten either (see storage.tf).
   statement {
     sid       = "ReadAndWriteObjects"
     actions   = ["s3:GetObject", "s3:PutObject"]

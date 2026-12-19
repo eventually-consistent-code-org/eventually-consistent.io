@@ -213,17 +213,27 @@ if [ "$mode" = "deploy" ]; then
   tar -czf "$work/$release.tar.gz" -C "$build" .
   (cd "$work" && shasum -a 256 "$release.tar.gz" > "$release.tar.gz.sha256")
 
-  # The artifact goes up before the site changes: no release without a way back to it
-  for file in "$release.tar.gz" "$release.tar.gz.sha256"; do
+  # The artifact goes up before the site changes: no release without a way
+  # back to it. A release is saved once: the upload asks S3 to refuse if the
+  # key is already there, and the bucket refuses any upload that does not
+  # ask. Deploying the same commit again keeps the artifact it already has.
+  if "$aws" s3api head-object --bucket "$ARTIFACT_BUCKET" --key "releases/$release.tar.gz.sha256" > /dev/null 2>&1; then
+    echo "release $release already has a saved artifact, keeping it."
+  else
 
-    if ! "$aws" s3 cp "$work/$file" "s3://$ARTIFACT_BUCKET/releases/$file" --only-show-errors; then
-      echo "release $release: the artifact was not saved... the site was not touched." >&2
-      exit 1
-    fi
+    for file in "$release.tar.gz" "$release.tar.gz.sha256"; do
 
-  done
+      if ! "$aws" s3api put-object --bucket "$ARTIFACT_BUCKET" --key "releases/$file" \
+          --body "$work/$file" --if-none-match "*" > /dev/null; then
+        echo "release $release: the artifact was not saved... the site was not touched." >&2
+        exit 1
+      fi
 
-  echo "artifact saved."
+    done
+
+    echo "artifact saved."
+  fi
+
   upload "$build"
   go_live
   exit 0

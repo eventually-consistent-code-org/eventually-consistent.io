@@ -176,6 +176,35 @@ resource "aws_s3_bucket_policy" "site" {
 }
 
 data "aws_iam_policy_document" "artifacts" {
+  # A saved release is written once. An upload to releases/ has to carry
+  # If-None-Match, and with that header S3 refuses to write over a key that
+  # is already there. So nobody, the deploy role included, can swap an
+  # earlier release's archive or its checksum for another one. A multipart
+  # upload cannot carry the header on its parts and is refused too, which
+  # is fine: the archive is a few megabytes and goes up in one request.
+  # (How S3 treats the header and the key: the S3 guide's "Enforce
+  # conditional writes" page, read 2026-12-19. Not yet tried on a bucket.)
+  statement {
+    sid     = "ReleasesAreWriteOnce"
+    effect  = "Deny"
+    actions = ["s3:PutObject"]
+    resources = [
+      "${aws_s3_bucket.artifacts.arn}/releases/*.tar.gz",
+      "${aws_s3_bucket.artifacts.arn}/releases/*.tar.gz.sha256",
+    ]
+
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+
+    condition {
+      test     = "Null"
+      variable = "s3:if-none-match"
+      values   = ["true"]
+    }
+  }
+
   statement {
     sid       = "TlsOnly"
     effect    = "Deny"

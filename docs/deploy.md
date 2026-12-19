@@ -32,13 +32,13 @@ costs is in [cost.md](cost.md).
 | Piece | What it is for |
 | --- | --- |
 | Site bucket | The site's files. Private, encrypted, versioned. Only the distribution reads it |
-| Artifact bucket | One archive and one checksum per release, kept a year. Only the deploy role reads and writes it |
+| Artifact bucket | One archive and one checksum per release, kept a year. Only the deploy role reads and writes it, and a saved release is written once: the bucket refuses an upload that would replace it |
 | Distribution | Serves the site over HTTPS, HTTP/2 and HTTP/3, compressed. HTTP is sent to HTTPS |
 | Edge function | Real 301s for moved addresses, `www` to the apex in one hop, `/about` to `/about/`, and directory indexes |
 | Response headers | HSTS for a year on this host only (what Pages sends today), no sniffing, no framing, a referrer policy, and a content security policy that only reports for now |
 | Certificate | For the apex and `www`. Stage 1 |
 | Budget alarms | One per threshold in [cost.md](cost.md), by email |
-| Deploy role | What the deploy workflow becomes: write to the two buckets, invalidate this distribution. It cannot delete, and it cannot change infrastructure |
+| Deploy role | What the deploy workflow becomes: write to the two buckets, invalidate this distribution. It cannot delete, and it cannot change infrastructure. Only a run started from `main`, in the `aws-production` environment of this repository, can take it |
 | State bucket | Where OpenTofu remembers what it built. Made once by `bootstrap/` |
 
 Two design choices worth knowing:
@@ -109,9 +109,13 @@ that costs money or changes something outside this repository says so.
    what carries the tag.
 6. **Subscribe the distribution to a flat-rate plan,** if that was the
    decision. That is a console or CLI step; this code does not do it.
-7. **Tell GitHub where things are.** In the repository settings, make an
-   environment named `aws-production` (add yourself as a required reviewer,
-   so a deploy waits for a click), and four repository variables from
+7. **Make the `aws-production` environment, with its two rules.** In the
+   repository settings, under Environments: limit deployment branches to
+   `main`, and add yourself as a required reviewer so a deploy waits for a
+   click. These are not optional. The role checks the branch itself, and
+   the environment checks it again from GitHub's side: two locks, kept by
+   two different systems.
+8. **Tell GitHub where things are.** Four repository variables from
    `tofu output`: `AWS_DEPLOY_ROLE_ARN`, `AWS_SITE_BUCKET`,
    `AWS_ARTIFACT_BUCKET`, `AWS_DISTRIBUTION_ID`. They are variables and not
    secrets: they name things and open nothing.
@@ -130,7 +134,8 @@ Only from `main`, only by hand. What it does, in order:
 
 1. Builds the site the way production does and runs the build's checks.
 2. Saves the build as `releases/<commit>.tar.gz` with its checksum. If that
-   fails, the site is not touched.
+   fails, the site is not touched. A release is saved once: deploy the same
+   commit again and the artifact it already has is kept, not replaced.
 3. Uploads fingerprinted assets, then pictures and the rest, then pages
    (deepest first, the home page last), then feeds and indexes. A page never
    points at something that isn't up yet.
@@ -159,10 +164,15 @@ Actions > Roll back AWS (manual) > Run workflow > the commit to go back to, and 
 
 The script fetches that release's artifact, compares it with its checksum,
 refuses an archive with a path that climbs out of it or a link in it, and
-then uploads it exactly the way a deploy does. The checksum catches an
-archive that was damaged or half written. It is not a defense against
-someone who can write to the artifact bucket: they could replace both files.
-That defense is the bucket's policy and its versions.
+then uploads it exactly the way a deploy does.
+
+What protects the way back? Two different things, for two different
+problems. The checksum catches an archive that was damaged or half written.
+It does nothing against someone who can write to the bucket, since they
+could replace both files... so the bucket does not let them. An upload to a
+saved release has to ask S3 to refuse if the key is already there, the
+bucket's policy refuses any upload that does not ask, and the deploy role
+cannot delete. A release, once saved, stays the release that was saved.
 
 ## What the logs say
 
@@ -190,6 +200,10 @@ Exit 2 always means "refused, nothing uploaded."
 | A stage out of order does not plan | `check-infra.sh`, three `no-` steps | asserted |
 | The checks never call AWS | Plans run with the proxy pointed at a dead port; code that needs AWS fails there | asserted |
 | Redirects only ever stay on this site | `viewer-request.test.js`, the hostile half of its table | asserted |
+| The deploy role wants an exact audience, repository, environment and branch, no wildcard | `check-infra.sh`, step `cutover`, which reads the role's trust out of the plan | asserted |
+| The deploy script saves a release once and never writes over one | `check-deploy.sh` | asserted, against a stand-in |
+| The bucket refuses an overwrite of a saved release | The policy in `storage.tf`, and the S3 guide on enforcing conditional writes. Not tried on a bucket | **a claim, as of 2026-12-19** |
+| GitHub puts the branch in the token's `ref` for a manual run | GitHub's OIDC reference and the IAM condition keys reference | **a claim, as of 2026-12-19** |
 | Upload order, headers, no deletes | `check-deploy.sh` | asserted, against a stand-in |
 | A bad release, build or artifact is refused before any upload | `check-deploy.sh` | asserted, against a stand-in |
 | The real `aws` command accepts the script's calls | Nothing yet | **a claim, as of 2026-12-19** |
@@ -197,14 +211,18 @@ Exit 2 always means "refused, nothing uploaded."
 | The function behaves at the edge as it does under Node | Nothing yet | **a claim, as of 2026-12-19** |
 | A rollback works against the real thing | Nothing yet | **not done. Needs the staging site** |
 
-The last four close in one sitting once stage 0 exists: deploy to staging,
-load it, roll back, load it again. Until that rehearsal happens, the deploy
-side is tested, not proven.
+Every row in bold closes in one sitting once stage 0 exists: deploy to
+staging, load it, roll back, load it again, then try the two things that
+should be refused (an upload over a saved release, and a run from a branch
+that is not `main`). Until that rehearsal happens, the deploy side is
+tested, not proven.
 
 ## TODO:
 
 # - Owner: the one-time setup above, starting with the plan and the budget
-# - Rehearse a deploy and a rollback against staging, and record it here
+# - Rehearse a deploy and a rollback against staging, and record it here,
+#   with the two refusals: an overwrite of a release, a run from a branch
+# - Which workflow file may take the role is not pinned, only the branch
 # - Run the site's own checks against the staging address
 # - Watch the content security policy reports, then make it enforce
 # - Write the cutover runbook (Phase 6): old DNS values, the order, the way back
