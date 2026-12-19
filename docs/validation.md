@@ -107,11 +107,11 @@ Not nothing. On the way to green:
 
 Better said here than found out later:
 
-- The pull request workflow has not run yet. It is written and its tools are
-  pinned, and until it runs on a real pull request that is a claim, not a
-  result (as of 2026-12-19).
-- The checks were written and run on macOS. Linux is the pull request
-  runner's job to prove.
+- The pull request workflow going red on GitHub. It has run once, on the
+  pull request that added it, and passed: `held=14 failed=0 blocked=0
+  skipped=1` in 1m58s on `ubuntu-latest`, with outside links `ok=14` in
+  their own step (2026-12-19). Every red proof above was made on a Mac, in
+  the VM. Nobody has watched the workflow itself fail yet.
 - Chromium only. No Safari, no Firefox.
 - No screen reader pass, and an automated accessibility scan finds a
   minority of problems. A clean scan is a floor.
@@ -121,7 +121,7 @@ Better said here than found out later:
 
 ## TODO:
 
-# - Run the workflow on a pull request and record the first run here
+# - Make the workflow fail once on a pull request, on purpose, and record it here
 # - A one-color SVG mark for the Safari pinned-tab link, then drop the
 #   known-list entry
 # - `check-outputs.py --base-url` against the live site after each deploy
