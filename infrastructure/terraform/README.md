@@ -5,8 +5,9 @@ distribution, one edge function, security headers, budget alarms and a
 deploy role. Run with OpenTofu (the 1.13 line); the folder is named for the
 language.
 
-**Nothing here has been applied.** How it is meant to be used, stage by
-stage, is in [docs/deploy.md](../../docs/deploy.md). What it would cost is
+**Stage 0 is applied (2026-12-20), and nothing past it:** a staging site on
+a `cloudfront.net` address, no certificate, no DNS change. How it is meant
+to be used, stage by stage, is in [docs/deploy.md](../../docs/deploy.md). What it would cost is
 in [docs/cost.md](../../docs/cost.md).
 
 ```bash
