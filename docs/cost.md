@@ -12,11 +12,13 @@ logging decision. Nothing here has been bought, provisioned or switched on.
 - **On the flat-rate Free plan:** $0 a month for the CDN, the firewall and
   the DNS zone, and it fits up to roughly 50,000 pageviews a month by the
   planning numbers below.
-- **Recommendation:** start on the Free plan. If the site outgrows it, the
-  choice is Pro at $15 or pay-as-you-go, and the table below says which is
-  cheaper at what volume.
-- **Not decided here:** the plan and the budget are the owner's to approve.
-  The infrastructure code picks neither.
+- **Decided (owner, 2026-12-20):** start on the Free plan, with budget
+  alarms at $5, $15 and $30 a month. If the site outgrows Free, the choice
+  is Pro at $15 or pay-as-you-go, and the table below says which is cheaper
+  at what volume.
+- **Still a step, not a default:** the infrastructure code picks no plan.
+  Subscribing the distribution is done by hand after it exists, and no
+  budget is created until an alarm address is given.
 
 ## Is the move worth making at all?
 
@@ -156,8 +158,8 @@ Each sends an email at 80% forecast and at 100% actual. The infrastructure
 code takes the three numbers and the address as variables, and creates no
 budget until an address is given. A budget only counts what carries the
 project's tag, so the tag has to be switched on for billing first
-([deploy.md](deploy.md) has the step). **These thresholds need the owner's
-approval before anything is applied.**
+([deploy.md](deploy.md) has the step). The owner approved these three
+thresholds on 2026-12-20.
 
 ## Logging decision
 
@@ -184,8 +186,8 @@ approval before anything is applied.**
 
 ## TODO:
 
-# - Owner: approve the budget thresholds and name the address for the alarms
-# - Owner: pick the plan (Free recommended)
+# - Owner: name the address for the alarms, in terraform.tfvars (not in git)
+# - Owner: subscribe the distribution to the Free plan once stage 0 exists
 # - Re-read the always-free allowance and the edge function rate, then
 #   move them from claims into the price table
 # - Re-run the measurement after the next big content change
