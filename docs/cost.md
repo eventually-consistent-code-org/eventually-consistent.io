@@ -186,8 +186,8 @@ thresholds on 2026-12-20.
 
 ## TODO:
 
-# - Owner: name the address for the alarms, in terraform.tfvars (not in git)
-# - Owner: subscribe the distribution to the Free plan once stage 0 exists
+# - Owner: switch on the Project tag for billing, and subscribe the
+#   distribution to the Free plan, now that stage 0 exists (#33)
 # - Re-read the always-free allowance and the edge function rate, then
 #   move them from claims into the price table
 # - Re-run the measurement after the next big content change

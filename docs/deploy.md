@@ -4,11 +4,14 @@ What happens to a build after it passes the checks, and how you put an old
 one back? This is the whole path, from an empty AWS account to the day DNS
 changes hands, with the commands.
 
-**Where it stands (2026-12-19): nothing here has been applied.** No bucket,
-no distribution, no certificate, no role and no DNS record exists because of
-this code. The site is served by GitHub Pages, by the same workflow as
-before, and stays that way until the owner approves the cutover. What it
-costs is in [cost.md](cost.md).
+**Where it stands (2026-12-20): stage 0 is applied, and nothing past it.**
+The staging site exists on a `cloudfront.net` address with an empty bucket
+behind it: the buckets, the distribution, the edge function, the headers,
+the deploy role and three budget alarms. No certificate was requested, no
+DNS record was touched, and nothing has been deployed to it yet. The site
+is served by GitHub Pages, by the same workflow as before, and stays that
+way until the owner approves the cutover. What it costs is in
+[cost.md](cost.md).
 
 ## Outcome:
 
@@ -75,8 +78,11 @@ will not do that for you.
 
 ## One-time setup (the owner's hands)
 
-Nothing in this list has been done. Each step is the owner's, and each one
-that costs money or changes something outside this repository says so.
+Steps 1 to 4 were done on 2026-12-20, on the owner's word, and so were 7
+and 8: the environment and its two rules, and the four variables, each
+read back the same day. Steps 5 and 6 are open, in #33. Each step is the
+owner's to do or to ask for, and each one that costs money or changes
+something outside this repository says so.
 
 1. **Decide the plan and the budget** in [cost.md](cost.md).
 2. **Make the state bucket.** Creates one bucket. Pennies a month.
@@ -195,7 +201,7 @@ Exit 2 always means "refused, nothing uploaded."
 | Claim | Held by | Kind |
 | --- | --- | --- |
 | The code validates against the pinned provider | `check-infra.sh`, steps `validate` and `bootstrap` | asserted |
-| Stage 0 touches no DNS and no certificate | `check-infra.sh`, step `staging` | asserted |
+| Stage 0 touches no DNS and no certificate | `check-infra.sh`, step `staging`. The real apply of 2026-12-20 agreed: 25 resources, none of them a record or a certificate, the zone's record count unchanged, and a second plan found nothing to change | asserted |
 | The cutover touches five records and none of them mail | `check-infra.sh`, step `cutover` | asserted |
 | A stage out of order does not plan | `check-infra.sh`, three `no-` steps | asserted |
 | The checks never call AWS | Plans run with the proxy pointed at a dead port; code that needs AWS fails there | asserted |
@@ -208,7 +214,8 @@ Exit 2 always means "refused, nothing uploaded."
 | A bad release, build or artifact is refused before any upload | `check-deploy.sh` | asserted, against a stand-in |
 | The real `aws` command accepts the script's calls | Nothing yet | **a claim, as of 2026-12-19** |
 | The workflows run | Nothing yet. They have never been started | **a claim, as of 2026-12-19** |
-| The function behaves at the edge as it does under Node | Nothing yet | **a claim, as of 2026-12-19** |
+| The function behaves at the edge as it does under Node | Seven requests to the staging address on 2026-12-20: a moved address, a missing slash and `/journal/` each got their 301, http went to https, and a missing page and a doubled-slash path got a 404 and no redirect. The rest of the table has not been asked at the edge | partly seen, 2026-12-20 |
+| A missing page is a real 404, and carries the security headers | The same requests: a 404 from the empty bucket, not a 403, with all six headers on it | seen once, 2026-12-20 |
 | A rollback works against the real thing | Nothing yet | **not done. Needs the staging site** |
 
 Every row in bold closes in one sitting once stage 0 exists: deploy to
@@ -219,7 +226,12 @@ tested, not proven.
 
 ## TODO:
 
-# - Owner: the one-time setup above, starting with the plan and the budget
+# - Owner: steps 5 and 6 of the one-time setup (the tag, the plan), in #33
+# - Before the first run: a step's inputs and environment are printed in
+#   its log, and this repository's logs are public (GitHub Actions, as
+#   seen in this repository's own runs, 2026-12). So the first deploy
+#   prints the four variables, and the role's ARN carries the account
+#   number. They open nothing, but decide: fine as it is, or secrets
 # - Rehearse a deploy and a rollback against staging, and record it here,
 #   with the two refusals: an overwrite of a release, a run from a branch
 # - Which workflow file may take the role is not pinned, only the branch
