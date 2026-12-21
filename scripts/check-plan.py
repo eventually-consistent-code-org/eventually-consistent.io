@@ -39,6 +39,7 @@ EXPECTED = MappingProxyType({
         "aws_s3_bucket_public_access_block": 2,
         "aws_cloudfront_distribution": 1,
         "aws_cloudfront_function": 1,
+        "aws_wafv2_web_acl": 1,
         "aws_iam_role": 1,
         "aws_budgets_budget": 3,
     }),
@@ -49,8 +50,13 @@ EXPECTED = MappingProxyType({
         "aws_acm_certificate_validation": 1,
         "aws_s3_bucket": 2,
         "aws_cloudfront_distribution": 1,
+        "aws_wafv2_web_acl": 1,
     }),
 })
+
+# The most rules the firewall may carry: what the Free plan covers
+# (CloudFront guide, features by pricing plan tier, read 2026-12-20)
+FIREWALL_RULES_MAX = 5
 
 PUBLIC_SWITCHES = ("block_public_acls", "block_public_policy",
                    "ignore_public_acls", "restrict_public_buckets")
@@ -103,6 +109,24 @@ def distribution_findings(stage, address, values):
         out.append(f"{address} answers for {aliases} in the staging plan")
     if stage == "cutover" and len(aliases) != 2:
         out.append(f"{address} answers for {aliases}, not the apex and www")
+    # A firewall that is still to be made is not in the values yet: the key
+    # is simply absent. Present and empty means nobody attached one.
+    if not values.get("web_acl_id", "known after apply"):
+        out.append(f"{address} has no firewall attached, and a flat-rate plan needs one")
+    return out
+
+
+def firewall_findings(_stage, address, values):
+    """In front of CloudFront, letting through by default, within the plan's rules."""
+    out = []
+    if values.get("scope") != "CLOUDFRONT":
+        out.append(f"{address} is not a firewall for CloudFront")
+    default = (values.get("default_action") or [{}])[0]
+    if not default.get("allow") or default.get("block"):
+        out.append(f"{address} turns away what no rule matched: the whole site, with no rules")
+    rules = len(values.get("rule") or [])
+    if rules > FIREWALL_RULES_MAX:
+        out.append(f"{address} has {rules} rules, and the Free plan covers {FIREWALL_RULES_MAX}")
     return out
 
 
@@ -146,6 +170,7 @@ RULES = MappingProxyType({
     "unexpected-action": unexpected_findings,
     "aws_s3_bucket_public_access_block": access_block_findings,
     "aws_cloudfront_distribution": distribution_findings,
+    "aws_wafv2_web_acl": firewall_findings,
     "aws_route53_record": record_findings,
     "aws_iam_role": trust_findings,
 })

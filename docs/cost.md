@@ -140,9 +140,10 @@ Four things to know before choosing:
 - **A plan needs a firewall on the distribution first.** The guide says a
   distribution on a plan must have a web ACL attached, and the plan API
   wants exactly one distribution and one web ACL to subscribe (both read
-  2026-12-20). Stage 0 creates no web ACL, so the subscription is not the
-  one step it looked like on 2026-12-19: a web ACL has to exist and be
-  attached before it, and it stays attached for as long as the plan does.
+  2026-12-20). The stage 0 that was applied had no web ACL, so the
+  subscription is not the one step it looked like on 2026-12-19: a web
+  ACL has to exist and be attached before it, and it stays attached for
+  as long as the plan does.
   The Free plan covers that web ACL and up to five rules in it. A web ACL
   with no plan around it is billed by the month and by the rule.
 - **A plan rules out a few features,** staging distributions and real-time
@@ -194,8 +195,8 @@ thresholds on 2026-12-20.
 
 ## TODO:
 
-# - Owner: decide how the distribution gets its web ACL, then subscribe
-#   it to the Free plan (#33). It is pay-as-you-go until then
+# - Owner: apply the web ACL that is now in the code, then subscribe the
+#   distribution to the Free plan (#33). It is pay-as-you-go until then
 # - Read a budget after the tag has had a day, and see that it counts
 # - Re-read the always-free allowance and the edge function rate, then
 #   move them from claims into the price table

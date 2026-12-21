@@ -37,6 +37,7 @@ way until the owner approves the cutover. What it costs is in
 | Site bucket | The site's files. Private, encrypted, versioned. Only the distribution reads it |
 | Artifact bucket | One archive and one checksum per release, kept a year. Only the deploy role reads and writes it, and a saved release is written once: the bucket refuses an upload that would replace it |
 | Distribution | Serves the site over HTTPS, HTTP/2 and HTTP/3, compressed. HTTP is sent to HTTPS |
+| Firewall | A web ACL in front of the distribution, with no rules: it lets everything through and keeps no samples of requests. It is there because a flat-rate plan needs one attached. In the code since 2026-12-20, not applied yet |
 | Edge function | Real 301s for moved addresses, `www` to the apex in one hop, `/about` to `/about/`, and directory indexes |
 | Response headers | HSTS for a year on this host only (what Pages sends today), no sniffing, no framing, a referrer policy, and a content security policy that only reports for now |
 | Certificate | For the apex and `www`. Stage 1 |
@@ -119,8 +120,20 @@ repository says so.
 6. **Subscribe the distribution to a flat-rate plan,** if that was the
    decision. That is a console or CLI step; this code does not do it.
    It is also not one step: a plan needs a web ACL attached to the
-   distribution first, and stage 0 creates none. See
-   [cost.md](cost.md), under the plans.
+   distribution first, and the stage 0 that was applied had none. The
+   code carries one now (`firewall.tf`), so the order is: plan, read,
+   apply (one added, the distribution changed), then subscribe with
+   the two ARNs `tofu output` prints:
+
+   ```bash
+   aws pricing-plan-manager create-subscription \
+     --plan-family CloudFront --plan-tier FREE \
+     --resource-arns "$(tofu output -raw distribution_arn)" "$(tofu output -raw firewall_arn)"
+   ```
+
+   Between the apply and that command the web ACL is billed by the
+   month, pro rata, so do them in one sitting. Why, and what the plan
+   rules out, is in [cost.md](cost.md), under the plans.
 7. **Make the `aws-production` environment, with its two rules.** In the
    repository settings, under Environments: limit deployment branches to
    `main`, and add yourself as a required reviewer so a deploy waits for a
@@ -216,6 +229,8 @@ Exit 2 always means "refused, nothing uploaded."
 | A stage out of order does not plan | `check-infra.sh`, three `no-` steps | asserted |
 | The checks never call AWS | Plans run with the proxy pointed at a dead port; code that needs AWS fails there | asserted |
 | Redirects only ever stay on this site | `viewer-request.test.js`, the hostile half of its table | asserted |
+| The distribution has a firewall attached, it is one for CloudFront, it lets through by default and it carries no more rules than the Free plan covers | `check-infra.sh`, steps `staging` and `cutover` | asserted |
+| The Free plan accepts a web ACL with no rules, and the account is eligible for a plan | Nothing yet. The guide does not say either way for an empty web ACL, and rules out accounts "using AWS Free Tier". The subscription call will answer both | **a claim, as of 2026-12-20** |
 | The deploy role wants an exact audience, repository, environment and branch, no wildcard | `check-infra.sh`, step `cutover`, which reads the role's trust out of the plan | asserted |
 | The deploy script saves a release once and never writes over one | `check-deploy.sh` | asserted, against a stand-in |
 | The two AWS workflows read the four names from secrets, never from variables, and ask for the account number to be masked | `check-deploy.sh`, its last four cases | asserted |
@@ -238,8 +253,10 @@ tested, not proven.
 
 ## TODO:
 
-# - Owner: step 6 of the one-time setup, the plan, in #33. A plan needs a
-#   web ACL on the distribution first, and stage 0 creates none
+# - Owner: step 6 of the one-time setup, in #33: apply the firewall, then
+#   subscribe to the Free plan, in one sitting
+# - After subscribing, plan again: does the plan change anything on the
+#   distribution that this code would try to change back?
 # - At the rehearsal, read the log of the first run and see that the four
 #   names and the account number are masked, not printed
 # - Rehearse a deploy and a rollback against staging, and record it here,
