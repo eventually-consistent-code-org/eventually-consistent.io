@@ -296,6 +296,31 @@ done
 holds "nothing was planted outside the unpack folder" test ! -e /tmp/planted.html
 refused_rollback "a rollback to a release that was never saved" "fffffff"
 
+
+# The two AWS workflows. A step's inputs and environment are printed in its
+# log, and this repository's logs are public, so the four names come from
+# secrets (a log masks those) and the role step masks the account number.
+# names_from_secrets <file>: all four are read from secrets, none from vars
+# shellcheck disable=SC2329  # handed to holds by name, like the small tests above
+names_from_secrets() {
+  local n
+
+  if grep -q 'vars\.AWS_' "$1"; then
+    return 1
+  fi
+
+  for n in AWS_DEPLOY_ROLE_ARN AWS_SITE_BUCKET AWS_ARTIFACT_BUCKET AWS_DISTRIBUTION_ID; do
+    grep -q "secrets\.$n }}" "$1" || return 1
+  done
+}
+
+for flow in deploy-aws rollback-aws; do
+  holds "$flow reads the four names from secrets" \
+    names_from_secrets "$root/.github/workflows/$flow.yml"
+  holds "$flow masks the account number" \
+    grep -q -E '^ +mask-aws-account-id: true$' "$root/.github/workflows/$flow.yml"
+done
+
 echo "cases=$cases failed=$failed"
 
 if [ "$failed" -gt 0 ]; then

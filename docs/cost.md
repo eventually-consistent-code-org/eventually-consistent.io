@@ -130,20 +130,28 @@ counter, which is one more reason the planning numbers sit high.
 Source: CloudFront flat-rate pricing plans, CloudFront Developer Guide, and
 the CloudFront pricing page, both read 2026-12-19.
 
-Three things to know before choosing:
+Four things to know before choosing:
 
 - **A plan is subscribed to, not declared.** The documentation describes the
   console, the CLI and a plan-management API. No resource for it was found
   in the infrastructure provider's documentation on 2026-12-19, so the code
   in this repository creates the distribution and the subscription is one
   deliberate step by the owner afterwards.
+- **A plan needs a firewall on the distribution first.** The guide says a
+  distribution on a plan must have a web ACL attached, and the plan API
+  wants exactly one distribution and one web ACL to subscribe (both read
+  2026-12-20). Stage 0 creates no web ACL, so the subscription is not the
+  one step it looked like on 2026-12-19: a web ACL has to exist and be
+  attached before it, and it stays attached for as long as the plan does.
+  The Free plan covers that web ACL and up to five rules in it. A web ACL
+  with no plan around it is billed by the month and by the rule.
 - **A plan rules out a few features,** staging distributions and real-time
   logs among them. The design here uses none of them.
 - **Cancelling a paid plan** keeps the flat rate to the end of the billing
   cycle, then the distribution goes to pay-as-you-go. A Free plan cancels
   at once.
 
-## Budget alarms (proposed, not approved)
+## Budget alarms (approved by the owner, 2026-12-20)
 
 An alarm is there to tell you the forecast was wrong, so the thresholds sit
 above the forecast and below anything that would hurt.
@@ -186,8 +194,9 @@ thresholds on 2026-12-20.
 
 ## TODO:
 
-# - Owner: switch on the Project tag for billing, and subscribe the
-#   distribution to the Free plan, now that stage 0 exists (#33)
+# - Owner: decide how the distribution gets its web ACL, then subscribe
+#   it to the Free plan (#33). It is pay-as-you-go until then
+# - Read a budget after the tag has had a day, and see that it counts
 # - Re-read the always-free allowance and the edge function rate, then
 #   move them from claims into the price table
 # - Re-run the measurement after the next big content change
