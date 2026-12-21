@@ -19,6 +19,12 @@ logging decision. Nothing here has been bought, provisioned or switched on.
 - **Still a step, not a default:** the infrastructure code picks no plan.
   Subscribing the distribution is done by hand after it exists, and no
   budget is created until an alarm address is given.
+- **Not on the Free plan yet (2026-12-20):** the subscription was asked
+  for and refused, with no reason given. Until that is settled the site
+  is on pay-as-you-go, and the firewall the plan needed is billed on its
+  own: $5.00 a month, by the hour, plus $0.60 per million requests (AWS
+  price list, read 2026-12-20). That is the whole of the first alarm's
+  $5, so expect that alarm if this is left as it is for a month.
 
 ## Is the move worth making at all?
 
@@ -195,8 +201,8 @@ thresholds on 2026-12-20.
 
 ## TODO:
 
-# - Owner: apply the web ACL that is now in the code, then subscribe the
-#   distribution to the Free plan (#33). It is pay-as-you-go until then
+# - Owner: the Free plan refused the distribution (#33). Either find out
+#   why and subscribe, or take the web ACL off: it is $5 a month alone
 # - Read a budget after the tag has had a day, and see that it counts
 # - Re-read the always-free allowance and the edge function rate, then
 #   move them from claims into the price table
