@@ -16,7 +16,7 @@ Eventually Consistent Code is the independent software studio I run. It builds s
 
 ## Who's behind it
 
-{{< img src="/img/me.jpg" alt="John Reed" width="180" style="border-radius:10px;float:right;margin:0 0 1rem 1.5rem;" >}}
+{{< img src="/img/me.jpg" alt="John Reed" width="180" height="180" style="border-radius:10px;float:right;margin:0 0 1rem 1.5rem;" >}}
 
 Hey — I'm John Reed. 28 years in tech and still hooked. I started out racking
 servers as a SysAdmin and grew into cloud architecture and site reliability:

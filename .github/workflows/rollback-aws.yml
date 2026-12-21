@@ -1,0 +1,60 @@
+name: Roll back AWS (manual)
+
+# Manual only. Puts an earlier release back on the AWS distribution from the
+# artifact its deploy saved. The artifact is checked against its checksum
+# before a single file is uploaded.
+#
+# Same trust as the deploy workflow: one job, in the aws-production
+# environment, and the role trusts nothing else.
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'The commit to go back to (7 to 40 hex characters)'
+        required: true
+        type: string
+      confirm:
+        description: 'Type "rollback" to confirm'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# Shares a lane with the deploy workflow: never both at once
+concurrency:
+  group: aws-site
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    name: Roll back
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'rollback'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: aws-production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SITE_BUCKET: ${{ vars.AWS_SITE_BUCKET }}
+      ARTIFACT_BUCKET: ${{ vars.AWS_ARTIFACT_BUCKET }}
+      DISTRIBUTION_ID: ${{ vars.AWS_DISTRIBUTION_ID }}
+      # What was typed goes in as data, never as part of a command. The
+      # script refuses anything that is not a commit.
+      RELEASE: ${{ inputs.release }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Take the deploy role
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: rollback-${{ github.run_id }}
+          aws-region: us-east-1
+
+      - name: Roll back
+        run: scripts/deploy-site.sh rollback "${RELEASE}"

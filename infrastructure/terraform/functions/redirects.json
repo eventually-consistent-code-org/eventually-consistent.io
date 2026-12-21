@@ -1,0 +1,12 @@
+{
+  "/journal/": "/posts/",
+  "/posts/page/1/": "/posts/",
+  "/projects/": "/products/",
+  "/projects/cairn-quickstart/": "/products/egad-quickstart/",
+  "/projects/cairn/": "/products/egad/",
+  "/projects/egad-quickstart/": "/products/egad-quickstart/",
+  "/projects/egad/": "/products/egad/",
+  "/projects/okrdokey/": "/products/okrdokey/",
+  "/projects/tagmanager/": "/products/tagmanager/",
+  "/projects/tailor/": "/products/tailor/"
+}

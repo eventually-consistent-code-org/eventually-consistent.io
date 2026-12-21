@@ -1,0 +1,8 @@
+# Local state, plans, plugins and anything naming a real account
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform.tfvars
+*.auto.tfvars
+backend.hcl

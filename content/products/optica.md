@@ -104,6 +104,16 @@ is exactly what exists:
 That's a foundation and not much of a photo app... which is the right order,
 for the reason in the section above.
 
+## Where it's headed
+
+So what goes in those empty places? Here's the design for Develop, the place
+where you edit one photo. Nothing in this picture works yet... it's the target
+the shell above is being built toward.
+
+{{< mockup src="/img/mockups/optica.webp" alt="Optica's Develop place as designed: one photo of a temple under red maples fills the window, with a histogram and Light, Color, Detail, Geometry and Masks controls down the right side and a filmstrip along the bottom." width="1440" height="900" >}}
+The Develop place: one photo, its adjustments beside it, the filmstrip under it. The photo is a stand-in.
+{{< /mockup >}}
+
 ## What you'll need
 
 - An Apple Silicon Mac

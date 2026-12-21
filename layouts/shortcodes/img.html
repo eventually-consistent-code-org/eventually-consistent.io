@@ -3,7 +3,12 @@
         Strip a leading slash first — relURL only prepends the base path when
         the input is not already root-anchored. */ -}}
 {{- $src := .Get "src" | strings.TrimPrefix "/" -}}
+{{- /* A mockup goes through the mockup shortcode, so it carries its label. */ -}}
+{{- if strings.HasPrefix $src "img/mockups/" -}}
+  {{- errorf "img: use the mockup shortcode for %q at %s" $src .Position -}}
+{{- end -}}
 <img src="{{ $src | relURL }}"
      alt="{{ .Get "alt" }}"
      {{ with .Get "width" }}width="{{ . }}"{{ end }}
+     {{ with .Get "height" }}height="{{ . }}"{{ end }}
      {{ with .Get "style" }}style="{{ . | safeCSS }}"{{ end }}>

@@ -86,6 +86,21 @@ screen allows.
 {{ partial "journal-card.html" . }}
 ```
 
+A design mockup goes on a page through its own shortcode, and only that
+way:
+
+```go-html-template
+{{< mockup src="/img/mockups/name.webp" alt="What the picture shows." width="1280" height="1024" >}}
+One or two sentences on what it is, and what in it is made up.
+{{< /mockup >}}
+```
+
+The shortcode writes "Design mockup, not a screenshot." in front of the
+caption, so a design is never shown as if it were the running product. The
+build stops when `src` is outside `/img/mockups/`, when `alt`, `width` or
+`height` is missing, and when the plain `img` shortcode is pointed at a
+mockup. `scripts/check-mockups.py` holds the built pages to the same rule.
+
 Logo paths are under `assets/`, not `static/`: the build resizes them. How a
 product gets onto these pages at all is in [products.md](products.md).
 

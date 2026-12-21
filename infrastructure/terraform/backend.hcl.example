@@ -1,0 +1,8 @@
+# Copy to backend.hcl (which git ignores) and fill in with what bootstrap/
+# printed. Then: tofu init -backend-config=backend.hcl
+
+bucket       = "eventually-consistent-io-state-EXAMPLE"
+key          = "site/terraform.tfstate"
+region       = "us-east-1"
+encrypt      = true
+use_lockfile = true

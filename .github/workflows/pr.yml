@@ -38,6 +38,9 @@ jobs:
       GITLEAKS_VERSION: 8.30.1
       # sha256 of gitleaks_8.30.1_linux_x64.tar.gz, same source and date
       GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+      TOFU_VERSION: 1.13.11
+      # sha256 of tofu_1.13.11_linux_amd64.tar.gz, same source and date
+      TOFU_SHA256: a1a6709a90d0e83a8ad8108df9a1aeec7e9d33127670e5a4ccbe244125a79e44
     steps:
       # Actions are pinned to a commit, with the release it is beside it.
       # A tag can be moved to different code; a commit can not.
@@ -50,7 +53,7 @@ jobs:
           # Nothing after this step needs to talk to GitHub as the job
           persist-credentials: false
 
-      - name: Install Hugo and gitleaks
+      - name: Install Hugo, gitleaks and OpenTofu
         run: |
           set -euo pipefail
           mkdir -p "${RUNNER_TEMP}/bin"
@@ -67,9 +70,18 @@ jobs:
           echo "${GITLEAKS_SHA256}  ${RUNNER_TEMP}/gitleaks.tar.gz" | sha256sum --check --strict
           tar -xzf "${RUNNER_TEMP}/gitleaks.tar.gz" -C "${RUNNER_TEMP}/bin" gitleaks
 
+          # OpenTofu only reads the infrastructure code here: the check plans
+          # with placeholder credentials and the network to AWS cut.
+          echo "installing opentofu ${TOFU_VERSION}..."
+          curl -fsSL -o "${RUNNER_TEMP}/tofu.tar.gz" \
+            "https://github.com/opentofu/opentofu/releases/download/v${TOFU_VERSION}/tofu_${TOFU_VERSION}_linux_amd64.tar.gz"
+          echo "${TOFU_SHA256}  ${RUNNER_TEMP}/tofu.tar.gz" | sha256sum --check --strict
+          tar -xzf "${RUNNER_TEMP}/tofu.tar.gz" -C "${RUNNER_TEMP}/bin" tofu
+
           echo "${RUNNER_TEMP}/bin" >> "$GITHUB_PATH"
           "${RUNNER_TEMP}/bin/hugo" version
           "${RUNNER_TEMP}/bin/gitleaks" version
+          "${RUNNER_TEMP}/bin/tofu" version
 
       - name: Install the linters
         run: |

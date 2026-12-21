@@ -1,7 +1,7 @@
 # Validation
 
 How do you know the site still does what it promised after a change? You
-don't read it and nod... you run the checks. There are fifteen of them, one
+don't read it and nod... you run the checks. There are nineteen of them, one
 command runs the lot, and every one has been made to fail on purpose so we
 know it can.
 
@@ -12,7 +12,7 @@ hugo --gc --minify --baseURL "https://eventually-consistent.io/"   # into public
 scripts/check-all.sh public
 ```
 
-`held=15 failed=0 blocked=0 skipped=0` and exit 0 is a pass. Nothing else is.
+`held=19 failed=0 blocked=0 skipped=0` and exit 0 is a pass. Nothing else is.
 
 - **Exit 1**: a check did not hold. Its output is printed under its name.
 - **Exit 2**: a check could not run (a tool is missing, there was nothing to
@@ -37,8 +37,12 @@ scripts/check-all.sh public
 | `products` | `check-products.sh` | A hostile product page stops the build; a private draft is in no file (20 scratch builds) |
 | `journal` | `check-journal.sh` | Publishing needs no template edit; drafts and future posts are in no file; wrong frontmatter and colliding aliases stop the build (21 scratch builds) |
 | `secrets` | `check-secrets.sh` | gitleaks finds nothing in the history (or in the files, where there is no history) |
+| `cost` | `estimate-cost.py --check docs/cost.md` | The cost table in [cost.md](cost.md) is what the prices and planning numbers add up to; a price read more than 120 days ago is reported as stale |
+| `mockups` | `check-mockups.py <build>` | Every picture served from `/img/mockups/` sits in a mockup figure whose caption opens with "Design mockup, not a screenshot.", has alt text, and is in the build |
+| `infra` | `check-infra.sh <build>` | The infrastructure code, without an account: the edge redirect list is what [redirect-manifest.md](redirect-manifest.md) says and answers every alias page in the build; the edge function holds its table of 53 cases; the code is formatted; both modules validate against the pinned provider; the staging plan touches no DNS and no certificate; the cutover plan touches five records and none of them mail; the deploy role wants an exact audience, repository, environment and branch; a stage switched on out of order does not plan. Credentials are placeholders and the plans run with the network to AWS cut |
+| `deploy` | `check-deploy.sh` | The deploy and rollback script against a stand-in for `aws` (71 cases): the artifact is saved before the site changes and is never written over, assets go up before pages and pages before feeds, each kind of file gets its cache header, nothing is deleted, and a bad release, build or artifact is refused before any upload |
 | `links` | `check-links.sh` | Outside links on the product, About and privacy pages answer |
-| `browser` | `check-browser.sh` | 66 tests in a real browser: every route loads and holds its shape at phone and desktop width, navigation works at 320px with scripts off, search says where it stands, an accessibility scan is clean, a new post leads, a draft and a future post are nowhere, missing artwork falls back |
+| `browser` | `check-browser.sh` | 78 tests in a real browser: every route loads and holds its shape at phone and desktop width, navigation works at 320px with scripts off, search says where it stands, an accessibility scan is clean, a new post leads, a draft and a future post are nowhere, missing artwork falls back |
 
 The frontmatter rules (required product fields, unique product ids, allowed
 link schemes, known categories, aliases that don't collide) live in the
@@ -62,6 +66,10 @@ last done.
 | `products` | Each of its 20 cases is a planted bad page; the control case proves the canary is findable where it is published | (2026-12-16) |
 | `journal` | Three defects planted in the templates: order by `lastmod`, post validation off, product page joined on tags | 7 of 18 cases failed, exit 1 (2026-12-19) |
 | `secrets` | A key-shaped string made up on the spot, planted in a scratch folder, and again committed then deleted in a scratch repository | Found in the files and in the history, exit 1; no gitleaks exit 2. The script plants a control like this on every run (2026-12-19) |
+| `cost` | A total in the document made cheaper by hand; the end marker removed; a document that is not there | Drift named, exit 1; exit 2; exit 2 (2026-12-19) |
+| `mockups` | The label taken off one caption; a mockup shown as a plain picture; a picture path that climbs out of the build; a build with no mockups at all. And in the templates: a mockup from outside `/img/mockups/`, and a mockup through the plain `img` shortcode | Exit 1 three times, exit 2 for the empty build, and both template cases stopped the build with the error naming the shortcode; the untouched build passed as the control (2026-12-19) |
+| `infra` | Thirteen breaks, one at a time, each in a scratch copy: unformatted code, the function's safety test switched off, the redirect list edited by hand, a mail record slipped into the code, a bucket opened to public ACLs, http left as http, code that has to ask AWS a question, a wildcard branch in the deploy role's trust, the branch condition taken out, a wildcard environment, a branch variable given as a wildcard, a machine without `tofu`, a plan that creates nothing | 13 of 13 caught: the named step failed with exit 1 eleven times, and exit 2 twice. The code that asks AWS a question died at the dead proxy, which is the proof the plans cannot reach an account (2026-12-19) |
+| `deploy` | Ten defects planted in the deploy script, one at a time: pages before assets, a release id a character too short or long let through, the climbing-path test removed, the link test removed, the checksum no longer compared, a delete added, assets no longer cached for a year, the site changed before the artifact is saved, the write-once header dropped, a saved artifact written over on a second deploy | 10 of 10 caught, exit 1 each; the script as written passed as the control (2026-12-19) |
 | `browser` | A copy of the site broken 7 ways, one at a time: search silent on no results, the journal oldest first, a page wider than a phone, links told apart by color alone, navigation hidden, missing artwork as a broken image, the fixture shipping | 7 of 7 caught, each by the test written for it (2026-12-19) |
 | `check-all.sh` | The `static` failure above | `held=14 failed=1`, exit 1 (2026-12-19) |
 
@@ -86,8 +94,8 @@ Not nothing. On the way to green:
 
 - **Pull requests:** `.github/workflows/pr.yml` builds the site and runs
   `check-all.sh` on a GitHub-hosted runner, with read-only permission, no
-  secrets and no deploy. Tools are pinned: actions by commit, Hugo and
-  gitleaks by version and checksum, the linters and the browser test tools by
+  secrets and no deploy. Tools are pinned: actions by commit, Hugo,
+  gitleaks and OpenTofu by version and checksum, the linters and the browser test tools by
   version. Outside links are checked in their own step that reports and does
   not block, since a stranger's site being down should not fail your pull
   request.
@@ -96,7 +104,7 @@ Not nothing. On the way to green:
   and a test browser stay off the machine you work on:
 
   ```bash
-  TART_VM=<vm name> HISTORY=1 TOOLS="/path/to/gitleaks /path/to/shellcheck" \
+  TART_VM=<vm name> HISTORY=1 TOOLS="/path/to/gitleaks /path/to/shellcheck /path/to/tofu" \
     scripts/in-vm.sh sh -c 'scripts/check-all.sh "$BUILD"'
   ```
 
@@ -112,6 +120,11 @@ Better said here than found out later:
   skipped=1` in 1m58s on `ubuntu-latest`, with outside links `ok=14` in
   their own step (2026-12-19). Every red proof above was made on a Mac, in
   the VM. Nobody has watched the workflow itself fail yet.
+- Anything on AWS. No account has been touched: `infra` plans against
+  nothing and `deploy` talks to a stand-in. Whether the real `aws` command
+  takes the deploy script's calls, whether the two manual workflows run,
+  and whether a rollback works are open until a staging rehearsal
+  ([deploy.md](deploy.md) lists them).
 - Chromium only. No Safari, no Firefox.
 - No screen reader pass, and an automated accessibility scan finds a
   minority of problems. A clean scan is a floor.
