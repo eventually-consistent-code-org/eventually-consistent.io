@@ -78,9 +78,11 @@ will not do that for you.
 
 ## One-time setup (the owner's hands)
 
-Steps 1 to 4 were done on 2026-12-20, on the owner's word. Steps 5 to 8
-are open. Each step is the owner's to do or to ask for, and each one that
-costs money or changes something outside this repository says so.
+Steps 1 to 4 were done on 2026-12-20, on the owner's word, and so were 7
+and 8: the environment and its two rules, and the four variables, each
+read back the same day. Steps 5 and 6 are open, in #33. Each step is the
+owner's to do or to ask for, and each one that costs money or changes
+something outside this repository says so.
 
 1. **Decide the plan and the budget** in [cost.md](cost.md).
 2. **Make the state bucket.** Creates one bucket. Pennies a month.
@@ -224,8 +226,12 @@ tested, not proven.
 
 ## TODO:
 
-# - Owner: steps 5 to 8 of the one-time setup (the tag, the plan, the
-#   environment and its two rules, the four variables)
+# - Owner: steps 5 and 6 of the one-time setup (the tag, the plan), in #33
+# - Before the first run: a step's inputs and environment are printed in
+#   its log, and this repository's logs are public (GitHub Actions, as
+#   seen in this repository's own runs, 2026-12). So the first deploy
+#   prints the four variables, and the role's ARN carries the account
+#   number. They open nothing, but decide: fine as it is, or secrets
 # - Rehearse a deploy and a rollback against staging, and record it here,
 #   with the two refusals: an overwrite of a release, a run from a branch
 # - Which workflow file may take the role is not pinned, only the branch
