@@ -11,10 +11,13 @@ name: Deploy to AWS (manual)
 # one environment of this one repository and nothing else. A pull request
 # from a fork never runs here.
 #
-# It needs four repository variables (not secrets: they name things, they
-# open nothing), all printed by `tofu output`:
+# It needs four secrets on the aws-production environment, all printed by
+# `tofu output`:
 #   AWS_DEPLOY_ROLE_ARN, AWS_SITE_BUCKET, AWS_ARTIFACT_BUCKET,
 #   AWS_DISTRIBUTION_ID
+# They name things and open nothing. They are secrets anyway, because a
+# step's inputs and environment are printed in its log, this repository's
+# logs are public, and a secret is the one thing a log masks.
 on:
   workflow_dispatch:
     inputs:
@@ -99,9 +102,9 @@ jobs:
       # the deploy role trusts
       id-token: write
     env:
-      SITE_BUCKET: ${{ vars.AWS_SITE_BUCKET }}
-      ARTIFACT_BUCKET: ${{ vars.AWS_ARTIFACT_BUCKET }}
-      DISTRIBUTION_ID: ${{ vars.AWS_DISTRIBUTION_ID }}
+      SITE_BUCKET: ${{ secrets.AWS_SITE_BUCKET }}
+      ARTIFACT_BUCKET: ${{ secrets.AWS_ARTIFACT_BUCKET }}
+      DISTRIBUTION_ID: ${{ secrets.AWS_DISTRIBUTION_ID }}
     steps:
       # Only for scripts/deploy-site.sh. The site itself comes from the
       # build job.
@@ -125,9 +128,12 @@ jobs:
       - name: Take the deploy role
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
-          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           role-session-name: deploy-${{ github.run_id }}
           aws-region: us-east-1
+          # The ARN is masked as a secret, but the account number inside
+          # it is not a secret of its own until this says so
+          mask-aws-account-id: true
 
       - name: Deploy
         run: scripts/deploy-site.sh deploy "${RUNNER_TEMP}/site" "${GITHUB_SHA}"

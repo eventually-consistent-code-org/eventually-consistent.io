@@ -119,6 +119,8 @@ resource "aws_cloudfront_distribution" "site" {
   price_class         = var.price_class
   default_root_object = "index.html"
   aliases             = var.attach_domain ? [var.domain_name, "www.${var.domain_name}"] : []
+  # The firewall a flat-rate plan asks for. See firewall.tf
+  web_acl_id = aws_wafv2_web_acl.site.arn
 
   origin {
     origin_id                = local.origin_id

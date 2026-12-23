@@ -17,6 +17,16 @@ output "distribution_id" {
   value       = aws_cloudfront_distribution.site.id
 }
 
+output "distribution_arn" {
+  description = "The distribution, by its full name. A flat-rate plan is subscribed to with it."
+  value       = aws_cloudfront_distribution.site.arn
+}
+
+output "firewall_arn" {
+  description = "The web ACL in front of the distribution. A flat-rate plan is subscribed to with it."
+  value       = aws_wafv2_web_acl.site.arn
+}
+
 output "distribution_domain_name" {
   description = "The staging address, before the domain is attached."
   value       = aws_cloudfront_distribution.site.domain_name

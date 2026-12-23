@@ -6,12 +6,13 @@ changes hands, with the commands.
 
 **Where it stands (2026-12-20): stage 0 is applied, and nothing past it.**
 The staging site exists on a `cloudfront.net` address with an empty bucket
-behind it: the buckets, the distribution, the edge function, the headers,
-the deploy role and three budget alarms. No certificate was requested, no
-DNS record was touched, and nothing has been deployed to it yet. The site
-is served by GitHub Pages, by the same workflow as before, and stays that
-way until the owner approves the cutover. What it costs is in
-[cost.md](cost.md).
+behind it: the buckets, the distribution, a firewall with no rules, the
+edge function, the headers, the deploy role and three budget alarms. It is
+on pay-as-you-go: the Free plan was asked for and refused, see step 6
+below. No certificate was requested, no DNS record was touched, and
+nothing has been deployed to it yet. The site is served by GitHub Pages,
+by the same workflow as before, and stays that way until the owner
+approves the cutover. What it costs is in [cost.md](cost.md).
 
 ## Outcome:
 
@@ -37,6 +38,7 @@ way until the owner approves the cutover. What it costs is in
 | Site bucket | The site's files. Private, encrypted, versioned. Only the distribution reads it |
 | Artifact bucket | One archive and one checksum per release, kept a year. Only the deploy role reads and writes it, and a saved release is written once: the bucket refuses an upload that would replace it |
 | Distribution | Serves the site over HTTPS, HTTP/2 and HTTP/3, compressed. HTTP is sent to HTTPS |
+| Firewall | A web ACL in front of the distribution, with no rules: it lets everything through and keeps no samples of requests. It is there because a flat-rate plan needs one attached. Applied 2026-12-20 |
 | Edge function | Real 301s for moved addresses, `www` to the apex in one hop, `/about` to `/about/`, and directory indexes |
 | Response headers | HSTS for a year on this host only (what Pages sends today), no sniffing, no framing, a referrer policy, and a content security policy that only reports for now |
 | Certificate | For the apex and `www`. Stage 1 |
@@ -79,10 +81,11 @@ will not do that for you.
 ## One-time setup (the owner's hands)
 
 Steps 1 to 4 were done on 2026-12-20, on the owner's word, and so were 7
-and 8: the environment and its two rules, and the four variables, each
-read back the same day. Steps 5 and 6 are open, in #33. Each step is the
-owner's to do or to ask for, and each one that costs money or changes
-something outside this repository says so.
+and 8: the environment and its two rules, and the four secrets, each
+listed back the same day. Step 5 was done then too. Step 6 is open, in
+#33, and is waiting on a decision. Each step is the owner's to do or to
+ask for, and each one that costs money or changes something outside this
+repository says so.
 
 1. **Decide the plan and the budget** in [cost.md](cost.md).
 2. **Make the state bucket.** Creates one bucket. Pennies a month.
@@ -111,20 +114,47 @@ something outside this repository says so.
    ```
 
 5. **Switch on the Project tag as a cost allocation tag** in the billing
-   console. Until then the budgets count nothing, because they only count
-   what carries the tag.
+   console, or with `aws ce update-cost-allocation-tags-status`. Until
+   then the budgets count nothing, because they only count what carries
+   the tag. Done 2026-12-20: the tag reads back `Active`. The billing
+   guide says reports can take a day to follow.
 6. **Subscribe the distribution to a flat-rate plan,** if that was the
    decision. That is a console or CLI step; this code does not do it.
+   It is also not one step: a plan needs a web ACL attached to the
+   distribution first, and the stage 0 that was applied had none. The
+   code carries one now (`firewall.tf`), and it was applied on
+   2026-12-20: one added, the distribution changed, a second plan found
+   nothing to change, and the staging address answered the same seven
+   requests the same way.
+
+   The subscription itself was refused, three times, the same day:
+
+   ```bash
+   aws pricing-plan-manager create-subscription \
+     --plan-family CloudFront --plan-tier FREE \
+     --resource-arns "$(tofu output -raw distribution_arn)" "$(tofu output -raw firewall_arn)"
+   # ValidationException: The following resources are not eligible for
+   # this subscription tier: <the distribution>
+   ```
+
+   The error names the distribution and gives no reason, and neither
+   guide lists anything this distribution has. So the plan is open, in
+   #33, and until it is settled the web ACL is billed on its own. What
+   that costs is in [cost.md](cost.md), under the plans.
 7. **Make the `aws-production` environment, with its two rules.** In the
    repository settings, under Environments: limit deployment branches to
    `main`, and add yourself as a required reviewer so a deploy waits for a
    click. These are not optional. The role checks the branch itself, and
    the environment checks it again from GitHub's side: two locks, kept by
    two different systems.
-8. **Tell GitHub where things are.** Four repository variables from
-   `tofu output`: `AWS_DEPLOY_ROLE_ARN`, `AWS_SITE_BUCKET`,
-   `AWS_ARTIFACT_BUCKET`, `AWS_DISTRIBUTION_ID`. They are variables and not
-   secrets: they name things and open nothing.
+8. **Tell GitHub where things are.** Four secrets on the `aws-production`
+   environment, from `tofu output`: `AWS_DEPLOY_ROLE_ARN`,
+   `AWS_SITE_BUCKET`, `AWS_ARTIFACT_BUCKET`, `AWS_DISTRIBUTION_ID`. Why
+   secrets, when they name things and open nothing? Because a step's
+   inputs and environment are printed in its log, and this repository's
+   logs are public. A secret is masked there; a variable is not. And why
+   on the environment? So only a job that has passed the environment's
+   two rules is ever handed them.
 
 If the account already has a GitHub OIDC provider, put its ARN in
 `github_oidc_provider_arn`. An account holds one, and a second one fails to
@@ -206,8 +236,12 @@ Exit 2 always means "refused, nothing uploaded."
 | A stage out of order does not plan | `check-infra.sh`, three `no-` steps | asserted |
 | The checks never call AWS | Plans run with the proxy pointed at a dead port; code that needs AWS fails there | asserted |
 | Redirects only ever stay on this site | `viewer-request.test.js`, the hostile half of its table | asserted |
+| The distribution has a firewall attached, it is one for CloudFront, it lets through by default and it carries no more rules than the Free plan covers | `check-infra.sh`, steps `staging` and `cutover` | asserted |
+| The distribution can be put on the Free plan | **Not true as of 2026-12-20.** `create-subscription` refused it three times with "not eligible for this subscription tier", naming the distribution. It has none of the features either guide rules out, no Shield Advanced, and the firewall was attached and deployed. Why is not known | **measured, and unexplained** |
 | The deploy role wants an exact audience, repository, environment and branch, no wildcard | `check-infra.sh`, step `cutover`, which reads the role's trust out of the plan | asserted |
 | The deploy script saves a release once and never writes over one | `check-deploy.sh` | asserted, against a stand-in |
+| The two AWS workflows read the four names from secrets, never from variables, and ask for the account number to be masked | `check-deploy.sh`, its last four cases | asserted |
+| A run's log does not print the four names or the account number | GitHub masks a secret's value in a log (GitHub Actions documentation), and the role step masks the account number when asked (`mask-aws-account-id`, its README). No run has happened yet to read | **a claim, as of 2026-12-20** |
 | The bucket refuses an overwrite of a saved release | The policy in `storage.tf`, and the S3 guide on enforcing conditional writes. Not tried on a bucket | **a claim, as of 2026-12-19** |
 | GitHub puts the branch in the token's `ref` for a manual run | GitHub's OIDC reference and the IAM condition keys reference | **a claim, as of 2026-12-19** |
 | Upload order, headers, no deletes | `check-deploy.sh` | asserted, against a stand-in |
@@ -226,12 +260,13 @@ tested, not proven.
 
 ## TODO:
 
-# - Owner: steps 5 and 6 of the one-time setup (the tag, the plan), in #33
-# - Before the first run: a step's inputs and environment are printed in
-#   its log, and this repository's logs are public (GitHub Actions, as
-#   seen in this repository's own runs, 2026-12). So the first deploy
-#   prints the four variables, and the role's ARN carries the account
-#   number. They open nothing, but decide: fine as it is, or secrets
+# - Owner: step 6 of the one-time setup, in #33. The Free plan refused the
+#   distribution. Find out why (the console may say what the API did not),
+#   or take the firewall off again and stay on pay-as-you-go
+# - If it ever subscribes, plan again: does the plan change anything on
+#   the distribution that this code would try to change back?
+# - At the rehearsal, read the log of the first run and see that the four
+#   names and the account number are masked, not printed
 # - Rehearse a deploy and a rollback against staging, and record it here,
 #   with the two refusals: an overwrite of a release, a run from a branch
 # - Which workflow file may take the role is not pinned, only the branch

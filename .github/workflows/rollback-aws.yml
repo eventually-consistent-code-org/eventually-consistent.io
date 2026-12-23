@@ -5,7 +5,8 @@ name: Roll back AWS (manual)
 # before a single file is uploaded.
 #
 # Same trust as the deploy workflow: one job, in the aws-production
-# environment, and the role trusts nothing else.
+# environment, and the role trusts nothing else. Same four secrets too,
+# kept on that environment so the log names nothing.
 on:
   workflow_dispatch:
     inputs:
@@ -37,9 +38,9 @@ jobs:
       contents: read
       id-token: write
     env:
-      SITE_BUCKET: ${{ vars.AWS_SITE_BUCKET }}
-      ARTIFACT_BUCKET: ${{ vars.AWS_ARTIFACT_BUCKET }}
-      DISTRIBUTION_ID: ${{ vars.AWS_DISTRIBUTION_ID }}
+      SITE_BUCKET: ${{ secrets.AWS_SITE_BUCKET }}
+      ARTIFACT_BUCKET: ${{ secrets.AWS_ARTIFACT_BUCKET }}
+      DISTRIBUTION_ID: ${{ secrets.AWS_DISTRIBUTION_ID }}
       # What was typed goes in as data, never as part of a command. The
       # script refuses anything that is not a commit.
       RELEASE: ${{ inputs.release }}
@@ -52,9 +53,12 @@ jobs:
       - name: Take the deploy role
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
-          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           role-session-name: rollback-${{ github.run_id }}
           aws-region: us-east-1
+          # The ARN is masked as a secret, but the account number inside
+          # it is not a secret of its own until this says so
+          mask-aws-account-id: true
 
       - name: Roll back
         run: scripts/deploy-site.sh rollback "${RELEASE}"
