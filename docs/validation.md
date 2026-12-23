@@ -74,6 +74,7 @@ last done.
 | `infra`, the firewall rules | Five breaks, one at a time, each in a scratch copy: the firewall taken off the distribution, a firewall that blocks by default, six rules where the Free plan covers five, a firewall for the wrong service, a second firewall slipped in | 5 of 5 caught: the `staging` step failed with exit 1 each time; the code as written passed as the control (2026-12-20) |
 | `infra`, the edge locations | The distribution limited to the cheapest price class again, in a scratch copy | Caught: `staging` and `cutover` both failed, exit 1 (2026-12-22) |
 | `infra`, the policies and the headers | Eight breaks, one at a time, each in a scratch copy: a cache policy of our own, a headers policy of our own, a different ready-made policy, the outgoing function not attached, framing loosened, the permissions policy dropped, a header name with capitals, a function that wipes the other headers | 8 of 8 caught: the first four by `staging` and `cutover`, the rest by `headers`, exit 1 each time; the code as written passed as the control (2026-12-22) |
+| `infra`, the repository's ids | Two breaks, each in a scratch copy: the repository given without its ids, and the ids stripped on the way into the role's trust | 2 of 2 caught: the variable's own rule refused the first, `cutover` the second, exit 1 each time; the code as written passed as the control (2026-12-22) |
 | `browser` | A copy of the site broken 7 ways, one at a time: search silent on no results, the journal oldest first, a page wider than a phone, links told apart by color alone, navigation hidden, missing artwork as a broken image, the fixture shipping | 7 of 7 caught, each by the test written for it (2026-12-19) |
 | `check-all.sh` | The `static` failure above | `held=14 failed=1`, exit 1 (2026-12-19) |
 
@@ -125,11 +126,10 @@ Better said here than found out later:
   their own step (2026-12-19). Every red proof above was made on a Mac, in
   the VM. Nobody has watched the workflow itself fail yet.
 - Most of AWS. The checks themselves touch no account: `infra` plans
-  against nothing and `deploy` talks to a stand-in. A staging site exists
-  since 2026-12-20 and nothing has been deployed to it. Whether the real `aws` command
-  takes the deploy script's calls, whether the two manual workflows run,
-  and whether a rollback works are open until a staging rehearsal
-  ([deploy.md](deploy.md) lists them).
+  against nothing and `deploy` talks to a stand-in. The first real deploy
+  to staging was on 2026-12-23 and held, by hand and not by one of these
+  checks. The rollback has not been tried on the real thing yet
+  ([deploy.md](deploy.md) lists what is seen and what is not).
 - Chromium only. No Safari, no Firefox.
 - No screen reader pass, and an automated accessibility scan finds a
   minority of problems. A clean scan is a floor.

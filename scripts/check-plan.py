@@ -13,6 +13,7 @@ from collections.abc import Mapping
 import argparse
 import json
 import logging
+import re
 import sys
 from types import MappingProxyType
 
@@ -83,6 +84,10 @@ PUBLIC_SWITCHES = ("block_public_acls", "block_public_policy",
 # was made for, which repository and environment, and which branch
 TOKEN_ISSUER = "token.actions.githubusercontent.com"
 TRUST_CLAIMS = ("aud", "sub", "ref")
+
+# How this repository's tokens name it: owner and repository each with its id
+# (GitHub's OIDC reference, "immutable subject claims", read 2026-12-22)
+SUBJECT = re.compile(r"repo:[^@/:]+@[0-9]+/[^@/:]+@[0-9]+:environment:[^:]+")
 
 
 def planned(plan):
@@ -203,6 +208,9 @@ def trust_findings(stage, address, values):
             value = exact.get(f"{TOKEN_ISSUER}:{claim}")
             if not isinstance(value, str) or "*" in value or "?" in value:
                 out.append(f"{address} does not pin the token's {claim} to one exact value")
+        subject = exact.get(f"{TOKEN_ISSUER}:sub")
+        if isinstance(subject, str) and not SUBJECT.fullmatch(subject):
+            out.append(f"{address} names the repository without its ids: GitHub's token has them")
     return out
 
 

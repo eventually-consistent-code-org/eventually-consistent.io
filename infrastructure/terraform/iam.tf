@@ -7,7 +7,10 @@
 # token, all exact, no wildcard:
 #
 #   aud  the token was made for AWS
-#   sub  this repository, this environment
+#   sub  this repository, this environment. The repository is written with
+#        its owner's id and its own, the way this repository's tokens carry
+#        it (seen in a refused run, 2026-12-22). A name can be given up and
+#        taken by someone else; an id cannot.
 #   ref  the run was started from the release branch
 #
 # Why ref as well as sub: sub names the environment, not the branch. Left

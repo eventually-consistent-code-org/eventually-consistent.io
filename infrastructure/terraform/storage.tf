@@ -183,7 +183,8 @@ data "aws_iam_policy_document" "artifacts" {
   # upload cannot carry the header on its parts and is refused too, which
   # is fine: the archive is a few megabytes and goes up in one request.
   # (How S3 treats the header and the key: the S3 guide's "Enforce
-  # conditional writes" page, read 2026-12-19. Not yet tried on a bucket.)
+  # conditional writes" page, read 2026-12-19. Tried on the first release,
+  # 2026-12-23: both ways refused.)
   statement {
     sid     = "ReleasesAreWriteOnce"
     effect  = "Deny"
