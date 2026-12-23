@@ -5,7 +5,7 @@ name: Roll back AWS (manual)
 # before a single file is uploaded.
 #
 # Same trust as the deploy workflow: one job, in the aws-production
-# environment, and the role trusts nothing else. Same four secrets too,
+# environment, and the role trusts nothing else. Same five secrets too,
 # kept on that environment so the log names nothing.
 on:
   workflow_dispatch:
@@ -41,6 +41,9 @@ jobs:
       SITE_BUCKET: ${{ secrets.AWS_SITE_BUCKET }}
       ARTIFACT_BUCKET: ${{ secrets.AWS_ARTIFACT_BUCKET }}
       DISTRIBUTION_ID: ${{ secrets.AWS_DISTRIBUTION_ID }}
+      # Not used by the script. The role step prints this id when it signs
+      # in, and only a secret the job has been handed is masked
+      ROLE_ID: ${{ secrets.AWS_DEPLOY_ROLE_ID }}
       # What was typed goes in as data, never as part of a command. The
       # script refuses anything that is not a commit.
       RELEASE: ${{ inputs.release }}
@@ -49,6 +52,15 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # A secret that is missing masks nothing, and says nothing about it
+      - name: Check the role's id will be masked
+        run: |
+          if ! [[ "${ROLE_ID}" =~ ^AROA[A-Z0-9]{16,}$ ]]; then
+            echo "AWS_DEPLOY_ROLE_ID is missing or is not a role's id... stopping before the role is taken." >&2
+            exit 1
+          fi
+          echo "the role's id is set, and masked."
 
       - name: Take the deploy role
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3

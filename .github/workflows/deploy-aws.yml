@@ -11,10 +11,10 @@ name: Deploy to AWS (manual)
 # one environment of this one repository and nothing else. A pull request
 # from a fork never runs here.
 #
-# It needs four secrets on the aws-production environment, all printed by
-# `tofu output`:
+# It needs five secrets on the aws-production environment. Four are printed
+# by `tofu output`, the role's id by the command in docs/deploy.md, step 8:
 #   AWS_DEPLOY_ROLE_ARN, AWS_SITE_BUCKET, AWS_ARTIFACT_BUCKET,
-#   AWS_DISTRIBUTION_ID
+#   AWS_DISTRIBUTION_ID, AWS_DEPLOY_ROLE_ID
 # They name things and open nothing. They are secrets anyway, because a
 # step's inputs and environment are printed in its log, this repository's
 # logs are public, and a secret is the one thing a log masks.
@@ -105,6 +105,9 @@ jobs:
       SITE_BUCKET: ${{ secrets.AWS_SITE_BUCKET }}
       ARTIFACT_BUCKET: ${{ secrets.AWS_ARTIFACT_BUCKET }}
       DISTRIBUTION_ID: ${{ secrets.AWS_DISTRIBUTION_ID }}
+      # Not used by the script. The role step prints this id when it signs
+      # in, and only a secret the job has been handed is masked
+      ROLE_ID: ${{ secrets.AWS_DEPLOY_ROLE_ID }}
     steps:
       # Only for scripts/deploy-site.sh. The site itself comes from the
       # build job.
@@ -124,6 +127,15 @@ jobs:
           set -euo pipefail
           mkdir -p "${RUNNER_TEMP}/site"
           tar -xzf "${RUNNER_TEMP}/site.tar.gz" -C "${RUNNER_TEMP}/site"
+
+      # A secret that is missing masks nothing, and says nothing about it
+      - name: Check the role's id will be masked
+        run: |
+          if ! [[ "${ROLE_ID}" =~ ^AROA[A-Z0-9]{16,}$ ]]; then
+            echo "AWS_DEPLOY_ROLE_ID is missing or is not a role's id... stopping before the role is taken." >&2
+            exit 1
+          fi
+          echo "the role's id is set, and masked."
 
       - name: Take the deploy role
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
