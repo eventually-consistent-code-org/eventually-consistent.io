@@ -113,6 +113,9 @@ def distribution_findings(stage, address, values):
     # is simply absent. Present and empty means nobody attached one.
     if not values.get("web_acl_id", "known after apply"):
         out.append(f"{address} has no firewall attached, and a flat-rate plan needs one")
+    price_class = values.get("price_class")
+    if price_class != "PriceClass_All":
+        out.append(f"{address} is limited to {price_class}, and a flat-rate plan refuses that")
     return out
 
 

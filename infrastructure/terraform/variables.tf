@@ -57,12 +57,6 @@ variable "cutover_dns" {
   default     = false
 }
 
-variable "price_class" {
-  description = "Which edge locations serve the site. PriceClass_100 is North America and Europe."
-  type        = string
-  default     = "PriceClass_100"
-}
-
 variable "content_security_policy" {
   description = "Sent as Content-Security-Policy-Report-Only until it has been watched for a while."
   type        = string

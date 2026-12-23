@@ -19,8 +19,9 @@ logging decision. Nothing here has been bought, provisioned or switched on.
 - **Still a step, not a default:** the infrastructure code picks no plan.
   Subscribing the distribution is done by hand after it exists, and no
   budget is created until an alarm address is given.
-- **Not on the Free plan yet (2026-12-20):** the subscription was asked
-  for and refused, with no reason given. Until that is settled the site
+- **Not on the Free plan yet (2026-12-22):** the subscription was asked
+  for and refused, and refused again after the one thing the console named,
+  a limit on edge locations, was taken off. Until that is settled the site
   is on pay-as-you-go, and the firewall the plan needed is billed on its
   own: $5.00 a month, by the hour, plus $0.60 per million requests (AWS
   price list, read 2026-12-20). That is the whole of the first alarm's
