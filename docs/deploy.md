@@ -81,7 +81,7 @@ will not do that for you.
 ## One-time setup (the owner's hands)
 
 Steps 1 to 4 were done on 2026-12-20, on the owner's word, and so were 7
-and 8: the environment and its two rules, and the four secrets, each
+and 8: the environment and its two rules, and the secrets, each
 listed back the same day. Step 5 was done then too. Step 6 is open, in
 #33, and is waiting on a decision. Each step is the owner's to do or to
 ask for, and each one that costs money or changes something outside this
@@ -151,9 +151,18 @@ repository says so.
    click. These are not optional. The role checks the branch itself, and
    the environment checks it again from GitHub's side: two locks, kept by
    two different systems.
-8. **Tell GitHub where things are.** Four secrets on the `aws-production`
-   environment, from `tofu output`: `AWS_DEPLOY_ROLE_ARN`,
-   `AWS_SITE_BUCKET`, `AWS_ARTIFACT_BUCKET`, `AWS_DISTRIBUTION_ID`. Why
+8. **Tell GitHub where things are.** Five secrets on the `aws-production`
+   environment. Four from `tofu output`: `AWS_DEPLOY_ROLE_ARN`,
+   `AWS_SITE_BUCKET`, `AWS_ARTIFACT_BUCKET`, `AWS_DISTRIBUTION_ID`. The
+   fifth is `AWS_DEPLOY_ROLE_ID`, the role's own id, which the role step
+   prints when it signs in. A role that is deleted and made again gets a
+   new id, so set this one again then:
+
+   ```bash
+   aws iam get-role --role-name <the deploy role> --query Role.RoleId --output text
+   ```
+
+   Why
    secrets, when they name things and open nothing? Because a step's
    inputs and environment are printed in its log, and this repository's
    logs are public. A secret is masked there; a variable is not. And why
@@ -251,8 +260,9 @@ Exit 2 always means "refused, nothing uploaded."
 | A deploy that cannot take the role uploads nothing | The first run, 2026-12-22: the role named the repository without its ids, GitHub's token has them, and AWS refused it. The job stopped before the deploy step | seen once, 2026-12-22 |
 | A run from another branch does not deploy | A run from the review branch, 2026-12-22: both jobs skipped by the workflow's own condition. The environment's rule and the role's were not reached | partly seen, 2026-12-22 |
 | The deploy script saves a release once and never writes over one | `check-deploy.sh` | asserted, against a stand-in |
-| The two AWS workflows read the four names from secrets, never from variables, and ask for the account number to be masked | `check-deploy.sh`, its last four cases | asserted |
+| The two AWS workflows read the five names from secrets, never from variables, ask for the account number to be masked, and check the role's id is set before they take the role | `check-deploy.sh`, its last six cases | asserted |
 | A run's log does not print the four names or the account number as text | The whole log of the first good run, searched for each: 0 hits | seen once, 2026-12-23 |
+| Nor the role's id | It did, on that first run. It became a secret the same day, and that run's log was deleted. The next run shows whether it is masked | **a claim, as of 2026-12-23** |
 | The bucket refuses an overwrite of a saved release | Tried on the first release, 2026-12-23, by the owner's own user: an upload that did not ask first got AccessDenied from the bucket policy, one that asked got PreconditionFailed, and the number of versions did not change | seen once, 2026-12-23 |
 | GitHub puts the branch in the token's `ref` for a manual run | The role requires it, and AWS let the run from `main` in | seen once, 2026-12-23 |
 | Upload order, headers, no deletes | `check-deploy.sh` | asserted, against a stand-in |

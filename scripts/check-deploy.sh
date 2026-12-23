@@ -298,9 +298,9 @@ refused_rollback "a rollback to a release that was never saved" "fffffff"
 
 
 # The two AWS workflows. A step's inputs and environment are printed in its
-# log, and this repository's logs are public, so the four names come from
+# log, and this repository's logs are public, so the five names come from
 # secrets (a log masks those) and the role step masks the account number.
-# names_from_secrets <file>: all four are read from secrets, none from vars
+# names_from_secrets <file>: all five are read from secrets, none from vars
 # shellcheck disable=SC2329  # handed to holds by name, like the small tests above
 names_from_secrets() {
   local n
@@ -309,16 +309,32 @@ names_from_secrets() {
     return 1
   fi
 
-  for n in AWS_DEPLOY_ROLE_ARN AWS_SITE_BUCKET AWS_ARTIFACT_BUCKET AWS_DISTRIBUTION_ID; do
+  for n in AWS_DEPLOY_ROLE_ARN AWS_SITE_BUCKET AWS_ARTIFACT_BUCKET AWS_DISTRIBUTION_ID \
+           AWS_DEPLOY_ROLE_ID; do
     grep -q "secrets\.$n }}" "$1" || return 1
   done
 }
 
+# id_checked_first <file>: the role's id is checked before the role is taken,
+# because taking it is what prints the id
+# shellcheck disable=SC2329  # handed to holds by name, like the small tests above
+id_checked_first() {
+  local check take
+
+  # The dollar sign is the workflow's own text, not a variable of this script
+  # shellcheck disable=SC2016
+  check="$(grep -n '\[\[ "${ROLE_ID}" =~ ^AROA' "$1" | cut -d: -f1)"
+  take="$(grep -n 'uses: aws-actions/configure-aws-credentials' "$1" | cut -d: -f1)"
+  [ -n "$check" ] && [ -n "$take" ] && [ "$check" -lt "$take" ]
+}
+
 for flow in deploy-aws rollback-aws; do
-  holds "$flow reads the four names from secrets" \
+  holds "$flow reads the five names from secrets" \
     names_from_secrets "$root/.github/workflows/$flow.yml"
   holds "$flow masks the account number" \
     grep -q -E '^ +mask-aws-account-id: true$' "$root/.github/workflows/$flow.yml"
+  holds "$flow checks the role's id before taking the role" \
+    id_checked_first "$root/.github/workflows/$flow.yml"
 done
 
 echo "cases=$cases failed=$failed"
