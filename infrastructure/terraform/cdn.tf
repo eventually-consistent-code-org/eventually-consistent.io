@@ -112,11 +112,13 @@ resource "aws_cloudfront_response_headers_policy" "site" {
 }
 
 resource "aws_cloudfront_distribution" "site" {
-  comment             = "${var.domain_name} static site"
-  enabled             = true
-  is_ipv6_enabled     = true
-  http_version        = "http2and3"
-  price_class         = var.price_class
+  comment         = "${var.domain_name} static site"
+  enabled         = true
+  is_ipv6_enabled = true
+  http_version    = "http2and3"
+  # Every edge location. A flat-rate plan refuses a distribution that is
+  # limited to fewer (said by the CloudFront console, 2026-12-22)
+  price_class         = "PriceClass_All"
   default_root_object = "index.html"
   aliases             = var.attach_domain ? [var.domain_name, "www.${var.domain_name}"] : []
   # The firewall a flat-rate plan asks for. See firewall.tf

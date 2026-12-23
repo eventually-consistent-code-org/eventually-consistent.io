@@ -127,7 +127,8 @@ repository says so.
    nothing to change, and the staging address answered the same seven
    requests the same way.
 
-   The subscription itself was refused, three times, the same day:
+   The subscription itself was refused, three times that day and once more
+   on 2026-12-22:
 
    ```bash
    aws pricing-plan-manager create-subscription \
@@ -137,10 +138,18 @@ repository says so.
    # this subscription tier: <the distribution>
    ```
 
-   The error names the distribution and gives no reason, and neither
-   guide lists anything this distribution has. So the plan is open, in
-   #33, and until it is settled the web ACL is billed on its own. What
-   that costs is in [cost.md](cost.md), under the plans.
+   The error names the distribution and gives no reason. The console says
+   more: on 2026-12-22 it said a flat-rate plan does not support a price
+   class, the setting that limits which edge locations serve a site. This
+   one was limited to the cheapest set. Now it uses all of them, applied
+   the same day, and the plan was refused again with the same words. So
+   that was a blocker or a notice, and not the whole answer.
+
+   What is left to suspect, neither of them tested: the distribution has
+   no domain of its own yet, so it is on the default certificate, or it is
+   something about the account. The plan stays open in #33, and until it is
+   settled the web ACL is billed on its own. What that costs is in
+   [cost.md](cost.md), at the top.
 7. **Make the `aws-production` environment, with its two rules.** In the
    repository settings, under Environments: limit deployment branches to
    `main`, and add yourself as a required reviewer so a deploy waits for a
@@ -237,7 +246,8 @@ Exit 2 always means "refused, nothing uploaded."
 | The checks never call AWS | Plans run with the proxy pointed at a dead port; code that needs AWS fails there | asserted |
 | Redirects only ever stay on this site | `viewer-request.test.js`, the hostile half of its table | asserted |
 | The distribution has a firewall attached, it is one for CloudFront, it lets through by default and it carries no more rules than the Free plan covers | `check-infra.sh`, steps `staging` and `cutover` | asserted |
-| The distribution can be put on the Free plan | **Not true as of 2026-12-20.** `create-subscription` refused it three times with "not eligible for this subscription tier", naming the distribution. It has none of the features either guide rules out, no Shield Advanced, and the firewall was attached and deployed. Why is not known | **measured, and unexplained** |
+| The distribution can be put on the Free plan | **Not true as of 2026-12-22.** `create-subscription` refused it three times on 2026-12-20, and again after the price class limit was taken off. "Not eligible for this subscription tier", naming the distribution. The rest of the reason is not known | **measured, and unexplained** |
+| The distribution is served from every edge location, which a flat-rate plan asks for | `check-infra.sh`, steps `staging` and `cutover` | asserted |
 | The deploy role wants an exact audience, repository, environment and branch, no wildcard | `check-infra.sh`, step `cutover`, which reads the role's trust out of the plan | asserted |
 | The deploy script saves a release once and never writes over one | `check-deploy.sh` | asserted, against a stand-in |
 | The two AWS workflows read the four names from secrets, never from variables, and ask for the account number to be masked | `check-deploy.sh`, its last four cases | asserted |
@@ -261,8 +271,8 @@ tested, not proven.
 ## TODO:
 
 # - Owner: step 6 of the one-time setup, in #33. The Free plan refused the
-#   distribution. Find out why (the console may say what the API did not),
-#   or take the firewall off again and stay on pay-as-you-go
+#   distribution, also without a price class limit. Look at the console
+#   again, try once the domain is attached, or take the firewall off
 # - If it ever subscribes, plan again: does the plan change anything on
 #   the distribution that this code would try to change back?
 # - At the rehearsal, read the log of the first run and see that the four
