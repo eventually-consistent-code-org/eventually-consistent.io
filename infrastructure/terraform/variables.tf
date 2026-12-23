@@ -76,9 +76,15 @@ variable "budget_thresholds" {
 }
 
 variable "github_repository" {
-  description = "The owner/name of the repository whose deploy workflow may take the deploy role."
+  description = "The repository whose deploy workflow may take the deploy role, as GitHub writes it in a token: owner@id/name@id."
   type        = string
-  default     = "eventually-consistent-code-org/eventually-consistent.io"
+  # Read it back: gh api repos/<owner>/<name>/actions/oidc/customization/sub
+  default = "eventually-consistent-code-org@343333063/eventually-consistent.io@1274229125"
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9-]+@[0-9]+/[A-Za-z0-9._-]+@[0-9]+$", var.github_repository))
+    error_message = "github_repository has to carry both ids: owner@id/name@id, no wildcard."
+  }
 }
 
 variable "github_environment" {

@@ -247,7 +247,9 @@ Exit 2 always means "refused, nothing uploaded."
 | The outgoing function sends the three headers `cdn.tf` lists and leaves the rest alone | `check-infra.sh`, step `headers` | asserted, under Node |
 | At the edge, the outgoing function's DENY wins over the policy's SAMEORIGIN | AWS's documentation does not say. The function does not run on an error, and the bucket is empty, so there has been no page to look at. The first deploy shows it | **not known, as of 2026-12-22** |
 | The distribution is served from every edge location, which a flat-rate plan asks for | `check-infra.sh`, steps `staging` and `cutover` | asserted |
-| The deploy role wants an exact audience, repository, environment and branch, no wildcard | `check-infra.sh`, step `cutover`, which reads the role's trust out of the plan | asserted |
+| The deploy role wants an exact audience, repository, environment and branch, no wildcard, and the repository with its two ids | `check-infra.sh`, step `cutover`, which reads the role's trust out of the plan | asserted |
+| A deploy that cannot take the role uploads nothing | The first run, 2026-12-22: the role named the repository without its ids, GitHub's token has them, and AWS refused it. The job stopped before the deploy step | seen once, 2026-12-22 |
+| A run from another branch does not deploy | A run from the review branch, 2026-12-22: both jobs skipped by the workflow's own condition. The environment's rule and the role's were not reached | partly seen, 2026-12-22 |
 | The deploy script saves a release once and never writes over one | `check-deploy.sh` | asserted, against a stand-in |
 | The two AWS workflows read the four names from secrets, never from variables, and ask for the account number to be masked | `check-deploy.sh`, its last four cases | asserted |
 | A run's log does not print the four names or the account number | GitHub masks a secret's value in a log (GitHub Actions documentation), and the role step masks the account number when asked (`mask-aws-account-id`, its README). No run has happened yet to read | **a claim, as of 2026-12-20** |
