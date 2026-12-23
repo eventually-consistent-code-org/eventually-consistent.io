@@ -5,9 +5,10 @@ one back? This is the whole path, from an empty AWS account to the day DNS
 changes hands, with the commands.
 
 **Where it stands (2026-12-23): stage 0 is applied, and nothing past it.**
-The staging site exists on a `cloudfront.net` address, with the first
-release on it since 2026-12-23: the buckets, the distribution, a firewall with no rules, the
-two edge functions, the headers, the deploy role and three budget alarms.
+The staging site exists on a `cloudfront.net` address: the buckets, the
+distribution, a firewall with no rules, the two edge functions, the
+headers, the deploy role and three budget alarms. Two releases were
+deployed to it on 2026-12-23, and it was rolled back to the first.
 It is on CloudFront's flat-rate Free plan since 2026-12-22, see step 6
 below. No certificate was requested and no DNS record was touched.
 The site is served by GitHub Pages, by the same workflow as before, and
@@ -261,26 +262,27 @@ Exit 2 always means "refused, nothing uploaded."
 | A run from another branch does not deploy | A run from the review branch, 2026-12-22: both jobs skipped by the workflow's own condition. The environment's rule and the role's were not reached | partly seen, 2026-12-22 |
 | The deploy script saves a release once and never writes over one | `check-deploy.sh` | asserted, against a stand-in |
 | The two AWS workflows read the five names from secrets, never from variables, ask for the account number to be masked, and check the role's id is set before they take the role | `check-deploy.sh`, its last six cases | asserted |
-| A run's log does not print the four names or the account number as text | The whole log of the first good run, searched for each: 0 hits | seen once, 2026-12-23 |
-| Nor the role's id | It did, on that first run. It became a secret the same day, and that run's log was deleted. The next run shows whether it is masked | **a claim, as of 2026-12-23** |
+| A run's log does not print the four names or the account number as text | The whole logs of three good runs, two deploys and a rollback, searched for each: 0 hits | seen, 2026-12-23 |
+| Nor the role's id | The first run printed it. It became a secret the same day and that run's log was deleted. The two runs since print `***` in its place, and the same search still finds it in a kept copy of the first log | seen, 2026-12-23 |
 | The bucket refuses an overwrite of a saved release | Tried on the first release, 2026-12-23, by the owner's own user: an upload that did not ask first got AccessDenied from the bucket policy, one that asked got PreconditionFailed, and the number of versions did not change | seen once, 2026-12-23 |
 | GitHub puts the branch in the token's `ref` for a manual run | The role requires it, and AWS let the run from `main` in | seen once, 2026-12-23 |
 | Upload order, headers, no deletes | `check-deploy.sh` | asserted, against a stand-in |
 | A bad release, build or artifact is refused before any upload | `check-deploy.sh` | asserted, against a stand-in |
-| The real `aws` command accepts the script's calls | The first good deploy: 235 files, the artifact and its checksum, the invalidation, the live record. The rollback's download has not run yet | deploy seen once, 2026-12-23 |
-| The workflows run | The deploy workflow has. The rollback workflow has never been started | deploy seen once, 2026-12-23 |
+| The real `aws` command accepts the script's calls | Two deploys: 235 files each, the artifact and its checksum, the invalidation, the live record. One rollback: the download, the same 235 files, the invalidation, the live record | seen, 2026-12-23 |
+| The workflows run | Deploy twice, roll back once, each after the owner approved it | seen, 2026-12-23 |
 | The function behaves at the edge as it does under Node | Seven requests to the staging address on 2026-12-20: a moved address, a missing slash and `/journal/` each got their 301, http went to https, and a missing page and a doubled-slash path got a 404 and no redirect. The rest of the table has not been asked at the edge | partly seen, 2026-12-20 |
 | A missing page is a real 404, and carries the ready-made policy's headers | Four requests on 2026-12-22, after the policies were swapped: a 404 from the empty bucket, not a 403, with HSTS, no sniffing, the referrer policy and SAMEORIGIN, and without the three the outgoing function adds. The redirects answered the same way | seen once, 2026-12-22 |
-| A rollback works against the real thing | Nothing yet | **not done. Needs the staging site** |
+| A rollback works against the real thing | `150349f` rolled back to `23c69a3`, 2026-12-23, 3m29s: the live record went back to `23c69a3`, every object in the bucket was written again, and all 235 asked for at the edge came back right, 0 wrong. Both artifacts were left as they were | seen once, 2026-12-23 |
+| A rollback replaces pages that differ | Not shown by that run: nothing on the site changed between the two releases, so their files are identical | **not seen yet. Needs a release that changes a page** |
 
-The first half of the rehearsal is done (2026-12-23): a deploy, a look at
-every file it put up, and an overwrite that was refused. What is left is
-the rollback. It needs a second release, and a release is a commit on
-`main`, so it waits for the next merge.
+The rehearsal is done (2026-12-23): a deploy, a look at every file it put
+up, an overwrite that was refused, a second deploy, and a rollback to the
+first. The live record and the time on each object say the rollback
+happened. The pages can't, because the two releases hold the same files.
 
 ## TODO:
 
-# - Deploy a second release, roll back to the first, and record it here
+# - Roll back once across a release that changes a page, and look at that page
 # - Which workflow file may take the role is not pinned, only the branch
 # - Run the site's own checks against the staging address
 # - Watch the content security policy reports, then make it enforce
