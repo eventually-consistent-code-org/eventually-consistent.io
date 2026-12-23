@@ -38,7 +38,10 @@ EXPECTED = MappingProxyType({
         "aws_s3_bucket": 2,
         "aws_s3_bucket_public_access_block": 2,
         "aws_cloudfront_distribution": 1,
-        "aws_cloudfront_function": 1,
+        "aws_cloudfront_function": 2,
+        "aws_cloudfront_cache_policy": 0,
+        "aws_cloudfront_origin_request_policy": 0,
+        "aws_cloudfront_response_headers_policy": 0,
         "aws_wafv2_web_acl": 1,
         "aws_iam_role": 1,
         "aws_budgets_budget": 3,
@@ -50,13 +53,28 @@ EXPECTED = MappingProxyType({
         "aws_acm_certificate_validation": 1,
         "aws_s3_bucket": 2,
         "aws_cloudfront_distribution": 1,
+        "aws_cloudfront_function": 2,
+        "aws_cloudfront_cache_policy": 0,
+        "aws_cloudfront_origin_request_policy": 0,
+        "aws_cloudfront_response_headers_policy": 0,
         "aws_wafv2_web_acl": 1,
     }),
+})
+
+# The policies a behavior may name: AWS's own, by published id. The Free plan
+# refuses any of ours (CloudFront guide, features by pricing plan tier, and
+# the console's own words, both 2026-12-22)
+MANAGED_POLICIES = MappingProxyType({
+    "cache_policy_id": "658327ea-f89d-4fab-a63d-7e88639e58f6",
+    "response_headers_policy_id": "67f7725c-6f97-4210-82d7-5512b31e9d03",
 })
 
 # The most rules the firewall may carry: what the Free plan covers
 # (CloudFront guide, features by pricing plan tier, read 2026-12-20)
 FIREWALL_RULES_MAX = 5
+
+# When the two edge functions run: redirects going in, headers going out
+EDGE_EVENTS = ("viewer-request", "viewer-response")
 
 PUBLIC_SWITCHES = ("block_public_acls", "block_public_policy",
                    "ignore_public_acls", "restrict_public_buckets")
@@ -98,6 +116,24 @@ def access_block_findings(_stage, address, values):
             if values.get(switch) is not True]
 
 
+def behavior_findings(address, values):
+    """Every behavior uses AWS's own policies and runs both edge functions."""
+    out = []
+    behaviors = [*(values.get("default_cache_behavior") or [{}]),
+                 *(values.get("ordered_cache_behavior") or [])]
+    for behavior in behaviors:
+        for key, managed in MANAGED_POLICIES.items():
+            if behavior.get(key) != managed:
+                out.append(f"{address}: {key} is not AWS's own, and the Free plan refuses that")
+        if behavior.get("origin_request_policy_id"):
+            out.append(f"{address} forwards more to the origin than it needs")
+        events = tuple(sorted(item.get("event_type") or ""
+                              for item in behavior.get("function_association") or []))
+        if events != EDGE_EVENTS:
+            out.append(f"{address} runs functions on {events}, not on {EDGE_EVENTS}")
+    return out
+
+
 def distribution_findings(stage, address, values):
     """http goes to https, and the site's names are attached only at cutover."""
     out = []
@@ -116,6 +152,7 @@ def distribution_findings(stage, address, values):
     price_class = values.get("price_class")
     if price_class != "PriceClass_All":
         out.append(f"{address} is limited to {price_class}, and a flat-rate plan refuses that")
+    out.extend(behavior_findings(address, values))
     return out
 
 

@@ -21,6 +21,7 @@
 # What it holds:
 #   - the redirect list is what docs/redirect-manifest.md says
 #   - the edge function answers its table, the hostile half included
+#   - the headers function sends what cdn.tf lists, and leaves the rest alone
 #   - the code is formatted, and both modules validate against the pinned
 #     provider (the lockfile is read, never rewritten)
 #   - the staging plan touches no DNS and no certificate
@@ -166,6 +167,7 @@ else
 fi
 
 step function node "$code/functions/viewer-request.test.js"
+step headers node "$code/functions/viewer-response.test.js"
 step format tofu fmt -check -recursive "$code"
 
 site="$(prepare "$code" site)"
@@ -200,11 +202,11 @@ step no-zone refuses "validate_with_dns needs hosted_zone_id" \
   -var request_certificate=true -var validate_with_dns=true
 
 if [ "$failed" -gt 0 ]; then
-  echo "steps=10 failed=$failed"
+  echo "steps=11 failed=$failed"
   echo "the infrastructure code did not hold."
   exit 1
 fi
 
-echo "steps=10 failed=0"
+echo "steps=11 failed=0"
 echo "the infrastructure code held, and no account was touched."
 exit 0
