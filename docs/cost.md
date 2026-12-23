@@ -19,13 +19,11 @@ logging decision. Nothing here has been bought, provisioned or switched on.
 - **Still a step, not a default:** the infrastructure code picks no plan.
   Subscribing the distribution is done by hand after it exists, and no
   budget is created until an alarm address is given.
-- **Not on the Free plan yet (2026-12-22):** the subscription was asked
-  for and refused, and refused again after the one thing the console named,
-  a limit on edge locations, was taken off. Until that is settled the site
-  is on pay-as-you-go, and the firewall the plan needed is billed on its
-  own: $5.00 a month, by the hour, plus $0.60 per million requests (AWS
-  price list, read 2026-12-20). That is the whole of the first alarm's
-  $5, so expect that alarm if this is left as it is for a month.
+- **On the Free plan since 2026-12-22.** It was refused until the
+  distribution stopped using a price class and policies of our own; the
+  story is in [deploy.md](deploy.md), step 6. For the two days before that
+  the firewall was billed on its own, at $5.00 a month by the hour (AWS
+  price list, read 2026-12-20), so expect a few cents for it.
 
 ## Is the move worth making at all?
 
@@ -154,7 +152,9 @@ Four things to know before choosing:
   The Free plan covers that web ACL and up to five rules in it. A web ACL
   with no plan around it is billed by the month and by the rule.
 - **A plan rules out a few features,** staging distributions and real-time
-  logs among them. The design here uses none of them.
+  logs among them, and the Free and Pro plans take AWS's own cache and
+  headers policies only (CloudFront guide, read 2026-12-22). The design
+  here uses none of what is ruled out.
 - **Cancelling a paid plan** keeps the flat rate to the end of the billing
   cycle, then the distribution goes to pay-as-you-go. A Free plan cancels
   at once.
@@ -202,8 +202,8 @@ thresholds on 2026-12-20.
 
 ## TODO:
 
-# - Owner: the Free plan refused the distribution (#33). Either find out
-#   why and subscribe, or take the web ACL off: it is $5 a month alone
+# - Read the first bill after the subscription: the firewall should stop
+#   costing anything from 2026-12-23 on
 # - Read a budget after the tag has had a day, and see that it counts
 # - Re-read the always-free allowance and the edge function rate, then
 #   move them from claims into the price table

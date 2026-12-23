@@ -4,11 +4,11 @@ What happens to a build after it passes the checks, and how you put an old
 one back? This is the whole path, from an empty AWS account to the day DNS
 changes hands, with the commands.
 
-**Where it stands (2026-12-20): stage 0 is applied, and nothing past it.**
+**Where it stands (2026-12-22): stage 0 is applied, and nothing past it.**
 The staging site exists on a `cloudfront.net` address with an empty bucket
 behind it: the buckets, the distribution, a firewall with no rules, the
-edge function, the headers, the deploy role and three budget alarms. It is
-on pay-as-you-go: the Free plan was asked for and refused, see step 6
+two edge functions, the headers, the deploy role and three budget alarms.
+It is on CloudFront's flat-rate Free plan since 2026-12-22, see step 6
 below. No certificate was requested, no DNS record was touched, and
 nothing has been deployed to it yet. The site is served by GitHub Pages,
 by the same workflow as before, and stays that way until the owner
@@ -17,8 +17,8 @@ approves the cutover. What it costs is in [cost.md](cost.md).
 ## Outcome:
 
 - **Infrastructure as code**, in `infrastructure/terraform/`, run with
-  OpenTofu. A private bucket, a CloudFront distribution in front of it, one
-  small function at the edge, security headers, budget alarms and a deploy
+  OpenTofu. A private bucket, a CloudFront distribution in front of it, two
+  small functions at the edge, security headers, budget alarms and a deploy
   role. No server, no long-lived key.
 - **Four switches, all off.** With all four off, the code builds a staging
   site on a `cloudfront.net` address and touches no certificate and no DNS.
@@ -39,8 +39,9 @@ approves the cutover. What it costs is in [cost.md](cost.md).
 | Artifact bucket | One archive and one checksum per release, kept a year. Only the deploy role reads and writes it, and a saved release is written once: the bucket refuses an upload that would replace it |
 | Distribution | Serves the site over HTTPS, HTTP/2 and HTTP/3, compressed. HTTP is sent to HTTPS |
 | Firewall | A web ACL in front of the distribution, with no rules: it lets everything through and keeps no samples of requests. It is there because a flat-rate plan needs one attached. Applied 2026-12-20 |
-| Edge function | Real 301s for moved addresses, `www` to the apex in one hop, `/about` to `/about/`, and directory indexes |
-| Response headers | HSTS for a year on this host only (what Pages sends today), no sniffing, no framing, a referrer policy, and a content security policy that only reports for now |
+| Edge function, going in | Real 301s for moved addresses, `www` to the apex in one hop, `/about` to `/about/`, and directory indexes |
+| Response headers | AWS's ready-made security policy: HSTS for a year on this host only (as Pages sends today), no sniffing, a referrer policy, framing by the site itself only |
+| Edge function, going out | What the ready-made policy lacks: a content security policy that only reports for now, a permissions policy, and no framing at all. CloudFront does not run it when the origin answers an error, so the 404 page goes without these three |
 | Certificate | For the apex and `www`. Stage 1 |
 | Budget alarms | One per threshold in [cost.md](cost.md), by email |
 | Deploy role | What the deploy workflow becomes: write to the two buckets, invalidate this distribution. It cannot delete, and it cannot change infrastructure. Only a run started from `main`, in the `aws-production` environment of this repository, can take it |
@@ -127,29 +128,24 @@ repository says so.
    nothing to change, and the staging address answered the same seven
    requests the same way.
 
-   The subscription itself was refused, three times that day and once more
-   on 2026-12-22:
-
    ```bash
-   aws pricing-plan-manager create-subscription \
+   aws pricing-plan-manager create-subscription --region us-east-1 \
      --plan-family CloudFront --plan-tier FREE \
      --resource-arns "$(tofu output -raw distribution_arn)" "$(tofu output -raw firewall_arn)"
-   # ValidationException: The following resources are not eligible for
-   # this subscription tier: <the distribution>
    ```
 
-   The error names the distribution and gives no reason. The console says
-   more: on 2026-12-22 it said a flat-rate plan does not support a price
-   class, the setting that limits which edge locations serve a site. This
-   one was limited to the cheapest set. Now it uses all of them, applied
-   the same day, and the plan was refused again with the same words. So
-   that was a blocker or a notice, and not the whole answer.
+   It was refused four times before it worked. The error only says "not
+   eligible for this subscription tier" and names the distribution. The
+   reason is in the console, on the plan's own button, and there were two:
+   a price class, the setting that limits which edge locations serve a
+   site, and then custom cache and response headers policies, which start
+   at the Business plan. Both are gone from the code, and
+   `check-plan.py` refuses them from here on. Accepted 2026-12-22.
 
-   What is left to suspect, neither of them tested: the distribution has
-   no domain of its own yet, so it is on the default certificate, or it is
-   something about the account. The plan stays open in #33, and until it is
-   settled the web ACL is billed on its own. What that costs is in
-   [cost.md](cost.md), at the top.
+   Swapping a policy takes two applies. OpenTofu deletes the old one
+   before it changes the distribution, and AWS refuses to delete a policy
+   in use. Apply the distribution first
+   (`-target=aws_cloudfront_distribution.site`), then the rest.
 7. **Make the `aws-production` environment, with its two rules.** In the
    repository settings, under Environments: limit deployment branches to
    `main`, and add yourself as a required reviewer so a deploy waits for a
@@ -246,7 +242,10 @@ Exit 2 always means "refused, nothing uploaded."
 | The checks never call AWS | Plans run with the proxy pointed at a dead port; code that needs AWS fails there | asserted |
 | Redirects only ever stay on this site | `viewer-request.test.js`, the hostile half of its table | asserted |
 | The distribution has a firewall attached, it is one for CloudFront, it lets through by default and it carries no more rules than the Free plan covers | `check-infra.sh`, steps `staging` and `cutover` | asserted |
-| The distribution can be put on the Free plan | **Not true as of 2026-12-22.** `create-subscription` refused it three times on 2026-12-20, and again after the price class limit was taken off. "Not eligible for this subscription tier", naming the distribution. The rest of the reason is not known | **measured, and unexplained** |
+| The distribution is on the Free plan | `list-subscriptions`: tier FREE, status ACTIVE, and a second plan of this code still finds nothing to change | seen, 2026-12-22 |
+| The distribution uses AWS's own cache and headers policies, none of ours, and runs both edge functions | `check-infra.sh`, steps `staging` and `cutover` | asserted |
+| The outgoing function sends the three headers `cdn.tf` lists and leaves the rest alone | `check-infra.sh`, step `headers` | asserted, under Node |
+| At the edge, the outgoing function's DENY wins over the policy's SAMEORIGIN | AWS's documentation does not say. The function does not run on an error, and the bucket is empty, so there has been no page to look at. The first deploy shows it | **not known, as of 2026-12-22** |
 | The distribution is served from every edge location, which a flat-rate plan asks for | `check-infra.sh`, steps `staging` and `cutover` | asserted |
 | The deploy role wants an exact audience, repository, environment and branch, no wildcard | `check-infra.sh`, step `cutover`, which reads the role's trust out of the plan | asserted |
 | The deploy script saves a release once and never writes over one | `check-deploy.sh` | asserted, against a stand-in |
@@ -259,7 +258,7 @@ Exit 2 always means "refused, nothing uploaded."
 | The real `aws` command accepts the script's calls | Nothing yet | **a claim, as of 2026-12-19** |
 | The workflows run | Nothing yet. They have never been started | **a claim, as of 2026-12-19** |
 | The function behaves at the edge as it does under Node | Seven requests to the staging address on 2026-12-20: a moved address, a missing slash and `/journal/` each got their 301, http went to https, and a missing page and a doubled-slash path got a 404 and no redirect. The rest of the table has not been asked at the edge | partly seen, 2026-12-20 |
-| A missing page is a real 404, and carries the security headers | The same requests: a 404 from the empty bucket, not a 403, with all six headers on it | seen once, 2026-12-20 |
+| A missing page is a real 404, and carries the ready-made policy's headers | Four requests on 2026-12-22, after the policies were swapped: a 404 from the empty bucket, not a 403, with HSTS, no sniffing, the referrer policy and SAMEORIGIN, and without the three the outgoing function adds. The redirects answered the same way | seen once, 2026-12-22 |
 | A rollback works against the real thing | Nothing yet | **not done. Needs the staging site** |
 
 Every row in bold closes in one sitting once stage 0 exists: deploy to
@@ -270,11 +269,8 @@ tested, not proven.
 
 ## TODO:
 
-# - Owner: step 6 of the one-time setup, in #33. The Free plan refused the
-#   distribution, also without a price class limit. Look at the console
-#   again, try once the domain is attached, or take the firewall off
-# - If it ever subscribes, plan again: does the plan change anything on
-#   the distribution that this code would try to change back?
+# - At the first deploy, read the headers of a real page: are the content
+#   security policy, the permissions policy and DENY all on it?
 # - At the rehearsal, read the log of the first run and see that the four
 #   names and the account number are masked, not printed
 # - Rehearse a deploy and a rollback against staging, and record it here,

@@ -1,5 +1,5 @@
 #***************************************************************************
-# The distribution: one private origin, one behavior, one edge function
+# The distribution: one private origin, one behavior, two edge functions
 #***************************************************************************
 
 locals {
@@ -12,6 +12,33 @@ locals {
     "__REDIRECTS__",
     jsonencode(jsondecode(file("${path.module}/functions/redirects.json")))
   )
+
+  # What the ready-made headers policy below does not send, or sends weaker.
+  # Lowercase names: CloudFront asks for that in a function.
+  viewer_response_headers = {
+    "content-security-policy-report-only" = var.content_security_policy
+    "permissions-policy"                  = "camera=(), geolocation=(), microphone=(), payment=()"
+    "x-frame-options"                     = "DENY"
+  }
+
+  viewer_response_code = replace(
+    file("${path.module}/functions/viewer-response.js"),
+    "__HEADERS__",
+    jsonencode(local.viewer_response_headers)
+  )
+
+  # AWS's own policies, by their published ids. The Free plan refuses a
+  # distribution with a cache or headers policy of our own (said by the
+  # CloudFront console, 2026-12-22). They are written out, not looked up, so
+  # the plan can be checked without asking AWS. Both read back 2026-12-22.
+  #
+  # CachingOptimized: nothing varies the cache key, and the Cache-Control
+  # header the deploy sets on every file decides (scripts/deploy-site.sh),
+  # between a second and a year.
+  managed_cache_policy = "658327ea-f89d-4fab-a63d-7e88639e58f6"
+  # SecurityHeadersPolicy: HSTS for a year on this host only, no sniffing,
+  # a referrer policy, and framing by the site itself only.
+  managed_headers_policy = "67f7725c-6f97-4210-82d7-5512b31e9d03"
 
   # Which certificate goes on the distribution. Validated here when this
   # code owns the validation records, taken as it stands when it does not.
@@ -39,76 +66,12 @@ resource "aws_cloudfront_function" "viewer_request" {
   code    = local.viewer_request_code
 }
 
-# How long the edge keeps a file is decided per file, by the Cache-Control
-# header the deploy sets (scripts/deploy-site.sh). The policy only sets the
-# limits, and keeps cookies, headers and query strings out of the cache key.
-resource "aws_cloudfront_cache_policy" "site" {
-  name        = "${var.project}-site"
-  comment     = "Origin Cache-Control decides; nothing varies the cache key."
-  min_ttl     = 0
-  default_ttl = 300
-  max_ttl     = 31536000
-
-  parameters_in_cache_key_and_forwarded_to_origin {
-    enable_accept_encoding_brotli = true
-    enable_accept_encoding_gzip   = true
-
-    cookies_config {
-      cookie_behavior = "none"
-    }
-
-    headers_config {
-      header_behavior = "none"
-    }
-
-    query_strings_config {
-      query_string_behavior = "none"
-    }
-  }
-}
-
-resource "aws_cloudfront_response_headers_policy" "site" {
-  name    = "${var.project}-site"
-  comment = "Security headers. The content security policy only reports, for now."
-
-  security_headers_config {
-    # Same promise GitHub Pages makes for the site today: a year, this host
-    # only. Subdomains are left out on purpose, other things live on them.
-    strict_transport_security {
-      access_control_max_age_sec = 31556952
-      include_subdomains         = false
-      preload                    = false
-      override                   = true
-    }
-
-    content_type_options {
-      override = true
-    }
-
-    frame_options {
-      frame_option = "DENY"
-      override     = true
-    }
-
-    referrer_policy {
-      referrer_policy = "strict-origin-when-cross-origin"
-      override        = true
-    }
-  }
-
-  custom_headers_config {
-    items {
-      header   = "Content-Security-Policy-Report-Only"
-      value    = var.content_security_policy
-      override = true
-    }
-
-    items {
-      header   = "Permissions-Policy"
-      value    = "camera=(), geolocation=(), microphone=(), payment=()"
-      override = true
-    }
-  }
+resource "aws_cloudfront_function" "viewer_response" {
+  name    = "${var.project}-viewer-response"
+  runtime = "cloudfront-js-2.0"
+  comment = "Adds the security headers the managed policy does not send."
+  publish = true
+  code    = local.viewer_response_code
 }
 
 resource "aws_cloudfront_distribution" "site" {
@@ -136,12 +99,17 @@ resource "aws_cloudfront_distribution" "site" {
     cached_methods             = ["GET", "HEAD"]
     viewer_protocol_policy     = "redirect-to-https"
     compress                   = true
-    cache_policy_id            = aws_cloudfront_cache_policy.site.id
-    response_headers_policy_id = aws_cloudfront_response_headers_policy.site.id
+    cache_policy_id            = local.managed_cache_policy
+    response_headers_policy_id = local.managed_headers_policy
 
     function_association {
       event_type   = "viewer-request"
       function_arn = aws_cloudfront_function.viewer_request.arn
+    }
+
+    function_association {
+      event_type   = "viewer-response"
+      function_arn = aws_cloudfront_function.viewer_response.arn
     }
   }
 
