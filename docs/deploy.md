@@ -4,15 +4,14 @@ What happens to a build after it passes the checks, and how you put an old
 one back? This is the whole path, from an empty AWS account to the day DNS
 changes hands, with the commands.
 
-**Where it stands (2026-12-22): stage 0 is applied, and nothing past it.**
-The staging site exists on a `cloudfront.net` address with an empty bucket
-behind it: the buckets, the distribution, a firewall with no rules, the
+**Where it stands (2026-12-23): stage 0 is applied, and nothing past it.**
+The staging site exists on a `cloudfront.net` address, with the first
+release on it since 2026-12-23: the buckets, the distribution, a firewall with no rules, the
 two edge functions, the headers, the deploy role and three budget alarms.
 It is on CloudFront's flat-rate Free plan since 2026-12-22, see step 6
-below. No certificate was requested, no DNS record was touched, and
-nothing has been deployed to it yet. The site is served by GitHub Pages,
-by the same workflow as before, and stays that way until the owner
-approves the cutover. What it costs is in [cost.md](cost.md).
+below. No certificate was requested and no DNS record was touched.
+The site is served by GitHub Pages, by the same workflow as before, and
+stays that way until the owner approves the cutover. What it costs is in [cost.md](cost.md).
 
 ## Outcome:
 
@@ -245,38 +244,33 @@ Exit 2 always means "refused, nothing uploaded."
 | The distribution is on the Free plan | `list-subscriptions`: tier FREE, status ACTIVE, and a second plan of this code still finds nothing to change | seen, 2026-12-22 |
 | The distribution uses AWS's own cache and headers policies, none of ours, and runs both edge functions | `check-infra.sh`, steps `staging` and `cutover` | asserted |
 | The outgoing function sends the three headers `cdn.tf` lists and leaves the rest alone | `check-infra.sh`, step `headers` | asserted, under Node |
-| At the edge, the outgoing function's DENY wins over the policy's SAMEORIGIN | AWS's documentation does not say. The function does not run on an error, and the bucket is empty, so there has been no page to look at. The first deploy shows it | **not known, as of 2026-12-22** |
+| At the edge, the outgoing function's DENY wins over the policy's SAMEORIGIN | Every one of the 178 files served on 2026-12-23 carried DENY, the permissions policy and the content security policy. AWS's documentation does not promise it | seen, 2026-12-23 |
+| What staging serves is what was uploaded | All 235 objects asked for at the edge on 2026-12-23: 178 came back byte for byte with a 200, 57 answered 301 as moved addresses, 0 wrong. A missing page got the site's own 404 page | seen once, 2026-12-23 |
 | The distribution is served from every edge location, which a flat-rate plan asks for | `check-infra.sh`, steps `staging` and `cutover` | asserted |
 | The deploy role wants an exact audience, repository, environment and branch, no wildcard, and the repository with its two ids | `check-infra.sh`, step `cutover`, which reads the role's trust out of the plan | asserted |
 | A deploy that cannot take the role uploads nothing | The first run, 2026-12-22: the role named the repository without its ids, GitHub's token has them, and AWS refused it. The job stopped before the deploy step | seen once, 2026-12-22 |
 | A run from another branch does not deploy | A run from the review branch, 2026-12-22: both jobs skipped by the workflow's own condition. The environment's rule and the role's were not reached | partly seen, 2026-12-22 |
 | The deploy script saves a release once and never writes over one | `check-deploy.sh` | asserted, against a stand-in |
 | The two AWS workflows read the four names from secrets, never from variables, and ask for the account number to be masked | `check-deploy.sh`, its last four cases | asserted |
-| A run's log does not print the four names or the account number | GitHub masks a secret's value in a log (GitHub Actions documentation), and the role step masks the account number when asked (`mask-aws-account-id`, its README). No run has happened yet to read | **a claim, as of 2026-12-20** |
-| The bucket refuses an overwrite of a saved release | The policy in `storage.tf`, and the S3 guide on enforcing conditional writes. Not tried on a bucket | **a claim, as of 2026-12-19** |
-| GitHub puts the branch in the token's `ref` for a manual run | GitHub's OIDC reference and the IAM condition keys reference | **a claim, as of 2026-12-19** |
+| A run's log does not print the four names or the account number as text | The whole log of the first good run, searched for each: 0 hits | seen once, 2026-12-23 |
+| The bucket refuses an overwrite of a saved release | Tried on the first release, 2026-12-23, by the owner's own user: an upload that did not ask first got AccessDenied from the bucket policy, one that asked got PreconditionFailed, and the number of versions did not change | seen once, 2026-12-23 |
+| GitHub puts the branch in the token's `ref` for a manual run | The role requires it, and AWS let the run from `main` in | seen once, 2026-12-23 |
 | Upload order, headers, no deletes | `check-deploy.sh` | asserted, against a stand-in |
 | A bad release, build or artifact is refused before any upload | `check-deploy.sh` | asserted, against a stand-in |
-| The real `aws` command accepts the script's calls | Nothing yet | **a claim, as of 2026-12-19** |
-| The workflows run | Nothing yet. They have never been started | **a claim, as of 2026-12-19** |
+| The real `aws` command accepts the script's calls | The first good deploy: 235 files, the artifact and its checksum, the invalidation, the live record. The rollback's download has not run yet | deploy seen once, 2026-12-23 |
+| The workflows run | The deploy workflow has. The rollback workflow has never been started | deploy seen once, 2026-12-23 |
 | The function behaves at the edge as it does under Node | Seven requests to the staging address on 2026-12-20: a moved address, a missing slash and `/journal/` each got their 301, http went to https, and a missing page and a doubled-slash path got a 404 and no redirect. The rest of the table has not been asked at the edge | partly seen, 2026-12-20 |
 | A missing page is a real 404, and carries the ready-made policy's headers | Four requests on 2026-12-22, after the policies were swapped: a 404 from the empty bucket, not a 403, with HSTS, no sniffing, the referrer policy and SAMEORIGIN, and without the three the outgoing function adds. The redirects answered the same way | seen once, 2026-12-22 |
 | A rollback works against the real thing | Nothing yet | **not done. Needs the staging site** |
 
-Every row in bold closes in one sitting once stage 0 exists: deploy to
-staging, load it, roll back, load it again, then try the two things that
-should be refused (an upload over a saved release, and a run from a branch
-that is not `main`). Until that rehearsal happens, the deploy side is
-tested, not proven.
+The first half of the rehearsal is done (2026-12-23): a deploy, a look at
+every file it put up, and an overwrite that was refused. What is left is
+the rollback. It needs a second release, and a release is a commit on
+`main`, so it waits for the next merge.
 
 ## TODO:
 
-# - At the first deploy, read the headers of a real page: are the content
-#   security policy, the permissions policy and DENY all on it?
-# - At the rehearsal, read the log of the first run and see that the four
-#   names and the account number are masked, not printed
-# - Rehearse a deploy and a rollback against staging, and record it here,
-#   with the two refusals: an overwrite of a release, a run from a branch
+# - Deploy a second release, roll back to the first, and record it here
 # - Which workflow file may take the role is not pinned, only the branch
 # - Run the site's own checks against the staging address
 # - Watch the content security policy reports, then make it enforce

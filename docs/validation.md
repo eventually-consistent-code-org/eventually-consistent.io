@@ -126,11 +126,10 @@ Better said here than found out later:
   their own step (2026-12-19). Every red proof above was made on a Mac, in
   the VM. Nobody has watched the workflow itself fail yet.
 - Most of AWS. The checks themselves touch no account: `infra` plans
-  against nothing and `deploy` talks to a stand-in. A staging site exists
-  since 2026-12-20 and nothing has been deployed to it. Whether the real `aws` command
-  takes the deploy script's calls, whether the two manual workflows run,
-  and whether a rollback works are open until a staging rehearsal
-  ([deploy.md](deploy.md) lists them).
+  against nothing and `deploy` talks to a stand-in. The first real deploy
+  to staging was on 2026-12-23 and held, by hand and not by one of these
+  checks. The rollback has not been tried on the real thing yet
+  ([deploy.md](deploy.md) lists what is seen and what is not).
 - Chromium only. No Safari, no Firefox.
 - No screen reader pass, and an automated accessibility scan finds a
   minority of problems. A clean scan is a floor.
