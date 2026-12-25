@@ -52,9 +52,15 @@ vm.runInContext(source + '\nthis.handler = handler;', sandbox);
 
 
 // What the visitor gets when the site answered with these headers
-function answer(status, sent) {
-    return sandbox.handler({ response: { statusCode: status, headers: sent || {} } });
+function answer(status, sent, host) {
+    return sandbox.handler({
+        request: { headers: host ? { host: { value: host } } : {} },
+        response: { statusCode: status, headers: sent || {} }
+    });
 }
+
+// Is this host kept out of search engines?
+const hidden = (host) => (answer(200, {}, host).headers['x-robots-tag'] || {}).value === 'noindex';
 
 const page = answer(200, {
     'content-type': { value: 'text/html; charset=utf-8' },
@@ -77,6 +83,12 @@ const cases = [
     ['an answer with no headers gets them too', Object.keys(answer(200).headers).length === Object.keys(headers).length],
     ['every name is lowercase, or CloudFront answers with an error',
         Object.keys(page.headers).every((name) => name === name.toLowerCase())],
+    ['the staging address is kept out of search engines', hidden('d111111abcdef8.cloudfront.net')],
+    ['however it is typed', hidden('D111111ABCDEF8.CloudFront.net')],
+    ['the real site never is', !hidden('eventually-consistent.io') && !hidden('www.eventually-consistent.io')],
+    ['nor a host that only looks like staging',
+        !hidden('d1.cloudfront.net.example.com') && !hidden('cloudfront.net.eventually-consistent.io')],
+    ['nor an answer to a request with no host', !hidden('')],
     ['no value can start a second header', Object.values(headers).every((text) => !/[\r\n]/.test(text))],
 ];
 const failed = cases.filter(([, ok]) => !ok);
