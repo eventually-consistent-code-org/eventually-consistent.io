@@ -56,7 +56,12 @@
     </div>
     <div class="ec-flagship__art">
       {{- with $logo }}
-      <img src="{{ .RelPermalink }}" alt="{{ $.Params.logo_alt | default (printf "%s logo" $.Title) }}" width="{{ .Width }}" height="{{ .Height }}" decoding="async">
+      {{- /* The size it is shown at, 200 tall at most, not the file's size. The
+             browser holds that space while the picture is on its way, so the
+             text under it does not jump. tests/browser layout-shift holds this. */ -}}
+      {{- $tall := math.Min .Height 200 | int }}
+      {{- $wide := math.Round (div (mul .Width $tall 1.0) .Height) | int }}
+      <img src="{{ .RelPermalink }}" alt="{{ $.Params.logo_alt | default (printf "%s logo" $.Title) }}" width="{{ $wide }}" height="{{ $tall }}" decoding="async">
       {{- else }}
       <span class="ec-flagship__wordmark" aria-hidden="true">{{ .Title }}</span>
       {{- end }}

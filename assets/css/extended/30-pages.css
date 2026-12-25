@@ -69,7 +69,6 @@
   font-weight: 500;
   color: var(--ec-ink-2);
 }
-.ec-product__hero .ec-flagship__art img { max-height: 200px; width: auto; }
 
 /* ---------------- Not found ---------------- */
 .ec-notfound__code {
