@@ -39,10 +39,10 @@ scripts/check-all.sh public
 | `secrets` | `check-secrets.sh` | gitleaks finds nothing in the history (or in the files, where there is no history) |
 | `cost` | `estimate-cost.py --check docs/cost.md` | The cost table in [cost.md](cost.md) is what the prices and planning numbers add up to; a price read more than 120 days ago is reported as stale |
 | `mockups` | `check-mockups.py <build>` | Every picture served from `/img/mockups/` sits in a mockup figure whose caption opens with "Design mockup, not a screenshot.", has alt text, and is in the build |
-| `infra` | `check-infra.sh <build>` | The infrastructure code, without an account: the edge redirect list is what [redirect-manifest.md](redirect-manifest.md) says and answers every alias page in the build; the edge function going in holds its table of 53 cases, and the one going out its 11; the distribution uses AWS's own cache and headers policies, which is all the Free plan takes; the code is formatted; both modules validate against the pinned provider; the staging plan touches no DNS and no certificate; the cutover plan touches five records and none of them mail; the deploy role wants an exact audience, repository, environment and branch; a stage switched on out of order does not plan. Credentials are placeholders and the plans run with the network to AWS cut |
+| `infra` | `check-infra.sh <build>` | The infrastructure code, without an account: the edge redirect list is what [redirect-manifest.md](redirect-manifest.md) says and answers every alias page in the build; the edge function going in holds its table of 53 cases, and the one going out its 16; the distribution uses AWS's own cache and headers policies, which is all the Free plan takes; the code is formatted; both modules validate against the pinned provider; the staging plan touches no DNS and no certificate; the cutover plan touches five records and none of them mail; the deploy role wants an exact audience, repository, environment and branch; a stage switched on out of order does not plan. Credentials are placeholders and the plans run with the network to AWS cut |
 | `deploy` | `check-deploy.sh` | The deploy and rollback script against a stand-in for `aws` (77 cases): the artifact is saved before the site changes and is never written over, assets go up before pages and pages before feeds, each kind of file gets its cache header, nothing is deleted, and a bad release, build or artifact is refused before any upload. The last six cases read the two AWS workflows: the five names come from secrets, the account number is masked, and the role's id is checked before the role is taken |
 | `links` | `check-links.sh` | Outside links on the product, About and privacy pages answer |
-| `browser` | `check-browser.sh` | 78 tests in a real browser: every route loads and holds its shape at phone and desktop width, navigation works at 320px with scripts off, search says where it stands, an accessibility scan is clean, a new post leads, a draft and a future post are nowhere, missing artwork falls back |
+| `browser` | `check-browser.sh` | 105 tests in a real browser: every route loads and holds its shape at phone and desktop width, navigation works at 320px with scripts off, search says where it stands, an accessibility scan is clean, a new post leads, a draft and a future post are nowhere, missing artwork falls back, nothing moves when a picture arrives late, and Tab reaches everything in order with a visible ring |
 
 The frontmatter rules (required product fields, unique product ids, allowed
 link schemes, known categories, aliases that don't collide) live in the
@@ -75,6 +75,11 @@ last done.
 | `infra`, the edge locations | The distribution limited to the cheapest price class again, in a scratch copy | Caught: `staging` and `cutover` both failed, exit 1 (2026-12-22) |
 | `infra`, the policies and the headers | Eight breaks, one at a time, each in a scratch copy: a cache policy of our own, a headers policy of our own, a different ready-made policy, the outgoing function not attached, framing loosened, the permissions policy dropped, a header name with capitals, a function that wipes the other headers | 8 of 8 caught: the first four by `staging` and `cutover`, the rest by `headers`, exit 1 each time; the code as written passed as the control (2026-12-22) |
 | `infra`, the repository's ids | Two breaks, each in a scratch copy: the repository given without its ids, and the ids stripped on the way into the role's trust | 2 of 2 caught: the variable's own rule refused the first, `cutover` the second, exit 1 each time; the code as written passed as the control (2026-12-22) |
+| `browser`, the late picture | The pages as they were before the fix, then the fixed page with the logo's size taken out | 10 of 12 failed each time in Chromium, the home page's two held; the fixed pages passed 60 of 60 in five browsers (2026-12-25) |
+| `browser`, the keyboard walk | The ring around the cards removed; a tab order forced on header links | 4 of 15 failed, then 15 of 15; the pages as written passed (2026-12-25) |
+| `infra`, staging kept out of search | Seen at the edge before the rule was applied, by `check-host.py` | 178 of 178 files reported, exit 1; 0 after (2026-12-25) |
+| `check-host.py`, run by hand | A byte added to a page, a page that is not up, a moved address with the wrong target, a published page marked draft, an address with a path on it, a folder with no build | 6 of 6 caught: exit 1 for the first four, exit 2 for the last two (2026-12-25) |
+| `in-vm.sh`, a VM that restarts | A stand-in for `tart` that reports a new start part way through | Stopped within seconds, exit 2; a command that exits 3 still exits 3 (2026-12-25) |
 | `deploy`, the role's id | Four breaks, each in a scratch copy: the id read from a variable, the id not read from the secret, the check on it loosened, the check moved after the role is taken. The check itself was also run with nothing, half an id and an ARN | 4 of 4 caught, exit 1 each time; the check refused all three and let a well-formed id through (2026-12-23) |
 | `browser` | A copy of the site broken 7 ways, one at a time: search silent on no results, the journal oldest first, a page wider than a phone, links told apart by color alone, navigation hidden, missing artwork as a broken image, the fixture shipping | 7 of 7 caught, each by the test written for it (2026-12-19) |
 | `check-all.sh` | The `static` failure above | `held=14 failed=1`, exit 1 (2026-12-19) |
@@ -131,11 +136,14 @@ Better said here than found out later:
   deploys to staging and one rollback were run on 2026-12-23 and held,
   looked at by hand and not by one of these checks
   ([deploy.md](deploy.md) lists what is seen and what is not).
-- Chromium only. No Safari, no Firefox.
+- Every pull request runs Chromium only. Firefox, WebKit (Safari's engine,
+  not Safari) and two phones are run by hand with `BROWSERS`, last on
+  2026-12-25 ([staging-report.md](staging-report.md)).
 - No screen reader pass, and an automated accessibility scan finds a
   minority of problems. A clean scan is a floor.
-- The live host. Status codes and content types are checked against a local
-  server; `check-outputs.py --base-url` can ask the real one after a deploy.
+- The live host, unless you ask. `check-host.py <build> https://<host>`
+  compares a running host with a build, file by file, and is run by hand
+  after a deploy.
 - Page speed. No Lighthouse run is part of this.
 
 ## TODO:
@@ -143,7 +151,7 @@ Better said here than found out later:
 # - Make the workflow fail once on a pull request, on purpose, and record it here
 # - A one-color SVG mark for the Safari pinned-tab link, then drop the
 #   known-list entry
-# - `check-outputs.py --base-url` against the live site after each deploy
-# - A second browser
+# - `check-host.py` against the host after each deploy, by itself
+# - A second browser on every pull request
 
 More to come...

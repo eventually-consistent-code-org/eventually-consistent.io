@@ -41,7 +41,7 @@ stays that way until the owner approves the cutover. What it costs is in [cost.m
 | Firewall | A web ACL in front of the distribution, with no rules: it lets everything through and keeps no samples of requests. It is there because a flat-rate plan needs one attached. Applied 2026-12-20 |
 | Edge function, going in | Real 301s for moved addresses, `www` to the apex in one hop, `/about` to `/about/`, and directory indexes |
 | Response headers | AWS's ready-made security policy: HSTS for a year on this host only (as Pages sends today), no sniffing, a referrer policy, framing by the site itself only |
-| Edge function, going out | What the ready-made policy lacks: a content security policy that only reports for now, a permissions policy, and no framing at all. CloudFront does not run it when the origin answers an error, so the 404 page goes without these three |
+| Edge function, going out | What the ready-made policy lacks: a content security policy that only reports for now, a permissions policy, and no framing at all. It also says `noindex` on a `cloudfront.net` address, and only there. CloudFront does not run it when the origin answers an error, so the 404 page goes without these three |
 | Certificate | For the apex and `www`. Stage 1 |
 | Budget alarms | One per threshold in [cost.md](cost.md), by email |
 | Deploy role | What the deploy workflow becomes: write to the two buckets, invalidate this distribution. It cannot delete, and it cannot change infrastructure. Only a run started from `main`, in the `aws-production` environment of this repository, can take it |
@@ -253,6 +253,7 @@ Exit 2 always means "refused, nothing uploaded."
 | The distribution has a firewall attached, it is one for CloudFront, it lets through by default and it carries no more rules than the Free plan covers | `check-infra.sh`, steps `staging` and `cutover` | asserted |
 | The distribution is on the Free plan | `list-subscriptions`: tier FREE, status ACTIVE, and a second plan of this code still finds nothing to change | seen, 2026-12-22 |
 | The distribution uses AWS's own cache and headers policies, none of ours, and runs both edge functions | `check-infra.sh`, steps `staging` and `cutover` | asserted |
+| Staging is kept out of search engines, and the real site never is | `viewer-response.test.js`, five of its cases. At the edge: 178 of 178 files on the staging address said `noindex` | asserted under Node, seen 2026-12-25 |
 | The outgoing function sends the three headers `cdn.tf` lists and leaves the rest alone | `check-infra.sh`, step `headers` | asserted, under Node |
 | At the edge, the outgoing function's DENY wins over the policy's SAMEORIGIN | Every one of the 178 files served on 2026-12-23 carried DENY, the permissions policy and the content security policy. AWS's documentation does not promise it | seen, 2026-12-23 |
 | What staging serves is what was uploaded | All 235 objects asked for at the edge on 2026-12-23: 178 came back byte for byte with a 200, 57 answered 301 as moved addresses, 0 wrong. A missing page got the site's own 404 page | seen once, 2026-12-23 |
@@ -284,7 +285,6 @@ happened. The pages can't, because the two releases hold the same files.
 
 # - Roll back once across a release that changes a page, and look at that page
 # - Which workflow file may take the role is not pinned, only the branch
-# - Run the site's own checks against the staging address
 # - Watch the content security policy reports, then make it enforce
 # - Write the cutover runbook (Phase 6): old DNS values, the order, the way back
 # - A metric and an alarm for a failed deploy, once there is a deploy to fail
