@@ -143,6 +143,26 @@ send() {
 }
 
 
+# The id of the VM's current start, or nothing when it does not answer. (The
+# start time would do, but it moves when the clock is set.) Asked in the
+# background with a limit, since a VM on its way down can hang the call.
+boot_of() {
+  tart exec "$vm" sysctl -n kern.bootsessionuuid >"$work/boot" 2>/dev/null &
+  asked=$!
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    if ! kill -0 "$asked" 2>/dev/null; then
+      break
+    fi
+    sleep 0.5
+  done
+  if kill "$asked" 2>/dev/null; then
+    : > "$work/boot"
+  fi
+  wait "$asked" 2>/dev/null || true
+  cat "$work/boot"
+}
+
+
 # Main
 echo "copying the working tree into $vm..."
 
@@ -244,7 +264,28 @@ done
 
 echo "running in $vm ($(tart exec "$vm" sw_vers -productVersion), $(tart exec "$vm" sh -c "$there/bin/hugo version" | cut -d' ' -f1-2)):$quoted"
 status=0
-tart exec "$vm" bash -c "cd $there/site && export PATH=$there/bin:$there/venv/bin:\$PATH HUGO=$there/bin/hugo BUILD=$there/build npm_config_cache=$there/npm-cache PLAYWRIGHT_BROWSERS_PATH=$there/browsers && $quoted" || status=$?
+booted="$(boot_of)"
+tart exec "$vm" bash -c "cd $there/site && export PATH=$there/bin:$there/venv/bin:\$PATH HUGO=$there/bin/hugo BUILD=$there/build npm_config_cache=$there/npm-cache PLAYWRIGHT_BROWSERS_PATH=$there/browsers && $quoted" &
+running=$!
+
+# A VM that restarts mid-run leaves the line above waiting for good (seen
+# 2026-12-24: a kernel panic over there, nine hours of silence here). So
+# it is asked now and then which start this is. No answer is not a restart: a
+# busy VM can be slow to say.
+#   Atomicity: one question, one answer. Visibility: the answer comes from
+#   the VM's kernel, not from a file. Ordering: this loop is the only
+#   thing that stops the run.
+while kill -0 "$running" 2>/dev/null; do
+  sleep 5
+  now="$(boot_of)"
+  if [ -n "$now" ] && [ "$now" != "$booted" ]; then
+    kill "$running" 2>/dev/null || true
+    wait "$running" 2>/dev/null || true
+    echo "$vm restarted during the run... there is no result." >&2
+    exit 2
+  fi
+done
+wait "$running" || status=$?
 
 # A VM that went away mid-run looks like a failed check unless it is asked
 if ! tart exec "$vm" true >/dev/null 2>&1; then
