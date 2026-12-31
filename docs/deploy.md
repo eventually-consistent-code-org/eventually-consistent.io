@@ -4,11 +4,11 @@ What happens to a build after it passes the checks, and how you put an old
 one back? This is the whole path, from an empty AWS account to the day DNS
 changes hands, with the commands.
 
-**Where it stands (2026-12-23): stage 0 is applied, and nothing past it.**
+**Where it stands (2026-12-30): stage 0 is applied, and nothing past it.**
 The staging site exists on a `cloudfront.net` address: the buckets, the
 distribution, a firewall with no rules, the two edge functions, the
-headers, the deploy role and three budget alarms. Two releases were
-deployed to it on 2026-12-23, and it was rolled back to the first.
+headers, the deploy role and three budget alarms. Three releases have been
+deployed to it since 2026-12-23, and it was rolled back twice.
 It is on CloudFront's flat-rate Free plan since 2026-12-22, see step 6
 below. No certificate was requested and no DNS record was touched.
 The site is served by GitHub Pages, by the same workflow as before, and
@@ -180,7 +180,9 @@ create.
 Actions > Deploy to AWS (manual) > Run workflow > type "deploy"
 ```
 
-Only from `main`, only by hand. What it does, in order:
+Only from `main`, only by hand. It builds, then waits for the owner's
+approval. The build is kept for seven days: approve later than that and the
+run fails before it reaches AWS, so start a new one. What it does, in order:
 
 1. Builds the site the way production does and runs the build's checks.
 2. Saves the build as `releases/<commit>.tar.gz` with its checksum. If that
@@ -274,16 +276,18 @@ Exit 2 always means "refused, nothing uploaded."
 | The function behaves at the edge as it does under Node | Seven requests to the staging address on 2026-12-20: a moved address, a missing slash and `/journal/` each got their 301, http went to https, and a missing page and a doubled-slash path got a 404 and no redirect. The rest of the table has not been asked at the edge | partly seen, 2026-12-20 |
 | A missing page is a real 404, and carries the ready-made policy's headers | Four requests on 2026-12-22, after the policies were swapped: a 404 from the empty bucket, not a 403, with HSTS, no sniffing, the referrer policy and SAMEORIGIN, and without the three the outgoing function adds. The redirects answered the same way | seen once, 2026-12-22 |
 | A rollback works against the real thing | `150349f` rolled back to `23c69a3`, 2026-12-23, 3m29s: the live record went back to `23c69a3`, every object in the bucket was written again, and all 235 asked for at the edge came back right, 0 wrong. Both artifacts were left as they were | seen once, 2026-12-23 |
-| A rollback replaces pages that differ | Not shown by that run: nothing on the site changed between the two releases, so their files are identical | **not seen yet. Needs a release that changes a page** |
+| A rollback replaces pages that differ | `fbd70a9` rolled back to `23c69a3`, 2026-12-28, 3m42s. Every product page differs between the two: all 178 files matched the old release afterwards, and the same check against the new one found 79 wrong | seen once, 2026-12-28 |
 
 The rehearsal is done (2026-12-23): a deploy, a look at every file it put
 up, an overwrite that was refused, a second deploy, and a rollback to the
 first. The live record and the time on each object say the rollback
 happened. The pages can't, because the two releases hold the same files.
+So it was done again on 2026-12-28, across a release that changed every
+product page, and there the pages say it too
+([staging-report.md](staging-report.md)).
 
 ## TODO:
 
-# - Roll back once across a release that changes a page, and look at that page
 # - Which workflow file may take the role is not pinned, only the branch
 # - Watch the content security policy reports, then make it enforce
 # - Write the cutover runbook (Phase 6): old DNS values, the order, the way back

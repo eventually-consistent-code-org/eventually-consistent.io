@@ -78,6 +78,7 @@ last done.
 | `browser`, the late picture | The pages as they were before the fix, then the fixed page with the logo's size taken out | 10 of 12 failed each time in Chromium, the home page's two held; the fixed pages passed 60 of 60 in five browsers (2026-12-25) |
 | `browser`, the keyboard walk | The ring around the cards removed; a tab order forced on header links | 4 of 15 failed, then 15 of 15; the pages as written passed (2026-12-25) |
 | `infra`, staging kept out of search | Seen at the edge before the rule was applied, by `check-host.py` | 178 of 178 files reported, exit 1; 0 after (2026-12-25) |
+| `browser`, the keyboard walk's timing | The walk as it was, repeated 40 times in two browsers, next to the one that waits for the page to hold still | The old one failed 13 of 293 times on a page whose link back to the top fades in late: it pressed Tab before the link was there. The one that waits passed 180 of 180, and 40 of 40 on the page that had failed (2026-12-31) |
 | `check-host.py`, run by hand | A byte added to a page, a page that is not up, a moved address with the wrong target, a published page marked draft, an address with a path on it, a folder with no build | 6 of 6 caught: exit 1 for the first four, exit 2 for the last two (2026-12-25) |
 | `in-vm.sh`, a VM that restarts | A stand-in for `tart` that reports a new start part way through | Stopped within seconds, exit 2; a command that exits 3 still exits 3 (2026-12-25) |
 | `deploy`, the role's id | Four breaks, each in a scratch copy: the id read from a variable, the id not read from the secret, the check on it loosened, the check moved after the role is taken. The check itself was also run with nothing, half an id and an ARN | 4 of 4 caught, exit 1 each time; the check refused all three and let a well-formed id through (2026-12-23) |
@@ -132,15 +133,16 @@ Better said here than found out later:
   their own step (2026-12-19). Every red proof above was made on a Mac, in
   the VM. Nobody has watched the workflow itself fail yet.
 - Most of AWS. The checks themselves touch no account: `infra` plans
-  against nothing and `deploy` talks to a stand-in. Two real
-  deploys to staging and one rollback were run on 2026-12-23 and held,
+  against nothing and `deploy` talks to a stand-in. Real deploys to
+  staging and two rollbacks were run between 2026-12-23 and 2026-12-30 and held,
   looked at by hand and not by one of these checks
   ([deploy.md](deploy.md) lists what is seen and what is not).
 - Every pull request runs Chromium only. Firefox, WebKit (Safari's engine,
   not Safari) and two phones are run by hand with `BROWSERS`, last on
   2026-12-25 ([staging-report.md](staging-report.md)).
-- No screen reader pass, and an automated accessibility scan finds a
-  minority of problems. A clean scan is a floor.
+- A screen reader, by these checks. The owner went through staging with
+  VoiceOver once (2026-12-28). An automated accessibility scan finds a
+  minority of problems, so a clean scan is a floor.
 - The live host, unless you ask. `check-host.py <build> https://<host>`
   compares a running host with a build, file by file, and is run by hand
   after a deploy.

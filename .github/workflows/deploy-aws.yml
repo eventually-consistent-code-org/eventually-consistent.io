@@ -87,7 +87,9 @@ jobs:
         with:
           name: site
           path: ${{ runner.temp }}/site.tar.gz
-          retention-days: 1
+          # The deploy waits for a person, and the build has to still be
+          # here when they click. One day was too short (2026-12-30)
+          retention-days: 7
           if-no-files-found: error
 
   deploy:

@@ -10,6 +10,22 @@ const { ROUTES, stayHome } = require('./support');
 // walk means nothing in its engine
 test.skip(({ browserName }) => browserName === 'webkit', 'Tab skips links in WebKit by default');
 
+// Waits until the page holds still: no scrolling, nothing fading in. The link
+// back to the top fades in after a scroll, and a Tab pressed inside that
+// moment walks past it. No hand is that fast; this test was (2026-12-31)
+const settle = (page) => page.evaluate(async () => {
+    const frame = () => new Promise((done) => { requestAnimationFrame(done); });
+    const fading = () => document.getAnimations().some((item) => item.playState === 'running'
+        && ['opacity', 'visibility'].includes(item.transitionProperty));
+    let still = 0;
+    let last = scrollY;
+    while (still < 2) {
+        await frame();
+        still = scrollY !== last || fading() ? 0 : still + 1;
+        last = scrollY;
+    }
+});
+
 for (const route of ROUTES) {
     test(`${route} can be walked by keyboard, and shows where you are`, async ({ page }) => {
         await stayHome(page);
@@ -28,6 +44,7 @@ for (const route of ROUTES) {
         const reached = [];
         const unseen = [];
         for (let step = 0; step < most; step += 1) {
+            await settle(page);
             await page.keyboard.press('Tab');
             const stop = await page.evaluate(() => {
                 const item = document.activeElement;
