@@ -5,9 +5,10 @@ do you get back if they do? This is the order, the commands, and the two
 ways back. One undoes a release, the other undoes the move, and they are
 not the same thing.
 
-**Where it stands (2026-12-31): nothing here has been done.** The site is
-served by GitHub Pages. This is written before the move so nobody has to
-think it up during one. How the pieces work is in [deploy.md](deploy.md),
+**Where it stands (2026-12-31): gate 1 is done, the rest is not.** The
+certificate is issued and nothing uses it yet. The site is served by GitHub
+Pages. This is written before the move so nobody has to think it up during
+one. How the pieces work is in [deploy.md](deploy.md),
 and what staging proved is in [staging-report.md](staging-report.md).
 
 ## Outcome:
@@ -29,7 +30,8 @@ and what staging proved is in [staging-report.md](staging-report.md).
 
 The DNS lifetime (TTL) on all three records is already 300 seconds, so there
 is nothing to lower in advance (read 2026-12-31). The zone has no CAA
-record, so nothing there stops AWS from issuing a certificate.
+record of its own, but that is not the whole story: `www` borrows GitHub's.
+See gate 1.
 
 ## The date to know: 2027-02-10
 
@@ -70,6 +72,33 @@ stop.
 - **Who can tell:** nobody. The two records are new names nothing uses.
 - **Undo:** switch both off again. That deletes the certificate and the two
   records.
+
+**Done 2026-12-31, on the second try.** The first request failed with
+`CAA_ERROR`, and here is why. A CAA record says which certificate
+authorities may issue for a name. `www` is a CNAME to GitHub, so a lookup
+for its CAA record follows the CNAME and gets GitHub's answer: DigiCert,
+Let's Encrypt and Sectigo. Amazon is not on that list. The apex passed and
+`www` did not.
+
+What got it through, should it ever be needed again:
+
+1. In one DNS change, swap the `www` CNAME for `A` and `AAAA` records with
+   the same GitHub addresses it already resolved to. Visitors reach the same
+   servers and the same certificate. Save the batch that puts it back first.
+2. Wait out the old record's five minutes, and check that public resolvers
+   answer with no CNAME and no CAA for `www`.
+3. Ask again: `tofu plan -replace='aws_acm_certificate.site[0]'`, to a file,
+   then apply. A failed certificate can't be retried, only replaced.
+4. Put the CNAME back and compare the zone with the export.
+
+The swap was in place for a little over eight minutes. Afterwards the zone
+held its 13 records unchanged plus the two proof records, and `tofu plan`
+said "No changes".
+
+AWS renews this certificate by itself only while something uses it (it read
+"ineligible" on 2026-12-31, attached to nothing). Whether a renewal looks at
+CAA again was not checked. It only matters if `www` points at GitHub when
+one comes due, which is after a move that was undone and left that way.
 
 ### Gate 2: the domain on the distribution
 
@@ -216,6 +245,6 @@ aws cloudwatch get-metric-statistics --region us-east-1 --namespace AWS/CloudFro
 
 # - Decide whether a merge should start the AWS deploy by itself
 # - An alarm for a site that is down, once it is the real one
-# - Replace "nothing here has been done" with dates, gate by gate
+# - Keep "where it stands" current, gate by gate
 
 More to come...
