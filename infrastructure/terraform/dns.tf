@@ -7,6 +7,10 @@
 # the apex and www already exist, pointing at the old host: the cutover is
 # these records changing hands. Undoing it means putting the old values back,
 # which is a step in the cutover runbook, not something destroy does for you.
+#
+# Turning the switch off again would DELETE these records and take the site
+# off the internet, so each one refuses to be destroyed. The way back is in
+# docs/runbook.md.
 
 locals {
   cutover = var.cutover_dns ? toset(["A", "AAAA"]) : toset([])
@@ -27,6 +31,8 @@ resource "aws_route53_record" "apex" {
   }
 
   lifecycle {
+    prevent_destroy = true
+
     precondition {
       condition     = var.hosted_zone_id != "" && var.attach_domain
       error_message = "cutover_dns needs hosted_zone_id and attach_domain: the distribution has to answer for the domain before DNS points at it."
@@ -45,6 +51,8 @@ resource "aws_route53_record" "www" {
   allow_overwrite = true
 
   lifecycle {
+    prevent_destroy = true
+
     precondition {
       condition     = var.hosted_zone_id != "" && var.attach_domain
       error_message = "cutover_dns needs hosted_zone_id and attach_domain."

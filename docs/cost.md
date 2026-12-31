@@ -204,7 +204,6 @@ thresholds on 2026-12-20.
 
 # - Read the first bill after the subscription: the firewall should stop
 #   costing anything from 2026-12-23 on
-# - Read a budget after the tag has had a day, and see that it counts
 # - Re-read the always-free allowance and the edge function rate, then
 #   move them from claims into the price table
 # - Re-run the measurement after the next big content change

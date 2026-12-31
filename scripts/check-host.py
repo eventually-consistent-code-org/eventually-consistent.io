@@ -3,7 +3,7 @@
 """
 Purpose: Ask a running host for the whole site and compare it with a build:
 every file byte for byte, its type, cache and security headers, every moved
-address, the 404 page, http, and what must not be there. Works on staging
+address, the 404 page, http, www, and what must not be there. Works on staging
 and on the live address once it is on CloudFront. Reads only.
 Author(s): John Reed
 
@@ -11,6 +11,10 @@ Usage: check-host.py <build_dir> <base_url>
   SITE_BUCKET, ARTIFACT_BUCKET  bucket names, to ask S3 for a file with no
                                 credentials. Left out, that case is printed
                                 as not run and counted.
+  EDGE                          a cloudfront.net name to connect to instead
+                                of looking the host up. It asks that edge for
+                                the real name, certificate included, before
+                                DNS says so.
 
 A cloudfront.net address has to say noindex on every file. Any other host
 must not say it anywhere.
@@ -28,6 +32,8 @@ import logging
 import os
 import pathlib
 import re
+import socket
+import ssl
 import sys
 import types
 import urllib.parse
@@ -73,14 +79,18 @@ Answer = collections.namedtuple("Answer", "status headers body")
 class Host:  # pylint: disable=too-few-public-methods
     """One host, asked over a fresh connection each time."""
 
-    def __init__(self, base_url):
+    def __init__(self, base_url, edge=None):
         """
         :param base_url: https address of the site, with nothing after the host
+        :param edge: a cloudfront.net name to connect to, DNS left out of it
         """
         parts = urllib.parse.urlsplit(base_url)
         if parts.scheme != "https" or not parts.hostname or parts.path not in ("", "/"):
             raise ValueError("the address has to be https://<host> and nothing more")
+        if edge and not re.fullmatch(r"[a-z0-9]+\.cloudfront\.net", edge):
+            raise ValueError("EDGE has to be a cloudfront.net name and nothing more")
         self.name = parts.hostname
+        self.edge = edge
         self.staging = self.name.endswith(".cloudfront.net")
 
     def ask(self, path, method="GET", secure=True, headers=None):
@@ -88,6 +98,12 @@ class Host:  # pylint: disable=too-few-public-methods
         kind = http.client.HTTPSConnection if secure else http.client.HTTPConnection
         link = kind(self.name, timeout=TIMEOUT)
         try:
+            if self.edge:
+                # Another door, the same name asked for and the same proof wanted
+                link.sock = socket.create_connection((self.edge, link.port), TIMEOUT)
+                if secure:
+                    link.sock = ssl.create_default_context().wrap_socket(
+                        link.sock, server_hostname=self.name)
             link.request(method, path, headers=dict(headers or {}))
             got = link.getresponse()
             sent = {name.lower(): text for name, text in got.getheaders()}
@@ -178,6 +194,17 @@ def check_edges(host):
     return wrong
 
 
+def check_www(host):
+    """www goes to the apex in one hop, and takes the path and query along."""
+    www = Host(f"https://www.{host.name}", host.edge)
+    wrong = []
+    for path in ("/", "/about/", "/search/?q=aws"):
+        got = www.ask(path)
+        if got.status != 301 or got.headers.get("location") != f"https://{host.name}{path}":
+            wrong.append(f"www {path} answered {got.status} to {got.headers.get('location')!r}")
+    return wrong
+
+
 def check_bucket(bucket, path):
     """S3 itself, with no credentials: refused, for a file and for a list."""
     if not re.fullmatch(r"[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]", bucket):
@@ -216,6 +243,8 @@ def plan(host, build):
     jobs += [("missing", check_missing, (host, build, path))
              for path in ("/zz-not-a-page/", "/zz/not.html", *drafts())]
     jobs.append(("edges", check_edges, (host,)))
+    if not host.staging:
+        jobs.append(("www", check_www, (host,)))
     for name, path in (("SITE_BUCKET", "/index.html"),
                        ("ARTIFACT_BUCKET", "/releases/current.txt")):
         if os.environ.get(name):
@@ -256,7 +285,7 @@ def main():
     args = parser.parse_args()
 
     try:
-        host = Host(args.base_url)
+        host = Host(args.base_url, os.environ.get("EDGE"))
     except ValueError as error:
         LOG.error("%s... nothing was asked.", error)
         sys.exit(EXIT_USAGE)
@@ -264,7 +293,8 @@ def main():
         LOG.error("no home page or 404 page in the build... nothing was asked.")
         sys.exit(EXIT_USAGE)
 
-    print(f"asking the {'staging' if host.staging else 'live'} host for the whole site...")
+    print(f"asking the {'staging' if host.staging else 'live'} host for the whole site"
+          f"{', at the edge named in EDGE' if host.edge else ''}...")
     jobs = plan(host, args.build_dir)
     counts = collections.Counter(group for group, _, _ in jobs)
     if not counts["files"] or not counts["moved"]:
