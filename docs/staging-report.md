@@ -1,19 +1,23 @@
-# Staging verification, 2026-12-25
+# Staging verification, 2026-12-25 to 2026-12-30
 
 Is the copy on AWS good enough to put the real address on? Every check that
 was asked of it is below, with how to run it again and what came back. What
 was not checked is listed too, because that is the part you'd want to know.
 
-**Release on staging: `23c69a3`.** It is the site as it stands on the live
-address, before the logo fix below. This is lab work on one day (issue #27).
-It is not a certification of anything.
+**Release on staging: `fbd70a9`**, the site as it stands on the live address,
+logo fix included, since 2026-12-30. The checks in the first table ran on
+2026-12-25 against `23c69a3`, the release before that fix, and the ones that
+compare files ran again on `fbd70a9`. This is lab work (issue #27). It is
+not a certification of anything.
 
 ## Outcome:
 
 - **Nothing found that blocks the move.** Two problems turned up, both are
-  fixed. One of the fixes is on staging, the other needs a deploy.
-- **Three things are left** before #27 can close: a rollback across a page
-  that changed, a screen reader, and a real Safari.
+  fixed, and both fixes are on staging.
+- **A rollback puts changed pages back.** Tried on 2026-12-28, across a
+  release that changed every product page.
+- **The by-hand part was done by the owner**, 2026-12-28: "it all looks
+  good". What nobody has tried is under "Not run".
 
 ## What was checked
 
@@ -35,7 +39,24 @@ It is not a certification of anything.
 | Our own JavaScript | the same | none, except 18 KB before compression on the search page. Budget 50 KB compressed |
 | Accessibility and SEO in Lighthouse | the same, 4 pages, 3 runs each | 100 and 100 in all 12 runs before `noindex`. SEO reads 69 since, for that one reason |
 | A fork's pull request cannot deploy | read from the workflows and the environment's settings | the pull request workflow is read-only and is handed no secret; the AWS environment takes `main` only and asks the owner |
-| Deploy and rollback | [deploy.md](deploy.md) | done 2026-12-23 |
+| Deploy and rollback | [deploy.md](deploy.md) | done 2026-12-23, and again across changed pages, see below |
+| Zoom to 200% in Safari, VoiceOver, search, an iPhone | the steps at the end, by the owner | "it all looks good", 2026-12-28. No notes per step |
+
+## Out, back and out again
+
+The logo fix changes every product page, so it makes the test the first
+rollback couldn't be: do the old pages really come back?
+
+| Step | What `check-host.py` said against the saved release |
+| --- | --- |
+| Deploy `fbd70a9`, 2026-12-25 | 178 files, 0 wrong. The new logo sizes are up |
+| Roll back to `23c69a3`, 2026-12-28, 3m42s | 178 files, 0 wrong. The old sizes are back. Asked against `fbd70a9` at the same moment: 79 wrong, as it should be |
+| Deploy `fbd70a9` again, 2026-12-30 | 178 files, 0 wrong. `check-outputs.py --base-url`: 412 checked, 0 wrong |
+
+One deploy in between failed. It was approved two days after it was built,
+and the build was only kept for one. It stopped before it reached AWS, and
+staging still matched `23c69a3` afterwards. Builds are kept for seven days
+now, so approve within the week.
 
 ## What was found
 
@@ -45,9 +66,9 @@ It is not a certification of anything.
 - **The text on product pages jumped when the logo arrived**, in Chrome.
   Lighthouse saw it in one run of three on a phone (0.148, where 0.1 is the
   limit). A style cancelled the picture's size, so no room was kept for it:
-  200 pixels on Optica. The live site does it too. Fixed in the template,
-  and `layout-shift.spec.js` holds it in five browsers. It reaches staging
-  with the next deploy.
+  200 pixels on Optica. The live site did it too. Fixed in the template,
+  and `layout-shift.spec.js` holds it in five browsers. Live since
+  2026-12-25, on staging too.
 
 ## Exceptions
 
@@ -68,15 +89,15 @@ It is not a certification of anything.
 
 | What | Why |
 | --- | --- |
-| VoiceOver, and a second screen reader | A person has to listen. Steps below |
-| Safari itself, on a Mac and an iPhone | WebKit is its engine, not the browser |
-| A rollback across a page that changed | Needs a release that changes one. The logo fix is one |
+| A second screen reader, next to VoiceOver | Nobody has sat down with one |
 | A speed score worth quoting | Needs a real machine, not a VM |
 | Field numbers for speed (LCP, INP, CLS from real visitors) | There are none before the site is live there |
-| Zoom to 200% and 400% by hand | Narrow widths were tested, zoom was not |
+| Zoom to 400% by hand | 200% was looked at, and narrow widths were tested |
 | Whether a fork's pull request really is refused | Read from the settings, not tried |
 
 ## By hand, about 15 minutes
+
+Done once, 2026-12-28. Worth doing again after a change to the design.
 
 1. Open staging in Safari. Go home, Products, Optica, Journal, any article,
    Search. Press Command and plus until 200%. Nothing should be cut off.
@@ -85,6 +106,6 @@ It is not a certification of anything.
    should make sense alone.
 3. In Search, type `terraform`. VoiceOver should say how many results there are.
 4. The same pages on an iPhone.
-5. Write what you heard in issue #27, good or bad.
+5. Write down what you heard, good or bad.
 
 More to come...

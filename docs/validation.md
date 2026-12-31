@@ -132,15 +132,16 @@ Better said here than found out later:
   their own step (2026-12-19). Every red proof above was made on a Mac, in
   the VM. Nobody has watched the workflow itself fail yet.
 - Most of AWS. The checks themselves touch no account: `infra` plans
-  against nothing and `deploy` talks to a stand-in. Two real
-  deploys to staging and one rollback were run on 2026-12-23 and held,
+  against nothing and `deploy` talks to a stand-in. Real deploys to
+  staging and two rollbacks were run between 2026-12-23 and 2026-12-30 and held,
   looked at by hand and not by one of these checks
   ([deploy.md](deploy.md) lists what is seen and what is not).
 - Every pull request runs Chromium only. Firefox, WebKit (Safari's engine,
   not Safari) and two phones are run by hand with `BROWSERS`, last on
   2026-12-25 ([staging-report.md](staging-report.md)).
-- No screen reader pass, and an automated accessibility scan finds a
-  minority of problems. A clean scan is a floor.
+- A screen reader, by these checks. The owner went through staging with
+  VoiceOver once (2026-12-28). An automated accessibility scan finds a
+  minority of problems, so a clean scan is a floor.
 - The live host, unless you ask. `check-host.py <build> https://<host>`
   compares a running host with a build, file by file, and is run by hand
   after a deploy.
