@@ -77,7 +77,8 @@ Stage 4 changes three records: the apex `A`, the apex `AAAA` and the `www`
 `CNAME`. Nothing else in the zone is in this code, and `check-infra.sh`
 fails a plan that holds a mail or zone record. Undoing the cutover means
 putting the old values back, so write them down before stage 4. `destroy`
-will not do that for you.
+will not do that for you, and the three records refuse to be destroyed. The
+order, the checks and the way back are in [runbook.md](runbook.md).
 
 ## One-time setup (the owner's hands)
 
@@ -250,6 +251,7 @@ Exit 2 always means "refused, nothing uploaded."
 | Stage 0 touches no DNS and no certificate | `check-infra.sh`, step `staging`. The real apply of 2026-12-20 agreed: 25 resources, none of them a record or a certificate, the zone's record count unchanged, and a second plan found nothing to change | asserted |
 | The cutover touches five records and none of them mail | `check-infra.sh`, step `cutover` | asserted |
 | A stage out of order does not plan | `check-infra.sh`, three `no-` steps | asserted |
+| Switching the cutover off again does not delete the site's DNS records | `check-infra.sh`, steps `no-undo` and `no-undo-2` | asserted |
 | The checks never call AWS | Plans run with the proxy pointed at a dead port; code that needs AWS fails there | asserted |
 | Redirects only ever stay on this site | `viewer-request.test.js`, the hostile half of its table | asserted |
 | The distribution has a firewall attached, it is one for CloudFront, it lets through by default and it carries no more rules than the Free plan covers | `check-infra.sh`, steps `staging` and `cutover` | asserted |
@@ -290,7 +292,6 @@ product page, and there the pages say it too
 
 # - Which workflow file may take the role is not pinned, only the branch
 # - Watch the content security policy reports, then make it enforce
-# - Write the cutover runbook (Phase 6): old DNS values, the order, the way back
 # - A metric and an alarm for a failed deploy, once there is a deploy to fail
 
 More to come...

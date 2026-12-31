@@ -28,6 +28,8 @@
 #   - the cutover plan touches the apex, www and the certificate's own
 #     records, and nothing else in the zone
 #   - a stage switched on without the one before it does not plan
+#   - after the cutover, switching it off again does not plan either: that
+#     would delete the site's DNS records instead of putting the old ones back
 #
 # Exit: 0 everything held, 1 something did not,
 #       2 a tool is missing or a step could not run (nothing is claimed).
@@ -157,6 +159,28 @@ refuses() {
 }
 
 
+# after_cutover <resource> <key> <type>: pretends the cutover happened, with a
+# state that holds one of its records, and prints the plan argument that reads
+# it. With the switch off, the plan then wants to delete that record
+# shellcheck disable=SC2329  # called in a step's arguments
+after_cutover() {
+  cat > "$work/$1.tfstate" <<EOF
+{
+  "version": 4, "terraform_version": "1.10.0", "serial": 1,
+  "lineage": "00000000-0000-0000-0000-000000000000", "outputs": {},
+  "resources": [{
+    "mode": "managed", "type": "aws_route53_record", "name": "$1",
+    "provider": "provider[\"registry.opentofu.org/hashicorp/aws\"]",
+    "instances": [{"index_key": $2, "schema_version": 2, "attributes": {
+      "id": "Z0000000EXAMPLE_example.com_$3", "zone_id": "Z0000000EXAMPLE",
+      "name": "example.com", "type": "$3", "ttl": 300, "records": ["example"]}}]
+  }]
+}
+EOF
+  echo "-state=$work/$1.tfstate"
+}
+
+
 # Main
 echo "checking the infrastructure code..."
 
@@ -201,12 +225,15 @@ step no-attach refuses "cutover_dns needs hosted_zone_id and attach_domain" \
 step no-zone refuses "validate_with_dns needs hosted_zone_id" \
   -var request_certificate=true -var validate_with_dns=true
 
+step no-undo refuses "aws_route53_record.www\[0\] has prevent_destroy set" "$(after_cutover www 0 CNAME)"
+step no-undo-2 refuses "aws_route53_record.apex\[\"A\"\] has prevent_destroy set" "$(after_cutover apex '"A"' A)"
+
 if [ "$failed" -gt 0 ]; then
-  echo "steps=11 failed=$failed"
+  echo "steps=13 failed=$failed"
   echo "the infrastructure code did not hold."
   exit 1
 fi
 
-echo "steps=11 failed=0"
+echo "steps=13 failed=0"
 echo "the infrastructure code held, and no account was touched."
 exit 0
